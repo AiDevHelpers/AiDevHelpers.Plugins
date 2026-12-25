@@ -12,3 +12,35 @@ AiDevHelpers.Plugins.SafeToolAttribute.SafeToolAttribute() -> void
 AiDevHelpers.Plugins.ToolCategoryAttribute
 AiDevHelpers.Plugins.ToolCategoryAttribute.Name.get -> string!
 AiDevHelpers.Plugins.ToolCategoryAttribute.ToolCategoryAttribute(string! name) -> void
+AiDevHelpers.Plugins.IMcpPlugin
+AiDevHelpers.Plugins.IMcpPlugin.Info.get -> AiDevHelpers.Plugins.PluginInfo!
+AiDevHelpers.Plugins.IMcpPlugin.Setup(AiDevHelpers.Plugins.IPluginContext! context) -> void
+AiDevHelpers.Plugins.IPluginContext
+AiDevHelpers.Plugins.IPluginContext.AddSingleton<TService, TImplementation>() -> void
+AiDevHelpers.Plugins.IPluginContext.AddSingleton<TService>(System.Func<System.IServiceProvider!, TService!>! factory) -> void
+AiDevHelpers.Plugins.IPluginContext.AddToolType(System.Type! toolType) -> void
+AiDevHelpers.Plugins.IPluginContext.Configuration.get -> Microsoft.Extensions.Configuration.IConfiguration!
+AiDevHelpers.Plugins.IPluginContext.DataDirectory.get -> string!
+AiDevHelpers.Plugins.IPluginContext.LoggerFactory.get -> Microsoft.Extensions.Logging.ILoggerFactory!
+AiDevHelpers.Plugins.IPluginContext.PluginId.get -> string!
+AiDevHelpers.Plugins.IToolProvider
+AiDevHelpers.Plugins.IToolProvider.GetTools() -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.ToolDescriptor!>!
+AiDevHelpers.Plugins.PluginApiVersion
+AiDevHelpers.Plugins.PluginInfo
+AiDevHelpers.Plugins.PluginInfo.ApiVersion.get -> int
+AiDevHelpers.Plugins.PluginInfo.Description.get -> string!
+AiDevHelpers.Plugins.PluginInfo.Id.get -> string!
+AiDevHelpers.Plugins.PluginInfo.Name.get -> string!
+AiDevHelpers.Plugins.PluginInfo.PluginInfo(string! id, string! name, System.Version! version, string! description, int apiVersion) -> void
+AiDevHelpers.Plugins.PluginInfo.Version.get -> System.Version!
+AiDevHelpers.Plugins.ToolDescriptor
+AiDevHelpers.Plugins.ToolDescriptor.Category.get -> string!
+AiDevHelpers.Plugins.ToolDescriptor.DefaultMode.get -> AiDevHelpers.Plugins.ToolMode
+AiDevHelpers.Plugins.ToolDescriptor.Level.get -> AiDevHelpers.Plugins.DangerLevel
+AiDevHelpers.Plugins.ToolDescriptor.Name.get -> string!
+AiDevHelpers.Plugins.ToolDescriptor.ToolDescriptor(string! name, string! category, AiDevHelpers.Plugins.DangerLevel level, AiDevHelpers.Plugins.ToolMode defaultMode) -> void
+AiDevHelpers.Plugins.ToolMode
+AiDevHelpers.Plugins.ToolMode.Allow = 0 -> AiDevHelpers.Plugins.ToolMode
+AiDevHelpers.Plugins.ToolMode.Deny = 2 -> AiDevHelpers.Plugins.ToolMode
+AiDevHelpers.Plugins.ToolMode.Request = 1 -> AiDevHelpers.Plugins.ToolMode
+const AiDevHelpers.Plugins.PluginApiVersion.Current = 1 -> int
