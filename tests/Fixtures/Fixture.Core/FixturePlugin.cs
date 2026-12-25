@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using AiDevHelpers.Plugins;
 using Fixture.Common;
+using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Server;
 
 namespace Fixture.Core;
@@ -25,13 +26,27 @@ public sealed class FixturePlugin : IMcpPlugin, IToolProvider
             Thread.Sleep(150);
         }
 
+        if (behavior == "extlib")
+        {
+            UseExtraLibrary();
+        }
+
+        if (behavior == "log")
+        {
+            context.LoggerFactory.CreateLogger("fixture").LogInformation("set up");
+        }
+
         context.AddSingleton<IEcho, Echoer>();
-        context.AddToolType(typeof(FixtureTools));
+        context.AddToolType(behavior == "instance" ? typeof(InstanceTools) : typeof(FixtureTools));
         if (behavior == "extra")
         {
             context.AddToolType(typeof(ExtraTools));
         }
     }
+
+    // Kept out of Setup so the library is only resolved when this behavior asks for it.
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static void UseExtraLibrary() => _ = Fixture.ExtLib.Extra.Value();
 
     public IReadOnlyList<ToolDescriptor> GetTools()
         => [new("fixture_echo", behavior == "category" ? "files" : Info.Id, DangerLevel.None, ToolMode.Allow)];
@@ -47,6 +62,12 @@ public sealed class FixtureTools
     [McpServerTool(Name = "fixture_echo")]
     [Description("Echoes the text.")]
     public static string FixtureEcho(string text) => text;
+}
+
+public sealed class InstanceTools(IEcho echo)
+{
+    [McpServerTool(Name = "fixture_echo")]
+    public string FixtureEcho(string text) => echo.Echo(text);
 }
 
 public sealed class ExtraTools

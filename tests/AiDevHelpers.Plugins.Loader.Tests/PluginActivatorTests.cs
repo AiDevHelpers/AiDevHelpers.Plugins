@@ -18,7 +18,7 @@ public sealed class PluginActivatorTests : IDisposable
         }
     }
 
-    private VerifiedPlugin Make(string id = "acme.fixture", string tools = "<Tool Name=\"fixture_echo\" />", bool ideBased = false, string fallback = "Standalone")
+    private VerifiedPlugin Make(string id = "acme.fixture", string tools = "<Tool Name=\"fixture_echo\" />", bool ideBased = false, string fallback = "Standalone", bool extraLibrary = false)
     {
         var folder = Path.Combine(temp, "plugins", "Fixture");
         Directory.CreateDirectory(folder);
@@ -32,6 +32,9 @@ public sealed class PluginActivatorTests : IDisposable
         var common = Copy("Fixture.Common.dll");
         var core = Copy("Fixture.Core.dll");
         File.WriteAllText(Path.Combine(folder, "README.md"), "# Fixture");
+        var library = extraLibrary
+            ? $"<Library File=\"Microsoft.Extensions.FixtureExtra.dll\" Sha256=\"{Copy("Microsoft.Extensions.FixtureExtra.dll")}\" />"
+            : string.Empty;
         var ides = ideBased ? "<Ide>VsCode</Ide>" : string.Empty;
         var ideAssembly = ideBased ? $"<IdeAssembly Ide=\"VsCode\" File=\"Fixture.Common.dll\" Sha256=\"{common}\" />" : string.Empty;
         File.WriteAllText(Path.Combine(folder, "plugin.xml"), $"""
@@ -42,6 +45,7 @@ public sealed class PluginActivatorTests : IDisposable
                 <Common File="Fixture.Common.dll" Sha256="{common}" />
                 <Core File="Fixture.Core.dll" Sha256="{core}" />
                 {ideAssembly}
+                {library}
               </Assemblies>
               <Tools>{tools}</Tools>
               <DataEntries><Entry Name="cache" Kind="Cache" Rebuild="CreateEmpty" /></DataEntries>
@@ -142,6 +146,15 @@ public sealed class PluginActivatorTests : IDisposable
     [Fact]
     public void AnIdePluginWithNoFallbackIsSkippedInAnotherIde()
         => Assert.Equal(SkipReason.IdeNotSupported, Refused(PluginActivator.Load(Make(ideBased: true, fallback: "NotSupported"), Options())));
+
+    [Fact]
+    public void APluginsOwnMicrosoftExtensionsLibraryLoadsWhenTheHostLacksIt()
+    {
+        var result = PluginActivator.Load(Make(extraLibrary: true), Options("extlib"));
+
+        Assert.Null(result.Skipped?.Message);
+        result.Plugin!.Dispose();
+    }
 
     [Fact]
     public void ADisposedPluginIsUnloaded()

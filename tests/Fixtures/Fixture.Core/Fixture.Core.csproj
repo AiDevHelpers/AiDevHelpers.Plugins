@@ -2,6 +2,7 @@
   <ItemGroup>
     <PackageReference Include="ModelContextProtocol.Core" />
     <ProjectReference Include="..\Fixture.Common\Fixture.Common.csproj" />
+    <ProjectReference Include="..\Fixture.ExtLib\Fixture.ExtLib.csproj" />
     <ProjectReference Include="..\..\..\src\AiDevHelpers.Plugins.Abstractions\AiDevHelpers.Plugins.Abstractions.csproj" />
   </ItemGroup>
 </Project>

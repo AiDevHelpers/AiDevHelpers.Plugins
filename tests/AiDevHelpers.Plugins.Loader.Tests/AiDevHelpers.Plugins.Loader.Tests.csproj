@@ -14,7 +14,7 @@
   </ItemGroup>
   <Target Name="CopyFixtures" AfterTargets="Build">
     <ItemGroup>
-      <FixtureDll Include="..\Fixtures\Fixture.Core\bin\$(Configuration)\net10.0\Fixture.Core.dll;..\Fixtures\Fixture.Core\bin\$(Configuration)\net10.0\Fixture.Common.dll" />
+      <FixtureDll Include="..\Fixtures\Fixture.Core\bin\$(Configuration)\net10.0\Fixture.Core.dll;..\Fixtures\Fixture.Core\bin\$(Configuration)\net10.0\Fixture.Common.dll;..\Fixtures\Fixture.ExtLib\bin\$(Configuration)\net10.0\Microsoft.Extensions.FixtureExtra.dll" />
     </ItemGroup>
     <Copy SourceFiles="@(FixtureDll)" DestinationFolder="$(OutDir)fixtures" />
   </Target>
