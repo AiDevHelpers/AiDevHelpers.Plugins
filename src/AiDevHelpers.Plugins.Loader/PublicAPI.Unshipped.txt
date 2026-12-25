@@ -1,0 +1,30 @@
+#nullable enable
+AiDevHelpers.Plugins.Loader.DiscoveredPlugin
+AiDevHelpers.Plugins.Loader.DiscoveredPlugin.Folder.get -> string!
+AiDevHelpers.Plugins.Loader.DiscoveredPlugin.Manifest.get -> AiDevHelpers.Plugins.Manifest.PluginManifest!
+AiDevHelpers.Plugins.Loader.DiscoveredPlugin.Source.get -> AiDevHelpers.Plugins.Loader.PluginSource
+AiDevHelpers.Plugins.Loader.DiscoveryResult
+AiDevHelpers.Plugins.Loader.DiscoveryResult.Plugins.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Loader.DiscoveredPlugin!>!
+AiDevHelpers.Plugins.Loader.DiscoveryResult.Skipped.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Loader.SkippedPlugin!>!
+AiDevHelpers.Plugins.Loader.PluginDiscovery
+AiDevHelpers.Plugins.Loader.PluginRoot
+AiDevHelpers.Plugins.Loader.PluginRoot.Path.get -> string!
+AiDevHelpers.Plugins.Loader.PluginRoot.PluginRoot(string! path, AiDevHelpers.Plugins.Loader.PluginSource source) -> void
+AiDevHelpers.Plugins.Loader.PluginRoot.Source.get -> AiDevHelpers.Plugins.Loader.PluginSource
+AiDevHelpers.Plugins.Loader.PluginSource
+AiDevHelpers.Plugins.Loader.PluginSource.BuiltIn = 0 -> AiDevHelpers.Plugins.Loader.PluginSource
+AiDevHelpers.Plugins.Loader.PluginSource.Dev = 2 -> AiDevHelpers.Plugins.Loader.PluginSource
+AiDevHelpers.Plugins.Loader.PluginSource.User = 1 -> AiDevHelpers.Plugins.Loader.PluginSource
+AiDevHelpers.Plugins.Loader.SkippedPlugin
+AiDevHelpers.Plugins.Loader.SkippedPlugin.Folder.get -> string!
+AiDevHelpers.Plugins.Loader.SkippedPlugin.Message.get -> string!
+AiDevHelpers.Plugins.Loader.SkippedPlugin.Reason.get -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.SkippedPlugin.Source.get -> AiDevHelpers.Plugins.Loader.PluginSource
+AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.SkipReason.DuplicateId = 3 -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.SkipReason.InvalidManifest = 1 -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.SkipReason.MissingManifest = 0 -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.SkipReason.NameMismatch = 2 -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.SkipReason.SafeMode = 5 -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.SkipReason.ShadowsBuiltIn = 4 -> AiDevHelpers.Plugins.Loader.SkipReason
+static AiDevHelpers.Plugins.Loader.PluginDiscovery.Discover(System.Collections.Generic.IEnumerable<AiDevHelpers.Plugins.Loader.PluginRoot!>! roots, bool safeMode) -> AiDevHelpers.Plugins.Loader.DiscoveryResult!
