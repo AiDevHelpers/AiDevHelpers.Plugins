@@ -42,3 +42,32 @@ AiDevHelpers.Plugins.Loader.SkipReason.NameMismatch = 2 -> AiDevHelpers.Plugins.
 AiDevHelpers.Plugins.Loader.SkipReason.SafeMode = 5 -> AiDevHelpers.Plugins.Loader.SkipReason
 AiDevHelpers.Plugins.Loader.SkipReason.ShadowsBuiltIn = 4 -> AiDevHelpers.Plugins.Loader.SkipReason
 static AiDevHelpers.Plugins.Loader.PluginDiscovery.Discover(System.Collections.Generic.IEnumerable<AiDevHelpers.Plugins.Loader.PluginRoot!>! roots, bool safeMode) -> AiDevHelpers.Plugins.Loader.DiscoveryResult!
+AiDevHelpers.Plugins.Loader.SkipReason.IdeNotSupported = 12 -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.SkipReason.BadEntryPoint = 13 -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.SkipReason.IdMismatch = 14 -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.SkipReason.SetupFailed = 15 -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.SkipReason.ToolMismatch = 16 -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.SkipReason.ToolNameTaken = 17 -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.LoadedPlugin
+AiDevHelpers.Plugins.Loader.LoadedPlugin.Dispose() -> void
+AiDevHelpers.Plugins.Loader.LoadedPlugin.Info.get -> AiDevHelpers.Plugins.PluginInfo!
+AiDevHelpers.Plugins.Loader.LoadedPlugin.IsSlow.get -> bool
+AiDevHelpers.Plugins.Loader.LoadedPlugin.Services.get -> System.IServiceProvider!
+AiDevHelpers.Plugins.Loader.LoadedPlugin.ToolTypes.get -> System.Collections.Generic.IReadOnlyList<System.Type!>!
+AiDevHelpers.Plugins.Loader.LoadedPlugin.Tools.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.ToolDescriptor!>!
+AiDevHelpers.Plugins.Loader.LoadResult
+AiDevHelpers.Plugins.Loader.LoadResult.Plugin.get -> AiDevHelpers.Plugins.Loader.LoadedPlugin?
+AiDevHelpers.Plugins.Loader.LoadResult.Skipped.get -> AiDevHelpers.Plugins.Loader.SkippedPlugin?
+AiDevHelpers.Plugins.Loader.PluginActivator
+AiDevHelpers.Plugins.Loader.PluginLoadOptions
+AiDevHelpers.Plugins.Loader.PluginLoadOptions.ActiveIde.get -> string?
+AiDevHelpers.Plugins.Loader.PluginLoadOptions.ActiveIde.init -> void
+AiDevHelpers.Plugins.Loader.PluginLoadOptions.ConfigurationFor.get -> System.Func<string!, Microsoft.Extensions.Configuration.IConfiguration!>!
+AiDevHelpers.Plugins.Loader.PluginLoadOptions.DataRoot.get -> string!
+AiDevHelpers.Plugins.Loader.PluginLoadOptions.IsToolNameTaken.get -> System.Func<string!, bool>!
+AiDevHelpers.Plugins.Loader.PluginLoadOptions.IsToolNameTaken.init -> void
+AiDevHelpers.Plugins.Loader.PluginLoadOptions.LoggerFactory.get -> Microsoft.Extensions.Logging.ILoggerFactory!
+AiDevHelpers.Plugins.Loader.PluginLoadOptions.PluginLoadOptions(string! dataRoot, System.Func<string!, Microsoft.Extensions.Configuration.IConfiguration!>! configurationFor, Microsoft.Extensions.Logging.ILoggerFactory! loggerFactory) -> void
+AiDevHelpers.Plugins.Loader.PluginLoadOptions.SetupBudget.get -> System.TimeSpan
+AiDevHelpers.Plugins.Loader.PluginLoadOptions.SetupBudget.init -> void
+static AiDevHelpers.Plugins.Loader.PluginActivator.Load(AiDevHelpers.Plugins.Loader.VerifiedPlugin! plugin, AiDevHelpers.Plugins.Loader.PluginLoadOptions! options) -> AiDevHelpers.Plugins.Loader.LoadResult!

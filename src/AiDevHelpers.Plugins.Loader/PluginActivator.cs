@@ -1,0 +1,305 @@
+using System.Diagnostics;
+using System.Reflection;
+using System.Runtime.Loader;
+using System.Text.Json;
+using AiDevHelpers.Plugins.Manifest;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using ModelContextProtocol;
+using ModelContextProtocol.Server;
+
+namespace AiDevHelpers.Plugins.Loader;
+
+/// <summary>What the host gives the loader.</summary>
+public sealed class PluginLoadOptions
+{
+    /// <summary>Creates the options.</summary>
+    /// <param name="dataRoot">The folder that holds each plugin's data folder.</param>
+    /// <param name="configurationFor">A plugin's own configuration section, by plugin id.</param>
+    /// <param name="loggerFactory">The logger factory.</param>
+    public PluginLoadOptions(string dataRoot, Func<string, IConfiguration> configurationFor, ILoggerFactory loggerFactory)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(dataRoot);
+        ArgumentNullException.ThrowIfNull(configurationFor);
+        ArgumentNullException.ThrowIfNull(loggerFactory);
+        DataRoot = dataRoot;
+        ConfigurationFor = configurationFor;
+        LoggerFactory = loggerFactory;
+    }
+
+    /// <summary>The folder that holds each plugin's data folder.</summary>
+    public string DataRoot { get; }
+
+    /// <summary>A plugin's configuration section.</summary>
+    public Func<string, IConfiguration> ConfigurationFor { get; }
+
+    /// <summary>The logger factory.</summary>
+    public ILoggerFactory LoggerFactory { get; }
+
+    /// <summary>The IDE the host runs for, or null for none.</summary>
+    public string? ActiveIde { get; init; }
+
+    /// <summary>True for a tool name a built-in or an earlier plugin already holds.</summary>
+    public Func<string, bool> IsToolNameTaken { get; init; } = _ => false;
+
+    /// <summary>A Setup that takes longer is marked slow (it still loads).</summary>
+    public TimeSpan SetupBudget { get; init; } = TimeSpan.FromSeconds(1);
+}
+
+/// <summary>A plugin that loaded. Disposing it releases its services and unloads its assemblies.</summary>
+public sealed class LoadedPlugin : IDisposable
+{
+    private readonly ServiceProvider services;
+    private readonly AssemblyLoadContext context;
+
+    internal LoadedPlugin(PluginInfo info, ServiceProvider services, AssemblyLoadContext context, IReadOnlyList<Type> toolTypes, IReadOnlyList<ToolDescriptor> tools, bool isSlow)
+    {
+        Info = info;
+        this.services = services;
+        this.context = context;
+        ToolTypes = toolTypes;
+        Tools = tools;
+        IsSlow = isSlow;
+    }
+
+    /// <summary>Who it is.</summary>
+    public PluginInfo Info { get; }
+
+    /// <summary>The plugin's own service provider.</summary>
+    public IServiceProvider Services => services;
+
+    /// <summary>The classes that hold its tools.</summary>
+    public IReadOnlyList<Type> ToolTypes { get; }
+
+    /// <summary>Its tool descriptors, matching the registered tools.</summary>
+    public IReadOnlyList<ToolDescriptor> Tools { get; }
+
+    /// <summary>True when Setup ran over the budget.</summary>
+    public bool IsSlow { get; }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        services.Dispose();
+        context.Unload();
+    }
+}
+
+/// <summary>The outcome of loading one plugin.</summary>
+public sealed class LoadResult
+{
+    internal LoadResult(LoadedPlugin? plugin, SkippedPlugin? skipped)
+    {
+        Plugin = plugin;
+        Skipped = skipped;
+    }
+
+    /// <summary>The plugin; null when skipped.</summary>
+    public LoadedPlugin? Plugin { get; }
+
+    /// <summary>Why it was skipped; null when loaded.</summary>
+    public SkippedPlugin? Skipped { get; }
+}
+
+/// <summary>
+/// Loads a verified plugin into its own collectible context from the verified bytes, runs its Setup against its own service collection and
+/// checks that the tools it registers are exactly the ones it declares. Any failure skips the plugin; nothing throws to the host.
+/// </summary>
+public static class PluginActivator
+{
+    /// <summary>Loads one plugin.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A plugin's code can throw anything and must never take the host down.")]
+    public static LoadResult Load(VerifiedPlugin plugin, PluginLoadOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(plugin);
+        ArgumentNullException.ThrowIfNull(options);
+        var manifest = plugin.Discovered.Manifest;
+        var ideFile = SelectIdeAssembly(manifest, options.ActiveIde);
+        if (manifest.IsIdeBased && ideFile is null && manifest.FallbackBehavior == IdeFallback.NotSupported)
+        {
+            return Skip(plugin, SkipReason.IdeNotSupported, "The plugin does not support the active IDE and has no fallback.");
+        }
+
+        var context = new PluginLoadContext(manifest.Id, plugin.Assemblies);
+        ServiceProvider? provider = null;
+        LoadResult? result = null;
+        try
+        {
+            result = Activate(plugin, options, context, ideFile, out provider);
+        }
+        catch (Exception exception)
+        {
+            result = Skip(plugin, SkipReason.SetupFailed, exception.Message);
+        }
+        finally
+        {
+            if (result?.Plugin is null)
+            {
+                provider?.Dispose();
+                context.Unload();
+            }
+        }
+
+        return result;
+    }
+
+    private static LoadResult Activate(VerifiedPlugin plugin, PluginLoadOptions options, PluginLoadContext context, string? ideFile, out ServiceProvider? provider)
+    {
+        provider = null;
+        var manifest = plugin.Discovered.Manifest;
+        var core = context.LoadFile(manifest.Core.File);
+        if (ideFile is not null)
+        {
+            context.LoadFile(ideFile);
+        }
+
+        var entryPoints = core.GetExportedTypes().Where(t => t is { IsClass: true, IsAbstract: false } && typeof(IMcpPlugin).IsAssignableFrom(t)).ToList();
+        if (entryPoints.Count != 1)
+        {
+            return Skip(plugin, SkipReason.BadEntryPoint, $"Core must have exactly one plugin class; it has {entryPoints.Count}.");
+        }
+
+        var instance = (IMcpPlugin)Activator.CreateInstance(entryPoints[0])!;
+        if (!string.Equals(instance.Info.Id, manifest.Id, StringComparison.Ordinal))
+        {
+            return Skip(plugin, SkipReason.IdMismatch, $"The code says it is {instance.Info.Id}; plugin.xml says {manifest.Id}.");
+        }
+
+        if (instance is not IToolProvider toolProvider)
+        {
+            return Skip(plugin, SkipReason.ToolMismatch, "The plugin does not implement IToolProvider.");
+        }
+
+        var dataDirectory = CreateDataFolder(options.DataRoot, manifest);
+        var registrar = new PluginContext(manifest.Id, dataDirectory, options.ConfigurationFor(manifest.Id), options.LoggerFactory);
+        var watch = Stopwatch.StartNew();
+        instance.Setup(registrar);
+        var isSlow = watch.Elapsed > options.SetupBudget;
+        var tools = toolProvider.GetTools();
+
+        var problem = CheckTools(manifest, registrar.ToolTypes, tools);
+        if (problem is not null)
+        {
+            return Skip(plugin, SkipReason.ToolMismatch, problem);
+        }
+
+        var taken = tools.FirstOrDefault(t => options.IsToolNameTaken(t.Name));
+        if (taken is not null)
+        {
+            return Skip(plugin, SkipReason.ToolNameTaken, $"The tool name {taken.Name} is already taken.");
+        }
+
+        provider = registrar.Build();
+        return new LoadResult(new LoadedPlugin(instance.Info, provider, context, registrar.ToolTypes, tools, isSlow), null);
+    }
+
+    private static string? SelectIdeAssembly(PluginManifest manifest, string? activeIde)
+        => manifest.IsIdeBased && activeIde is not null && manifest.IdeAssemblies.TryGetValue(activeIde, out var entry) ? entry.File : null;
+
+    private static string CreateDataFolder(string dataRoot, PluginManifest manifest)
+    {
+        var folder = Path.Combine(dataRoot, manifest.Name);
+        Directory.CreateDirectory(folder);
+        foreach (var entry in manifest.DataEntries.Where(e => e.Kind != DataEntryKind.Key))
+        {
+            Directory.CreateDirectory(Path.Combine(folder, entry.Name));
+        }
+
+        return folder;
+    }
+
+    private static string? CheckTools(PluginManifest manifest, IReadOnlyList<Type> toolTypes, IReadOnlyList<ToolDescriptor> tools)
+    {
+        var registered = toolTypes
+            .SelectMany(type => type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance))
+            .Where(method => method.GetCustomAttribute<McpServerToolAttribute>() is not null)
+            .Select(ToolName)
+            .Order(StringComparer.Ordinal)
+            .ToList();
+        var declared = tools.Select(t => t.Name).Order(StringComparer.Ordinal).ToList();
+        var listed = manifest.Tools.Order(StringComparer.Ordinal).ToList();
+        if (!registered.SequenceEqual(declared, StringComparer.Ordinal) || !registered.SequenceEqual(listed, StringComparer.Ordinal))
+        {
+            return $"Registered [{string.Join(", ", registered)}], described [{string.Join(", ", declared)}] and listed [{string.Join(", ", listed)}] differ.";
+        }
+
+        var wrong = tools.FirstOrDefault(t => !string.Equals(t.Category, manifest.Id, StringComparison.Ordinal));
+        return wrong is null ? null : $"The tool {wrong.Name} must have the category {manifest.Id}.";
+    }
+
+    // The SDK caches reflection metadata per serializer options; a throwaway copy keeps that cache from pinning the plugin's assemblies.
+    private static string ToolName(MethodInfo method)
+    {
+        var options = new McpServerToolCreateOptions { SerializerOptions = new JsonSerializerOptions(McpJsonUtilities.DefaultOptions) };
+        var tool = method.IsStatic ? McpServerTool.Create(method, (object?)null, options) : McpServerTool.Create(method, _ => null!, options);
+        return tool.ProtocolTool.Name;
+    }
+
+    private static LoadResult Skip(VerifiedPlugin plugin, SkipReason reason, string message)
+        => new(null, new SkippedPlugin(plugin.Discovered.Folder, plugin.Discovered.Source, reason, message));
+
+    private sealed class PluginContext(string pluginId, string dataDirectory, IConfiguration configuration, ILoggerFactory loggerFactory) : IPluginContext
+    {
+        private readonly ServiceCollection collection = new();
+        private readonly List<Type> toolTypes = [];
+
+        public string PluginId => pluginId;
+
+        public string DataDirectory => dataDirectory;
+
+        public IConfiguration Configuration => configuration;
+
+        public ILoggerFactory LoggerFactory => loggerFactory;
+
+        public IReadOnlyList<Type> ToolTypes => toolTypes;
+
+        public void AddToolType(Type toolType)
+        {
+            ArgumentNullException.ThrowIfNull(toolType);
+            toolTypes.Add(toolType);
+        }
+
+        public void AddSingleton<TService, TImplementation>()
+            where TService : class
+            where TImplementation : class, TService
+            => collection.AddSingleton<TService, TImplementation>();
+
+        public void AddSingleton<TService>(Func<IServiceProvider, TService> factory)
+            where TService : class
+            => collection.AddSingleton(factory);
+
+        /// <summary>The plugin's own provider. The only host services in it are the logger factory and its configuration.</summary>
+        public ServiceProvider Build()
+        {
+            collection.AddSingleton(loggerFactory);
+            collection.AddSingleton(configuration);
+            return collection.BuildServiceProvider();
+        }
+    }
+
+    private sealed class PluginLoadContext(string name, IReadOnlyDictionary<string, ReadOnlyMemory<byte>> assemblies)
+        : AssemblyLoadContext(name, isCollectible: true)
+    {
+        public Assembly LoadFile(string file)
+        {
+            using var stream = new MemoryStream(assemblies[file].ToArray(), writable: false);
+            return LoadFromStream(stream);
+        }
+
+        protected override Assembly? Load(AssemblyName assemblyName)
+        {
+            // Host contracts must be the host's own copies, or types would not match across the boundary.
+            var simple = assemblyName.Name ?? string.Empty;
+            if (simple == "AiDevHelpers.Plugins.Abstractions"
+                || simple.StartsWith("ModelContextProtocol", StringComparison.Ordinal)
+                || simple.StartsWith("Microsoft.Extensions.", StringComparison.Ordinal))
+            {
+                return null;
+            }
+
+            var file = simple + ".dll";
+            return assemblies.ContainsKey(file) ? LoadFile(file) : null;
+        }
+    }
+}
