@@ -75,3 +75,82 @@ AiDevHelpers.Plugins.TicketCheck.Valid = 0 -> AiDevHelpers.Plugins.TicketCheck
 AiDevHelpers.Plugins.TicketCheck.WrongCaller = 6 -> AiDevHelpers.Plugins.TicketCheck
 AiDevHelpers.Plugins.TicketCheck.WrongLevel = 5 -> AiDevHelpers.Plugins.TicketCheck
 AiDevHelpers.Plugins.TicketCheck.WrongOperation = 4 -> AiDevHelpers.Plugins.TicketCheck
+AiDevHelpers.Plugins.Manifest.AssemblyEntry
+AiDevHelpers.Plugins.Manifest.AssemblyEntry.AssemblyEntry(string! file, string! sha256) -> void
+AiDevHelpers.Plugins.Manifest.AssemblyEntry.File.get -> string!
+AiDevHelpers.Plugins.Manifest.AssemblyEntry.Sha256.get -> string!
+AiDevHelpers.Plugins.Manifest.DataEntry
+AiDevHelpers.Plugins.Manifest.DataEntry.DataEntry(string! name, AiDevHelpers.Plugins.Manifest.DataEntryKind kind, AiDevHelpers.Plugins.Manifest.DataRebuild rebuild) -> void
+AiDevHelpers.Plugins.Manifest.DataEntry.Kind.get -> AiDevHelpers.Plugins.Manifest.DataEntryKind
+AiDevHelpers.Plugins.Manifest.DataEntry.Name.get -> string!
+AiDevHelpers.Plugins.Manifest.DataEntry.Rebuild.get -> AiDevHelpers.Plugins.Manifest.DataRebuild
+AiDevHelpers.Plugins.Manifest.DataEntryKind
+AiDevHelpers.Plugins.Manifest.DataEntryKind.Cache = 1 -> AiDevHelpers.Plugins.Manifest.DataEntryKind
+AiDevHelpers.Plugins.Manifest.DataEntryKind.Key = 3 -> AiDevHelpers.Plugins.Manifest.DataEntryKind
+AiDevHelpers.Plugins.Manifest.DataEntryKind.State = 2 -> AiDevHelpers.Plugins.Manifest.DataEntryKind
+AiDevHelpers.Plugins.Manifest.DataEntryKind.Temp = 0 -> AiDevHelpers.Plugins.Manifest.DataEntryKind
+AiDevHelpers.Plugins.Manifest.DataRebuild
+AiDevHelpers.Plugins.Manifest.DataRebuild.AskUser = 3 -> AiDevHelpers.Plugins.Manifest.DataRebuild
+AiDevHelpers.Plugins.Manifest.DataRebuild.CreateEmpty = 0 -> AiDevHelpers.Plugins.Manifest.DataRebuild
+AiDevHelpers.Plugins.Manifest.DataRebuild.RegenerateKey = 2 -> AiDevHelpers.Plugins.Manifest.DataRebuild
+AiDevHelpers.Plugins.Manifest.DataRebuild.RunRebuildStep = 1 -> AiDevHelpers.Plugins.Manifest.DataRebuild
+AiDevHelpers.Plugins.Manifest.IdeFallback
+AiDevHelpers.Plugins.Manifest.IdeFallback.NotSupported = 1 -> AiDevHelpers.Plugins.Manifest.IdeFallback
+AiDevHelpers.Plugins.Manifest.IdeFallback.Standalone = 0 -> AiDevHelpers.Plugins.Manifest.IdeFallback
+AiDevHelpers.Plugins.Manifest.ManifestError
+AiDevHelpers.Plugins.Manifest.ManifestError.Code.get -> string!
+AiDevHelpers.Plugins.Manifest.ManifestError.ManifestError(string! code, string! message) -> void
+AiDevHelpers.Plugins.Manifest.ManifestError.Message.get -> string!
+AiDevHelpers.Plugins.Manifest.ManifestResult
+AiDevHelpers.Plugins.Manifest.ManifestResult.Errors.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Manifest.ManifestError!>!
+AiDevHelpers.Plugins.Manifest.ManifestResult.IsValid.get -> bool
+AiDevHelpers.Plugins.Manifest.ManifestResult.Manifest.get -> AiDevHelpers.Plugins.Manifest.PluginManifest?
+AiDevHelpers.Plugins.Manifest.PluginManifest
+AiDevHelpers.Plugins.Manifest.PluginManifest.ApiVersion.get -> int
+AiDevHelpers.Plugins.Manifest.PluginManifest.Common.get -> AiDevHelpers.Plugins.Manifest.AssemblyEntry!
+AiDevHelpers.Plugins.Manifest.PluginManifest.Core.get -> AiDevHelpers.Plugins.Manifest.AssemblyEntry!
+AiDevHelpers.Plugins.Manifest.PluginManifest.DataEntries.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Manifest.DataEntry!>!
+AiDevHelpers.Plugins.Manifest.PluginManifest.DisplayNameKey.get -> string!
+AiDevHelpers.Plugins.Manifest.PluginManifest.FallbackBehavior.get -> AiDevHelpers.Plugins.Manifest.IdeFallback
+AiDevHelpers.Plugins.Manifest.PluginManifest.Id.get -> string!
+AiDevHelpers.Plugins.Manifest.PluginManifest.IdeAssemblies.get -> System.Collections.Generic.IReadOnlyDictionary<string!, AiDevHelpers.Plugins.Manifest.AssemblyEntry!>!
+AiDevHelpers.Plugins.Manifest.PluginManifest.IsIdeBased.get -> bool
+AiDevHelpers.Plugins.Manifest.PluginManifest.Name.get -> string!
+AiDevHelpers.Plugins.Manifest.PluginManifest.SupportedIdes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+AiDevHelpers.Plugins.Manifest.PluginManifest.Tools.get -> System.Collections.Generic.IReadOnlyList<string!>!
+AiDevHelpers.Plugins.Manifest.PluginManifest.Type.get -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginManifest.Version.get -> System.Version!
+AiDevHelpers.Plugins.Manifest.PluginManifestReader
+AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.Author = 28 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.Bookmark = 22 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.BuildRunner = 5 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.CodeWriter = 3 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.Container = 9 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.ContextCleaner = 14 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.Debugger = 6 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.Dogfood = 27 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.DotNetTools = 19 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.Elevation = 12 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.ErrorTools = 21 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.FileEditor = 2 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.Gate = 18 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.IdeTools = 24 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.InstructionInjector = 15 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.Logging = 13 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.MarkdownHelper = 23 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.ModelProvider = 17 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.Other = 1 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.QualityTools = 20 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.RouteProvider = 25 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.Sample = 29 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.Secrets = 11 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.SettingsProvider = 26 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.SkillProvider = 16 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.SourceControl = 7 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.Terminal = 8 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.TestRunner = 4 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.Unknown = 0 -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.Manifest.PluginType.Wsl = 10 -> AiDevHelpers.Plugins.Manifest.PluginType
+const AiDevHelpers.Plugins.Manifest.PluginManifestReader.SupportedSchemaVersion = 1 -> int
+static AiDevHelpers.Plugins.Manifest.PluginManifestReader.Read(System.IO.Stream! stream) -> AiDevHelpers.Plugins.Manifest.ManifestResult!
