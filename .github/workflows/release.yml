@@ -1,0 +1,52 @@
+# Manual only. With publish off (the default) it builds, tests and packs, and leaves the packages as a run artifact.
+# With publish on, from main only, it also creates the v<version> tag and GitHub release.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Create the GitHub release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish only from main
+        if: ${{ inputs.publish && github.ref != 'refs/heads/main' }}
+        run: |
+          echo "::error::A release is published from main only."
+          exit 1
+
+  build:
+    needs: guard
+    uses: ./.github/workflows/build-test-pack.yml
+
+  publish:
+    needs: build
+    if: ${{ inputs.publish && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: packages
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: packages
+        run: |
+          sha256sum -- *.nupkg > SHA256SUMS
+          file=$(ls AiDevHelpers.Plugins.Abstractions.*.nupkg)
+          version=${file#AiDevHelpers.Plugins.Abstractions.}
+          version=${version%.nupkg}
+          flags=""
+          case "$version" in *-*) flags="--prerelease" ;; esac
+          gh release create "v$version" *.nupkg SHA256SUMS --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v$version" --generate-notes $flags

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Stands for a plugin's own Microsoft.Extensions.* package that the host does not have. -->
+  <PropertyGroup>
+    <AssemblyName>Microsoft.Extensions.FixtureExtra</AssemblyName>
+  </PropertyGroup>
+</Project>

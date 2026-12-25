@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="urn:aidevhelpers:plugin:1" targetNamespace="urn:aidevhelpers:plugin:1" elementFormDefault="qualified">
+
+  <xs:simpleType name="PluginId">
+    <xs:restriction base="xs:string"><xs:pattern value="[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+" /></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="PluginName">
+    <xs:restriction base="xs:string"><xs:pattern value="[A-Za-z][A-Za-z0-9]{0,63}" /></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="ResourceKey">
+    <xs:restriction base="xs:string"><xs:pattern value="[A-Za-z][A-Za-z0-9_]{0,127}" /></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="VersionText">
+    <xs:restriction base="xs:string"><xs:pattern value="\d+\.\d+(\.\d+){0,2}" /></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="FileName">
+    <xs:restriction base="xs:string"><xs:pattern value="[A-Za-z0-9][A-Za-z0-9._-]{0,127}\.dll" /></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Sha256Hex">
+    <xs:restriction base="xs:string"><xs:pattern value="[0-9a-fA-F]{64}" /></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="ToolName">
+    <xs:restriction base="xs:string"><xs:pattern value="[a-z][a-z0-9_]*" /></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Token">
+    <xs:restriction base="xs:string"><xs:pattern value="[A-Za-z][A-Za-z0-9]{0,63}" /></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="EntryName">
+    <xs:restriction base="xs:string"><xs:pattern value="[A-Za-z0-9][A-Za-z0-9._-]{0,63}" /></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Fallback">
+    <xs:restriction base="xs:string"><xs:enumeration value="Standalone" /><xs:enumeration value="NotSupported" /></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="EntryKind">
+    <xs:restriction base="xs:string"><xs:enumeration value="Temp" /><xs:enumeration value="Cache" /><xs:enumeration value="State" /><xs:enumeration value="Key" /></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="RebuildAction">
+    <xs:restriction base="xs:string"><xs:enumeration value="CreateEmpty" /><xs:enumeration value="RunRebuildStep" /><xs:enumeration value="RegenerateKey" /><xs:enumeration value="AskUser" /></xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="AssemblyRef">
+    <xs:attribute name="File" type="FileName" use="required" />
+    <xs:attribute name="Sha256" type="Sha256Hex" use="required" />
+  </xs:complexType>
+  <xs:complexType name="IdeAssemblyRef">
+    <xs:complexContent>
+      <xs:extension base="AssemblyRef"><xs:attribute name="Ide" type="Token" use="required" /></xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:element name="Plugin">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="SupportedIdes">
+          <xs:complexType><xs:sequence><xs:element name="Ide" type="Token" minOccurs="0" maxOccurs="unbounded" /></xs:sequence></xs:complexType>
+        </xs:element>
+        <xs:element name="Assemblies">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Common" type="AssemblyRef" />
+              <xs:element name="Core" type="AssemblyRef" />
+              <xs:element name="IdeAssembly" type="IdeAssemblyRef" minOccurs="0" maxOccurs="unbounded" />
+              <xs:element name="Library" type="AssemblyRef" minOccurs="0" maxOccurs="unbounded" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Tools">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Tool" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType><xs:attribute name="Name" type="ToolName" use="required" /></xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="DataEntries">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Entry" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="Name" type="EntryName" use="required" />
+                  <xs:attribute name="Kind" type="EntryKind" use="required" />
+                  <xs:attribute name="Rebuild" type="RebuildAction" use="required" />
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="SchemaVersion" type="xs:positiveInteger" use="required" />
+      <xs:attribute name="Id" type="PluginId" use="required" />
+      <xs:attribute name="Name" type="PluginName" use="required" />
+      <xs:attribute name="DisplayNameKey" type="ResourceKey" use="required" />
+      <xs:attribute name="Version" type="VersionText" use="required" />
+      <xs:attribute name="ApiVersion" type="xs:positiveInteger" use="required" />
+      <xs:attribute name="Type" type="Token" use="required" />
+      <xs:attribute name="IsIdeBased" type="xs:boolean" use="required" />
+      <xs:attribute name="FallbackBehavior" type="Fallback" default="Standalone" />
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
