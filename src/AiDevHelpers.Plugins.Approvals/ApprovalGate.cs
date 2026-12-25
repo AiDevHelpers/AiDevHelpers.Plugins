@@ -9,7 +9,7 @@ namespace AiDevHelpers.Plugins.Approvals;
 /// </summary>
 public sealed class ApprovalGate : IApprovalGate, ITicketRedeemer
 {
-    private readonly Func<ApprovalRequest, CancellationToken, ValueTask<bool>> decide;
+    private readonly Func<OperationApprovalRequest, CancellationToken, ValueTask<bool>> decide;
     private readonly Func<string, DangerLevel?> maxLevelOf;
     private readonly TimeProvider clock;
     private readonly TimeSpan lifetime;
@@ -22,7 +22,7 @@ public sealed class ApprovalGate : IApprovalGate, ITicketRedeemer
     /// <param name="clock">The clock.</param>
     /// <param name="lifetime">How long a ticket lives.</param>
     public ApprovalGate(
-        Func<ApprovalRequest, CancellationToken, ValueTask<bool>> decide,
+        Func<OperationApprovalRequest, CancellationToken, ValueTask<bool>> decide,
         Func<string, DangerLevel?> maxLevelOf,
         TimeProvider clock,
         TimeSpan lifetime)
@@ -50,7 +50,7 @@ public sealed class ApprovalGate : IApprovalGate, ITicketRedeemer
     }
 
     /// <inheritdoc />
-    public async Task<ApprovalTicket> RequestAsync(ApprovalRequest request, CancellationToken cancellationToken = default)
+    public async Task<ApprovalTicket> RequestAsync(OperationApprovalRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
         if (request.Level == DangerLevel.None)

@@ -11,7 +11,7 @@ public class ApprovalGateTests
 
     private readonly FakeTimeProvider clock = new();
 
-    private ApprovalGate Gate(bool approve = true, DangerLevel? maxForCaller = DangerLevel.Critical, List<ApprovalRequest>? seen = null)
+    private ApprovalGate Gate(bool approve = true, DangerLevel? maxForCaller = DangerLevel.Critical, List<OperationApprovalRequest>? seen = null)
         => new(
             (request, _) =>
             {
@@ -22,7 +22,7 @@ public class ApprovalGateTests
             clock,
             TimeSpan.FromMinutes(2));
 
-    private static ApprovalRequest Request(DangerLevel level = DangerLevel.High)
+    private static OperationApprovalRequest Request(DangerLevel level = DangerLevel.High)
         => new(Operation, "Remove the stale file.", level, Caller, "acme.provider");
 
     [Fact]
@@ -95,7 +95,7 @@ public class ApprovalGateTests
     [Fact]
     public async Task ALevelAboveTheCallersDeclaredMaximumIsRefusedWithoutAsking()
     {
-        var seen = new List<ApprovalRequest>();
+        var seen = new List<OperationApprovalRequest>();
         var gate = Gate(maxForCaller: DangerLevel.Low, seen: seen);
 
         var error = await Assert.ThrowsAsync<ApprovalDeniedException>(async () => await gate.RequestAsync(Request(DangerLevel.High)));
@@ -115,7 +115,7 @@ public class ApprovalGateTests
     [Fact]
     public async Task ARequestWithLevelNoneNeedsNoPrompt()
     {
-        var seen = new List<ApprovalRequest>();
+        var seen = new List<OperationApprovalRequest>();
         var gate = Gate(seen: seen);
 
         await Assert.ThrowsAsync<ArgumentException>(async () => await gate.RequestAsync(Request(DangerLevel.None)));
