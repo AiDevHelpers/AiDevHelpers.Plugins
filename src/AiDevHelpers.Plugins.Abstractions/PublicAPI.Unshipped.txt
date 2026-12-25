@@ -50,13 +50,13 @@ AiDevHelpers.Plugins.ApprovalDenial.Declined = 0 -> AiDevHelpers.Plugins.Approva
 AiDevHelpers.Plugins.ApprovalDeniedException
 AiDevHelpers.Plugins.ApprovalDeniedException.ApprovalDeniedException(AiDevHelpers.Plugins.ApprovalDenial reason, string! message) -> void
 AiDevHelpers.Plugins.ApprovalDeniedException.Reason.get -> AiDevHelpers.Plugins.ApprovalDenial
-AiDevHelpers.Plugins.ApprovalRequest
-AiDevHelpers.Plugins.ApprovalRequest.ApprovalRequest(string! operation, string! reason, AiDevHelpers.Plugins.DangerLevel level, string! caller, string! provider) -> void
-AiDevHelpers.Plugins.ApprovalRequest.Caller.get -> string!
-AiDevHelpers.Plugins.ApprovalRequest.Level.get -> AiDevHelpers.Plugins.DangerLevel
-AiDevHelpers.Plugins.ApprovalRequest.Operation.get -> string!
-AiDevHelpers.Plugins.ApprovalRequest.Provider.get -> string!
-AiDevHelpers.Plugins.ApprovalRequest.Reason.get -> string!
+AiDevHelpers.Plugins.OperationApprovalRequest
+AiDevHelpers.Plugins.OperationApprovalRequest.OperationApprovalRequest(string! operation, string! reason, AiDevHelpers.Plugins.DangerLevel level, string! caller, string! provider) -> void
+AiDevHelpers.Plugins.OperationApprovalRequest.Caller.get -> string!
+AiDevHelpers.Plugins.OperationApprovalRequest.Level.get -> AiDevHelpers.Plugins.DangerLevel
+AiDevHelpers.Plugins.OperationApprovalRequest.Operation.get -> string!
+AiDevHelpers.Plugins.OperationApprovalRequest.Provider.get -> string!
+AiDevHelpers.Plugins.OperationApprovalRequest.Reason.get -> string!
 AiDevHelpers.Plugins.ApprovalTicket
 AiDevHelpers.Plugins.ApprovalTicket.ApprovalTicket(string! id) -> void
 AiDevHelpers.Plugins.ApprovalTicket.Id.get -> string!
@@ -64,7 +64,7 @@ AiDevHelpers.Plugins.DangerousOperationAttribute
 AiDevHelpers.Plugins.DangerousOperationAttribute.DangerousOperationAttribute(AiDevHelpers.Plugins.DangerLevel level) -> void
 AiDevHelpers.Plugins.DangerousOperationAttribute.Level.get -> AiDevHelpers.Plugins.DangerLevel
 AiDevHelpers.Plugins.IApprovalGate
-AiDevHelpers.Plugins.IApprovalGate.RequestAsync(AiDevHelpers.Plugins.ApprovalRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<AiDevHelpers.Plugins.ApprovalTicket!>!
+AiDevHelpers.Plugins.IApprovalGate.RequestAsync(AiDevHelpers.Plugins.OperationApprovalRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<AiDevHelpers.Plugins.ApprovalTicket!>!
 AiDevHelpers.Plugins.ITicketRedeemer
 AiDevHelpers.Plugins.ITicketRedeemer.Redeem(AiDevHelpers.Plugins.ApprovalTicket! ticket, string! operation, AiDevHelpers.Plugins.DangerLevel level, string! caller) -> AiDevHelpers.Plugins.TicketCheck
 AiDevHelpers.Plugins.TicketCheck

@@ -1,7 +1,7 @@
 namespace AiDevHelpers.Plugins;
 
 /// <summary>Asks the host for a person's approval of one dangerous operation that crosses a plugin boundary (immutable).</summary>
-public sealed class ApprovalRequest
+public sealed class OperationApprovalRequest
 {
     /// <summary>Creates the request.</summary>
     /// <param name="operation">The operation name, for example <c>files.delete</c>.</param>
@@ -9,7 +9,7 @@ public sealed class ApprovalRequest
     /// <param name="level">How dangerous the operation is.</param>
     /// <param name="caller">The id of the plugin that asks.</param>
     /// <param name="provider">The id of the plugin that performs the operation.</param>
-    public ApprovalRequest(string operation, string reason, DangerLevel level, string caller, string provider)
+    public OperationApprovalRequest(string operation, string reason, DangerLevel level, string caller, string provider)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(operation);
         ArgumentException.ThrowIfNullOrWhiteSpace(reason);
@@ -110,7 +110,7 @@ public sealed class ApprovalDeniedException : Exception
 public interface IApprovalGate
 {
     /// <summary>Returns a ticket when approved; throws <see cref="ApprovalDeniedException"/> otherwise.</summary>
-    Task<ApprovalTicket> RequestAsync(ApprovalRequest request, CancellationToken cancellationToken = default);
+    Task<ApprovalTicket> RequestAsync(OperationApprovalRequest request, CancellationToken cancellationToken = default);
 }
 
 /// <summary>What a provider calls to check and use up a ticket it was handed.</summary>
