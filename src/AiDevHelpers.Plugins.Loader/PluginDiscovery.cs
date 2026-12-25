@@ -1,0 +1,213 @@
+using AiDevHelpers.Plugins.Manifest;
+
+namespace AiDevHelpers.Plugins.Loader;
+
+/// <summary>Where a plugin folder was found. A lower number wins when two folders declare one id.</summary>
+public enum PluginSource
+{
+    /// <summary>Shipped by the installer.</summary>
+    BuiltIn = 0,
+
+    /// <summary>Added by the person.</summary>
+    User = 1,
+
+    /// <summary>A development folder.</summary>
+    Dev = 2,
+}
+
+/// <summary>Why a plugin folder is not used.</summary>
+public enum SkipReason
+{
+    /// <summary>The folder has no plugin.xml.</summary>
+    MissingManifest = 0,
+
+    /// <summary>plugin.xml is broken or breaks the schema or layout rules.</summary>
+    InvalidManifest = 1,
+
+    /// <summary>The folder name differs from the manifest name.</summary>
+    NameMismatch = 2,
+
+    /// <summary>Another folder declares the same id.</summary>
+    DuplicateId = 3,
+
+    /// <summary>A user or dev plugin declares a built-in plugin's id.</summary>
+    ShadowsBuiltIn = 4,
+
+    /// <summary>Safe mode disables every plugin.</summary>
+    SafeMode = 5,
+}
+
+/// <summary>A folder whose sub-folders are plugins.</summary>
+public sealed class PluginRoot
+{
+    /// <summary>Creates the root.</summary>
+    public PluginRoot(string path, PluginSource source)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        Path = path;
+        Source = source;
+    }
+
+    /// <summary>The folder.</summary>
+    public string Path { get; }
+
+    /// <summary>Its source.</summary>
+    public PluginSource Source { get; }
+}
+
+/// <summary>A usable plugin folder.</summary>
+public sealed class DiscoveredPlugin
+{
+    internal DiscoveredPlugin(string folder, PluginSource source, PluginManifest manifest)
+    {
+        Folder = folder;
+        Source = source;
+        Manifest = manifest;
+    }
+
+    /// <summary>The plugin folder.</summary>
+    public string Folder { get; }
+
+    /// <summary>Its source.</summary>
+    public PluginSource Source { get; }
+
+    /// <summary>Its manifest.</summary>
+    public PluginManifest Manifest { get; }
+}
+
+/// <summary>A folder that is not used, and why.</summary>
+public sealed class SkippedPlugin
+{
+    internal SkippedPlugin(string folder, PluginSource source, SkipReason reason, string message)
+    {
+        Folder = folder;
+        Source = source;
+        Reason = reason;
+        Message = message;
+    }
+
+    /// <summary>The plugin folder.</summary>
+    public string Folder { get; }
+
+    /// <summary>Its source.</summary>
+    public PluginSource Source { get; }
+
+    /// <summary>Why it is skipped.</summary>
+    public SkipReason Reason { get; }
+
+    /// <summary>Detail for the status page and the log.</summary>
+    public string Message { get; }
+}
+
+/// <summary>What discovery found.</summary>
+public sealed class DiscoveryResult
+{
+    internal DiscoveryResult(IReadOnlyList<DiscoveredPlugin> plugins, IReadOnlyList<SkippedPlugin> skipped)
+    {
+        Plugins = plugins;
+        Skipped = skipped;
+    }
+
+    /// <summary>The usable plugins.</summary>
+    public IReadOnlyList<DiscoveredPlugin> Plugins { get; }
+
+    /// <summary>The skipped folders.</summary>
+    public IReadOnlyList<SkippedPlugin> Skipped { get; }
+}
+
+/// <summary>Finds plugin folders and reads their manifests. It never loads an assembly.</summary>
+public static class PluginDiscovery
+{
+    private const string ManifestFile = "plugin.xml";
+
+    /// <summary>Scans the roots. A missing root is empty. Every unusable folder is recorded, never thrown.</summary>
+    public static DiscoveryResult Discover(IEnumerable<PluginRoot> roots, bool safeMode)
+    {
+        ArgumentNullException.ThrowIfNull(roots);
+        var candidates = new List<DiscoveredPlugin>();
+        var skipped = new List<SkippedPlugin>();
+        foreach (var root in roots.OrderBy(r => r.Source))
+        {
+            if (!Directory.Exists(root.Path))
+            {
+                continue;
+            }
+
+            foreach (var folder in Directory.EnumerateDirectories(root.Path).Order(StringComparer.OrdinalIgnoreCase))
+            {
+                if (safeMode)
+                {
+                    skipped.Add(new SkippedPlugin(folder, root.Source, SkipReason.SafeMode, "Safe mode disables all plugins."));
+                    continue;
+                }
+
+                Read(folder, root.Source, candidates, skipped);
+            }
+        }
+
+        return new DiscoveryResult(ResolveIds(candidates, skipped), skipped);
+    }
+
+    private static void Read(string folder, PluginSource source, List<DiscoveredPlugin> candidates, List<SkippedPlugin> skipped)
+    {
+        var path = Path.Combine(folder, ManifestFile);
+        if (!File.Exists(path))
+        {
+            skipped.Add(new SkippedPlugin(folder, source, SkipReason.MissingManifest, "The folder has no plugin.xml."));
+            return;
+        }
+
+        ManifestResult result;
+        try
+        {
+            using var stream = File.OpenRead(path);
+            result = PluginManifestReader.Read(stream);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            skipped.Add(new SkippedPlugin(folder, source, SkipReason.InvalidManifest, $"plugin.xml cannot be read: {exception.Message}"));
+            return;
+        }
+
+        if (!result.IsValid)
+        {
+            var errors = string.Join(" ", result.Errors.Select(e => $"{e.Code}: {e.Message}"));
+            skipped.Add(new SkippedPlugin(folder, source, SkipReason.InvalidManifest, errors));
+            return;
+        }
+
+        if (!string.Equals(Path.GetFileName(folder), result.Manifest!.Name, StringComparison.OrdinalIgnoreCase))
+        {
+            skipped.Add(new SkippedPlugin(folder, source, SkipReason.NameMismatch, $"The folder is not named {result.Manifest.Name}."));
+            return;
+        }
+
+        candidates.Add(new DiscoveredPlugin(folder, source, result.Manifest));
+    }
+
+    private static List<DiscoveredPlugin> ResolveIds(List<DiscoveredPlugin> candidates, List<SkippedPlugin> skipped)
+    {
+        var usable = new List<DiscoveredPlugin>();
+        foreach (var group in candidates.GroupBy(c => c.Manifest.Id, StringComparer.Ordinal))
+        {
+            var best = group.Min(c => c.Source);
+            var winners = group.Where(c => c.Source == best).ToList();
+            if (winners.Count == 1)
+            {
+                usable.Add(winners[0]);
+            }
+            else
+            {
+                skipped.AddRange(winners.Select(c => new SkippedPlugin(c.Folder, c.Source, SkipReason.DuplicateId, $"Two folders declare {c.Manifest.Id}.")));
+            }
+
+            foreach (var other in group.Where(c => c.Source != best))
+            {
+                var reason = best == PluginSource.BuiltIn ? SkipReason.ShadowsBuiltIn : SkipReason.DuplicateId;
+                skipped.Add(new SkippedPlugin(other.Folder, other.Source, reason, $"{other.Manifest.Id} is already provided."));
+            }
+        }
+
+        return usable;
+    }
+}
