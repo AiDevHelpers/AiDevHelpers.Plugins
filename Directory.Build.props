@@ -1,8 +1,11 @@
 <Project>
   <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-all</AnalysisLevel>
     <Authors>Richard Sperry</Authors>
     <Company>AiDevHelpers</Company>
     <RepositoryUrl>https://github.com/AiDevHelpers/AiDevHelpers.Plugins</RepositoryUrl>
@@ -12,6 +15,6 @@
 
   <!-- Version comes from version.json via Nerdbank.GitVersioning. -->
   <ItemGroup>
-    <PackageReference Include="Nerdbank.GitVersioning" Version="3.10.94" PrivateAssets="all" />
+    <PackageReference Include="Nerdbank.GitVersioning" PrivateAssets="all" />
   </ItemGroup>
 </Project>
