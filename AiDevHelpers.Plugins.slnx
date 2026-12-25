@@ -1,2 +1,8 @@
 <Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AiDevHelpers.Plugins.Abstractions/AiDevHelpers.Plugins.Abstractions.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AiDevHelpers.Plugins.Abstractions.Tests/AiDevHelpers.Plugins.Abstractions.Tests.csproj" />
+  </Folder>
 </Solution>

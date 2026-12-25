@@ -1,0 +1,14 @@
+#nullable enable
+AiDevHelpers.Plugins.DangerLevel
+AiDevHelpers.Plugins.DangerLevel.Critical = 3 -> AiDevHelpers.Plugins.DangerLevel
+AiDevHelpers.Plugins.DangerLevel.High = 2 -> AiDevHelpers.Plugins.DangerLevel
+AiDevHelpers.Plugins.DangerLevel.Low = 1 -> AiDevHelpers.Plugins.DangerLevel
+AiDevHelpers.Plugins.DangerLevel.None = 0 -> AiDevHelpers.Plugins.DangerLevel
+AiDevHelpers.Plugins.DangerousToolAttribute
+AiDevHelpers.Plugins.DangerousToolAttribute.DangerousToolAttribute(AiDevHelpers.Plugins.DangerLevel level = AiDevHelpers.Plugins.DangerLevel.High) -> void
+AiDevHelpers.Plugins.DangerousToolAttribute.Level.get -> AiDevHelpers.Plugins.DangerLevel
+AiDevHelpers.Plugins.SafeToolAttribute
+AiDevHelpers.Plugins.SafeToolAttribute.SafeToolAttribute() -> void
+AiDevHelpers.Plugins.ToolCategoryAttribute
+AiDevHelpers.Plugins.ToolCategoryAttribute.Name.get -> string!
+AiDevHelpers.Plugins.ToolCategoryAttribute.ToolCategoryAttribute(string! name) -> void
