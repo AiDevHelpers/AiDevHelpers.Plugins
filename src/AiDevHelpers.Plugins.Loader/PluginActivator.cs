@@ -54,10 +54,11 @@ public sealed class PluginLoadOptions
 public sealed class LoadedPlugin : IDisposable
 {
     private readonly ServiceProvider services;
-    private readonly AssemblyLoadContext context;
+    private readonly AssemblyLoadContext? context;
 
-    internal LoadedPlugin(PluginInfo info, ServiceProvider services, AssemblyLoadContext context, IReadOnlyList<Type> toolTypes, IReadOnlyList<ToolDescriptor> tools, bool isSlow)
+    internal LoadedPlugin(PluginInfo info, ServiceProvider services, AssemblyLoadContext? context, IReadOnlyList<Type> toolTypes, IReadOnlyList<ToolDescriptor> tools, bool isSlow, string dataDirectory)
     {
+        DataDirectory = dataDirectory;
         Info = info;
         this.services = services;
         this.context = context;
@@ -71,6 +72,8 @@ public sealed class LoadedPlugin : IDisposable
 
     /// <summary>The plugin's own service provider.</summary>
     public IServiceProvider Services => services;
+
+    internal string DataDirectory { get; }
 
     /// <summary>The classes that hold its tools.</summary>
     public IReadOnlyList<Type> ToolTypes { get; }
@@ -104,7 +107,7 @@ public sealed class LoadedPlugin : IDisposable
     public void Dispose()
     {
         services.Dispose();
-        context.Unload();
+        context?.Unload();
     }
 }
 
@@ -182,15 +185,25 @@ public static class PluginActivator
             return Skip(plugin, SkipReason.BadEntryPoint, $"Core must have exactly one plugin class; it has {entryPoints.Count}.");
         }
 
-        var instance = (IMcpPlugin)Activator.CreateInstance(entryPoints[0])!;
+        var started = Start((IMcpPlugin)Activator.CreateInstance(entryPoints[0])!, manifest, options, context);
+        provider = null;
+        return started.Plugin is null ? Skip(plugin, started.Reason, started.Message) : new LoadResult(started.Plugin, null);
+    }
+
+    /// <summary>
+    /// The rules every plugin passes once it has an instance: identity, Setup, the tool match and taken names. The test host runs the same
+    /// method. Setup's exceptions reach the caller.
+    /// </summary>
+    internal static (LoadedPlugin? Plugin, SkipReason Reason, string Message) Start(IMcpPlugin instance, PluginManifest manifest, PluginLoadOptions options, AssemblyLoadContext? context)
+    {
         if (!string.Equals(instance.Info.Id, manifest.Id, StringComparison.Ordinal))
         {
-            return Skip(plugin, SkipReason.IdMismatch, $"The code says it is {instance.Info.Id}; plugin.xml says {manifest.Id}.");
+            return (null, SkipReason.IdMismatch, $"The code says it is {instance.Info.Id}; plugin.xml says {manifest.Id}.");
         }
 
         if (instance is not IToolProvider toolProvider)
         {
-            return Skip(plugin, SkipReason.ToolMismatch, "The plugin does not implement IToolProvider.");
+            return (null, SkipReason.ToolMismatch, "The plugin does not implement IToolProvider.");
         }
 
         var dataDirectory = CreateDataFolder(options.DataRoot, manifest);
@@ -203,17 +216,17 @@ public static class PluginActivator
         var problem = CheckTools(manifest, registrar.ToolTypes, tools);
         if (problem is not null)
         {
-            return Skip(plugin, SkipReason.ToolMismatch, problem);
+            return (null, SkipReason.ToolMismatch, problem);
         }
 
         var taken = tools.FirstOrDefault(t => options.IsToolNameTaken(t.Name));
         if (taken is not null)
         {
-            return Skip(plugin, SkipReason.ToolNameTaken, $"The tool name {taken.Name} is already taken.");
+            return (null, SkipReason.ToolNameTaken, $"The tool name {taken.Name} is already taken.");
         }
 
-        provider = registrar.Build();
-        return new LoadResult(new LoadedPlugin(instance.Info, provider, context, registrar.ToolTypes, tools, isSlow), null);
+        var loaded = new LoadedPlugin(instance.Info, registrar.Build(), context, registrar.ToolTypes, tools, isSlow, dataDirectory);
+        return (loaded, default, string.Empty);
     }
 
     private static string? SelectIdeAssembly(PluginManifest manifest, string? activeIde)
@@ -313,15 +326,30 @@ public static class PluginActivator
         {
             // Host contracts must be the host's own copies, or types would not match across the boundary.
             var simple = assemblyName.Name ?? string.Empty;
-            if (simple == "AiDevHelpers.Plugins.Abstractions"
-                || simple.StartsWith("ModelContextProtocol", StringComparison.Ordinal)
-                || simple.StartsWith("Microsoft.Extensions.", StringComparison.Ordinal))
+            var file = simple + ".dll";
+            if (simple == "AiDevHelpers.Plugins.Abstractions" || !assemblies.ContainsKey(file) || (IsSharedFamily(simple) && HostHas(assemblyName)))
             {
                 return null;
             }
 
-            var file = simple + ".dll";
-            return assemblies.ContainsKey(file) ? LoadFile(file) : null;
+            return LoadFile(file);
+        }
+
+        private static bool IsSharedFamily(string simple)
+            => simple.StartsWith("ModelContextProtocol", StringComparison.Ordinal) || simple.StartsWith("Microsoft.Extensions.", StringComparison.Ordinal);
+
+        // A plugin may ship its own Microsoft.Extensions.* package; its copy is used only when the host has none.
+        private static bool HostHas(AssemblyName assemblyName)
+        {
+            try
+            {
+                Default.LoadFromAssemblyName(assemblyName);
+                return true;
+            }
+            catch (FileNotFoundException)
+            {
+                return false;
+            }
         }
     }
 }

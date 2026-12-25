@@ -9,3 +9,16 @@ on:
 jobs:
   ci:
     uses: ./.github/workflows/build-test-pack.yml
+
+  scripts:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Script tests
+        shell: pwsh
+        run: Invoke-Pester scripts/tests -CI

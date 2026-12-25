@@ -3,12 +3,15 @@
     <Project Path="src/AiDevHelpers.Plugins.Abstractions/AiDevHelpers.Plugins.Abstractions.csproj" />
     <Project Path="src/AiDevHelpers.Plugins.Approvals/AiDevHelpers.Plugins.Approvals.csproj" />
     <Project Path="src/AiDevHelpers.Plugins.Loader/AiDevHelpers.Plugins.Loader.csproj" />
+    <Project Path="src/AiDevHelpers.Plugins.Testing/AiDevHelpers.Plugins.Testing.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AiDevHelpers.Plugins.Abstractions.Tests/AiDevHelpers.Plugins.Abstractions.Tests.csproj" />
     <Project Path="tests/AiDevHelpers.Plugins.Approvals.Tests/AiDevHelpers.Plugins.Approvals.Tests.csproj" />
     <Project Path="tests/AiDevHelpers.Plugins.Loader.Tests/AiDevHelpers.Plugins.Loader.Tests.csproj" />
+    <Project Path="tests/AiDevHelpers.Plugins.Testing.Tests/AiDevHelpers.Plugins.Testing.Tests.csproj" />
     <Project Path="tests/Fixtures/Fixture.Common/Fixture.Common.csproj" />
     <Project Path="tests/Fixtures/Fixture.Core/Fixture.Core.csproj" />
+    <Project Path="tests/Fixtures/Fixture.ExtLib/Fixture.ExtLib.csproj" />
   </Folder>
 </Solution>
