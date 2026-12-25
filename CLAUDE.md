@@ -7,6 +7,6 @@ All new work branches from `wip`. Finished work is merged into local `wip`. Push
 ## Rules
 
 - Nothing here may reference McpBridge or other host code; hosts consume this repo, never the reverse.
-- Abstractions stay on the lowest common target framework and depend only on Microsoft.Extensions.DependencyInjection.Abstractions and ModelContextProtocol.
+- Abstractions target net10.0 and depend only on Microsoft.Extensions.{DependencyInjection,Configuration,Logging}.Abstractions (and ModelContextProtocol once a type needs it).
 - Public API changes go through the PublicAPI baseline files.
 - Tests first for every unit; one linter and one formatter.
