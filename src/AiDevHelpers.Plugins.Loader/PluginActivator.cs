@@ -45,6 +45,9 @@ public sealed class PluginLoadOptions
 
     /// <summary>A Setup that takes longer is marked slow (it still loads).</summary>
     public TimeSpan SetupBudget { get; init; } = TimeSpan.FromSeconds(1);
+
+    internal PluginLoadOptions WithTakenNames(Func<string, bool> taken)
+        => new(DataRoot, ConfigurationFor, LoggerFactory) { ActiveIde = ActiveIde, IsToolNameTaken = taken, SetupBudget = SetupBudget };
 }
 
 /// <summary>A plugin that loaded. Disposing it releases its services and unloads its assemblies.</summary>
@@ -77,6 +80,25 @@ public sealed class LoadedPlugin : IDisposable
 
     /// <summary>True when Setup ran over the budget.</summary>
     public bool IsSlow { get; }
+
+    /// <summary>One MCP tool per registered method; instances are built from the plugin's own provider.</summary>
+    public IReadOnlyList<McpServerTool> CreateTools()
+    {
+        var created = new List<McpServerTool>();
+        foreach (var type in ToolTypes)
+        {
+            foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance)
+                .Where(m => m.GetCustomAttribute<McpServerToolAttribute>() is not null))
+            {
+                var options = new McpServerToolCreateOptions { Services = services, SerializerOptions = new JsonSerializerOptions(McpJsonUtilities.DefaultOptions) };
+                created.Add(method.IsStatic
+                    ? McpServerTool.Create(method, (object?)null, options)
+                    : McpServerTool.Create(method, _ => ActivatorUtilities.CreateInstance(services, type), options));
+            }
+        }
+
+        return created;
+    }
 
     /// <inheritdoc />
     public void Dispose()

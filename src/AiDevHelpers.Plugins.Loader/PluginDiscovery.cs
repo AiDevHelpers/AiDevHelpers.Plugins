@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using AiDevHelpers.Plugins.Manifest;
 
 namespace AiDevHelpers.Plugins.Loader;
@@ -71,6 +72,12 @@ public enum SkipReason
 
     /// <summary>A tool name is already taken.</summary>
     ToolNameTaken = 17,
+
+    /// <summary>The person does not trust this plugin at this version.</summary>
+    NotTrusted = 18,
+
+    /// <summary>Policy denies the plugin or has no entry for it.</summary>
+    DeniedByPolicy = 19,
 }
 
 /// <summary>A folder whose sub-folders are plugins.</summary>
@@ -94,8 +101,9 @@ public sealed class PluginRoot
 /// <summary>A usable plugin folder.</summary>
 public sealed class DiscoveredPlugin
 {
-    internal DiscoveredPlugin(string folder, PluginSource source, PluginManifest manifest)
+    internal DiscoveredPlugin(string folder, PluginSource source, PluginManifest manifest, string manifestSha256)
     {
+        ManifestSha256 = manifestSha256;
         Folder = folder;
         Source = source;
         Manifest = manifest;
@@ -106,6 +114,9 @@ public sealed class DiscoveredPlugin
 
     /// <summary>Its source.</summary>
     public PluginSource Source { get; }
+
+    /// <summary>The SHA-256 of the plugin.xml bytes the manifest was read from.</summary>
+    public string ManifestSha256 { get; }
 
     /// <summary>Its manifest.</summary>
     public PluginManifest Manifest { get; }
@@ -194,9 +205,12 @@ public static class PluginDiscovery
         }
 
         ManifestResult result;
+        string hash;
         try
         {
-            using var stream = File.OpenRead(path);
+            var bytes = File.ReadAllBytes(path);
+            hash = Convert.ToHexString(SHA256.HashData(bytes));
+            using var stream = new MemoryStream(bytes, writable: false);
             result = PluginManifestReader.Read(stream);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -218,7 +232,7 @@ public static class PluginDiscovery
             return;
         }
 
-        candidates.Add(new DiscoveredPlugin(folder, source, result.Manifest));
+        candidates.Add(new DiscoveredPlugin(folder, source, result.Manifest, hash));
     }
 
     private static List<DiscoveredPlugin> ResolveIds(List<DiscoveredPlugin> candidates, List<SkippedPlugin> skipped)

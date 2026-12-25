@@ -71,3 +71,19 @@ AiDevHelpers.Plugins.Loader.PluginLoadOptions.PluginLoadOptions(string! dataRoot
 AiDevHelpers.Plugins.Loader.PluginLoadOptions.SetupBudget.get -> System.TimeSpan
 AiDevHelpers.Plugins.Loader.PluginLoadOptions.SetupBudget.init -> void
 static AiDevHelpers.Plugins.Loader.PluginActivator.Load(AiDevHelpers.Plugins.Loader.VerifiedPlugin! plugin, AiDevHelpers.Plugins.Loader.PluginLoadOptions! options) -> AiDevHelpers.Plugins.Loader.LoadResult!
+AiDevHelpers.Plugins.Loader.SkipReason.NotTrusted = 18 -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.SkipReason.DeniedByPolicy = 19 -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.DiscoveredPlugin.ManifestSha256.get -> string!
+AiDevHelpers.Plugins.Loader.IPluginPolicy
+AiDevHelpers.Plugins.Loader.IPluginPolicy.ModeFor(string! pluginId) -> AiDevHelpers.Plugins.ToolMode?
+AiDevHelpers.Plugins.Loader.IPluginTrustStore
+AiDevHelpers.Plugins.Loader.IPluginTrustStore.IsTrusted(AiDevHelpers.Plugins.Loader.DiscoveredPlugin! plugin) -> bool
+AiDevHelpers.Plugins.Loader.LoadedPlugin.CreateTools() -> System.Collections.Generic.IReadOnlyList<ModelContextProtocol.Server.McpServerTool!>!
+AiDevHelpers.Plugins.Loader.PluginHost
+AiDevHelpers.Plugins.Loader.PluginLoadReport
+AiDevHelpers.Plugins.Loader.PluginLoadReport.Dispose() -> void
+AiDevHelpers.Plugins.Loader.PluginLoadReport.Loaded.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Loader.LoadedPlugin!>!
+AiDevHelpers.Plugins.Loader.PluginLoadReport.Skipped.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Loader.SkippedPlugin!>!
+AiDevHelpers.Plugins.Loader.PluginServiceCollectionExtensions
+static AiDevHelpers.Plugins.Loader.PluginHost.LoadAll(System.Collections.Generic.IEnumerable<AiDevHelpers.Plugins.Loader.PluginRoot!>! roots, bool safeMode, AiDevHelpers.Plugins.Loader.IPluginTrustStore! trust, AiDevHelpers.Plugins.Loader.IPluginPolicy! policy, AiDevHelpers.Plugins.Loader.PluginLoadOptions! options) -> AiDevHelpers.Plugins.Loader.PluginLoadReport!
+static AiDevHelpers.Plugins.Loader.PluginServiceCollectionExtensions.AddPlugins(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, AiDevHelpers.Plugins.Loader.PluginLoadReport! report) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
