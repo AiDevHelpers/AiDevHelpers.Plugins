@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using AiDevHelpers.Plugins;
 using Fixture.Common;
+using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Server;
 
 namespace Fixture.Core;
@@ -30,8 +31,13 @@ public sealed class FixturePlugin : IMcpPlugin, IToolProvider
             UseExtraLibrary();
         }
 
+        if (behavior == "log")
+        {
+            context.LoggerFactory.CreateLogger("fixture").LogInformation("set up");
+        }
+
         context.AddSingleton<IEcho, Echoer>();
-        context.AddToolType(typeof(FixtureTools));
+        context.AddToolType(behavior == "instance" ? typeof(InstanceTools) : typeof(FixtureTools));
         if (behavior == "extra")
         {
             context.AddToolType(typeof(ExtraTools));
@@ -56,6 +62,12 @@ public sealed class FixtureTools
     [McpServerTool(Name = "fixture_echo")]
     [Description("Echoes the text.")]
     public static string FixtureEcho(string text) => text;
+}
+
+public sealed class InstanceTools(IEcho echo)
+{
+    [McpServerTool(Name = "fixture_echo")]
+    public string FixtureEcho(string text) => echo.Echo(text);
 }
 
 public sealed class ExtraTools

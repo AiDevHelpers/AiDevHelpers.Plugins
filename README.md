@@ -4,12 +4,13 @@ A plugin system for .NET MCP servers. A host loads plugins from a folder, each i
 
 Status: 1.0 alpha. The abstractions, approvals and loader work; nothing is released yet.
 
-## Planned contents
+## Contents
 
-- Plugin abstractions: `IMcpPlugin`, plugin context, tool category and danger attributes, approval gate and tickets.
-- Loader: manifest, per-file hashes, trust record, contract ordering, discovery without loading.
-- Gallery client and publisher signing tools.
-- Sample plugins: a provider and a consumer.
+- `Abstractions`: `IMcpPlugin`, plugin context, tool category and danger attributes, approval tickets, the `plugin.xml` reader.
+- `Approvals`: the approval gate.
+- `Loader`: discovery without loading, per-file hashes, trust and policy hooks, one load context per plugin.
+- `Testing`: an in-memory host for plugin unit tests.
+- Later: plugin-to-plugin contracts, gallery client, publisher signing, sample plugins.
 
 ## Using the packages
 
@@ -52,6 +53,17 @@ dotnet run --project tools/PluginCheck -- artifacts/<Name>-1.0.0.zip
 ```
 
 `PluginCheck` loads the zip as a host would, which runs the plugin's `Setup`: use it on your own plugins only.
+
+## Testing a plugin
+
+Reference `AiDevHelpers.Plugins.Testing` from test projects only; never ship it in the zip.
+
+```csharp
+await using var host = await PluginTestHost.StartAsync(new MyPlugin(), "plugin.xml");
+var result = await host.CallToolAsync("my_tool", new Dictionary<string, object?> { ["text"] = "hi" });
+```
+
+It applies the loader's Setup rules but skips discovery, hashes, trust and policy, so also run `PluginCheck` on the zip.
 
 ## Rules
 
