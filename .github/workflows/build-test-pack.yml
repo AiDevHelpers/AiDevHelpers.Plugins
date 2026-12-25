@@ -1,0 +1,48 @@
+# Reusable workflow: plugin repos call this to build, test and pack.
+# Usage in a plugin repo:  jobs: ci: { uses: AiDevHelpers/AiDevHelpers.Plugins/.github/workflows/build-test-pack.yml@wip }
+name: build-test-pack
+
+on:
+  workflow_call:
+    inputs:
+      dotnet-version:
+        type: string
+        default: "10.0.x"
+      configuration:
+        type: string
+        default: "Release"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ inputs.dotnet-version }}
+      - name: Has projects
+        id: has
+        shell: bash
+        run: |
+          if [ -n "$(find . -name '*.csproj' -not -path './external/*' | head -1)" ]; then echo "found=true" >> "$GITHUB_OUTPUT"; else echo "found=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Restore
+        if: steps.has.outputs.found == 'true'
+        run: dotnet restore
+      - name: Build
+        if: steps.has.outputs.found == 'true'
+        run: dotnet build --no-restore -c ${{ inputs.configuration }} -warnaserror
+      - name: Test
+        if: steps.has.outputs.found == 'true'
+        run: dotnet test --no-build -c ${{ inputs.configuration }}
+      - name: Pack
+        if: steps.has.outputs.found == 'true'
+        run: dotnet pack --no-build -c ${{ inputs.configuration }} -o artifacts
+      - uses: actions/upload-artifact@v4
+        if: steps.has.outputs.found == 'true'
+        with:
+          name: packages
+          path: artifacts/*.nupkg
+          if-no-files-found: ignore
