@@ -60,6 +60,7 @@
               <xs:element name="Common" type="AssemblyRef" />
               <xs:element name="Core" type="AssemblyRef" />
               <xs:element name="IdeAssembly" type="IdeAssemblyRef" minOccurs="0" maxOccurs="unbounded" />
+              <xs:element name="Library" type="AssemblyRef" minOccurs="0" maxOccurs="unbounded" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
