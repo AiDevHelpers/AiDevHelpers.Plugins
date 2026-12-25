@@ -2,7 +2,7 @@
 
 ## Branches
 
-All new work branches from `wip`. Finished work is merged into local `wip`. Push `wip` only when the user says so. Do not merge into `main` without approval.
+All new work branches from `wip`. Finished work is merged into local `wip`. Push the unit's own branch; push `wip` only when the user says so. Do not merge into `main` without approval. License: MIT (`LICENSE`).
 
 ## Rules
 

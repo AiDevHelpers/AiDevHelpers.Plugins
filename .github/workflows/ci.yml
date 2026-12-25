@@ -1,0 +1,11 @@
+name: ci
+
+on:
+  push:
+    branches: [wip, dev, main]
+  pull_request:
+    branches: [dev, main]
+
+jobs:
+  ci:
+    uses: ./.github/workflows/build-test-pack.yml
