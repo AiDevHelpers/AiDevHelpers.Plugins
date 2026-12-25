@@ -1,0 +1,6 @@
+#nullable enable
+AiDevHelpers.Plugins.Approvals.ApprovalGate
+AiDevHelpers.Plugins.Approvals.ApprovalGate.ApprovalGate(System.Func<AiDevHelpers.Plugins.ApprovalRequest!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<bool>>! decide, System.Func<string!, AiDevHelpers.Plugins.DangerLevel?>! maxLevelOf, System.TimeProvider! clock, System.TimeSpan lifetime) -> void
+AiDevHelpers.Plugins.Approvals.ApprovalGate.OutstandingCount.get -> int
+AiDevHelpers.Plugins.Approvals.ApprovalGate.Redeem(AiDevHelpers.Plugins.ApprovalTicket! ticket, string! operation, AiDevHelpers.Plugins.DangerLevel level, string! caller) -> AiDevHelpers.Plugins.TicketCheck
+AiDevHelpers.Plugins.Approvals.ApprovalGate.RequestAsync(AiDevHelpers.Plugins.ApprovalRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<AiDevHelpers.Plugins.ApprovalTicket!>!
