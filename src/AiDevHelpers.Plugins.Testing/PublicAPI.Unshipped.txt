@@ -1,0 +1,17 @@
+#nullable enable
+AiDevHelpers.Plugins.Testing.PluginLogEntry
+AiDevHelpers.Plugins.Testing.PluginLogEntry.Category.get -> string!
+AiDevHelpers.Plugins.Testing.PluginLogEntry.Exception.get -> System.Exception?
+AiDevHelpers.Plugins.Testing.PluginLogEntry.Level.get -> Microsoft.Extensions.Logging.LogLevel
+AiDevHelpers.Plugins.Testing.PluginLogEntry.Message.get -> string!
+AiDevHelpers.Plugins.Testing.PluginSetupException
+AiDevHelpers.Plugins.Testing.PluginSetupException.Reason.get -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Testing.PluginTestHost
+AiDevHelpers.Plugins.Testing.PluginTestHost.CallToolAsync(string! name, System.Collections.Generic.IReadOnlyDictionary<string!, object?>? arguments = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<ModelContextProtocol.Protocol.CallToolResult!>
+AiDevHelpers.Plugins.Testing.PluginTestHost.DataDirectory.get -> string!
+AiDevHelpers.Plugins.Testing.PluginTestHost.DisposeAsync() -> System.Threading.Tasks.ValueTask
+AiDevHelpers.Plugins.Testing.PluginTestHost.Info.get -> AiDevHelpers.Plugins.PluginInfo!
+AiDevHelpers.Plugins.Testing.PluginTestHost.Logs.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Testing.PluginLogEntry!>!
+AiDevHelpers.Plugins.Testing.PluginTestHost.Services.get -> System.IServiceProvider!
+AiDevHelpers.Plugins.Testing.PluginTestHost.Tools.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.ToolDescriptor!>!
+static AiDevHelpers.Plugins.Testing.PluginTestHost.StartAsync(AiDevHelpers.Plugins.IMcpPlugin! plugin, string! manifestPath, System.Collections.Generic.IReadOnlyDictionary<string!, string?>? configuration = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<AiDevHelpers.Plugins.Testing.PluginTestHost!>!
