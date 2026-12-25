@@ -10,5 +10,6 @@
     <Project Path="tests/AiDevHelpers.Plugins.Loader.Tests/AiDevHelpers.Plugins.Loader.Tests.csproj" />
     <Project Path="tests/Fixtures/Fixture.Common/Fixture.Common.csproj" />
     <Project Path="tests/Fixtures/Fixture.Core/Fixture.Core.csproj" />
+    <Project Path="tests/Fixtures/Fixture.ExtLib/Fixture.ExtLib.csproj" />
   </Folder>
 </Solution>

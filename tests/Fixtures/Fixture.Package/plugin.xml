@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Plugin xmlns="urn:aidevhelpers:plugin:1" SchemaVersion="1" Id="acme.fixture" Name="Fixture" DisplayNameKey="Plugin_Name"
+        Version="0.0.0" ApiVersion="1" Type="Other" IsIdeBased="false">
+  <SupportedIdes />
+  <Assemblies>
+    <Common File="Fixture.Common.dll" Sha256="" />
+    <Core File="Fixture.Core.dll" Sha256="" />
+    <Library File="Microsoft.Extensions.FixtureExtra.dll" Sha256="" />
+  </Assemblies>
+  <Tools>
+    <Tool Name="fixture_echo" />
+  </Tools>
+  <DataEntries />
+</Plugin>

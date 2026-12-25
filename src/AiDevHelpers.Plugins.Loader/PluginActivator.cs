@@ -313,15 +313,30 @@ public static class PluginActivator
         {
             // Host contracts must be the host's own copies, or types would not match across the boundary.
             var simple = assemblyName.Name ?? string.Empty;
-            if (simple == "AiDevHelpers.Plugins.Abstractions"
-                || simple.StartsWith("ModelContextProtocol", StringComparison.Ordinal)
-                || simple.StartsWith("Microsoft.Extensions.", StringComparison.Ordinal))
+            var file = simple + ".dll";
+            if (simple == "AiDevHelpers.Plugins.Abstractions" || !assemblies.ContainsKey(file) || (IsSharedFamily(simple) && HostHas(assemblyName)))
             {
                 return null;
             }
 
-            var file = simple + ".dll";
-            return assemblies.ContainsKey(file) ? LoadFile(file) : null;
+            return LoadFile(file);
+        }
+
+        private static bool IsSharedFamily(string simple)
+            => simple.StartsWith("ModelContextProtocol", StringComparison.Ordinal) || simple.StartsWith("Microsoft.Extensions.", StringComparison.Ordinal);
+
+        // A plugin may ship its own Microsoft.Extensions.* package; its copy is used only when the host has none.
+        private static bool HostHas(AssemblyName assemblyName)
+        {
+            try
+            {
+                Default.LoadFromAssemblyName(assemblyName);
+                return true;
+            }
+            catch (FileNotFoundException)
+            {
+                return false;
+            }
         }
     }
 }
