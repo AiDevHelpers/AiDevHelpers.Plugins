@@ -21,6 +21,20 @@ AiDevHelpers.Plugins.Loader.SkippedPlugin.Message.get -> string!
 AiDevHelpers.Plugins.Loader.SkippedPlugin.Reason.get -> AiDevHelpers.Plugins.Loader.SkipReason
 AiDevHelpers.Plugins.Loader.SkippedPlugin.Source.get -> AiDevHelpers.Plugins.Loader.PluginSource
 AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.SkipReason.ApiVersionMismatch = 10 -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.SkipReason.HashMismatch = 7 -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.SkipReason.MissingFile = 6 -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.SkipReason.MissingReadme = 9 -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.SkipReason.UnlistedAssembly = 8 -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.SkipReason.UnreadableFile = 11 -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.PluginVerifier
+AiDevHelpers.Plugins.Loader.VerificationResult
+AiDevHelpers.Plugins.Loader.VerificationResult.Plugin.get -> AiDevHelpers.Plugins.Loader.VerifiedPlugin?
+AiDevHelpers.Plugins.Loader.VerificationResult.Skipped.get -> AiDevHelpers.Plugins.Loader.SkippedPlugin?
+AiDevHelpers.Plugins.Loader.VerifiedPlugin
+AiDevHelpers.Plugins.Loader.VerifiedPlugin.Assemblies.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.ReadOnlyMemory<byte>>!
+AiDevHelpers.Plugins.Loader.VerifiedPlugin.Discovered.get -> AiDevHelpers.Plugins.Loader.DiscoveredPlugin!
+static AiDevHelpers.Plugins.Loader.PluginVerifier.Verify(AiDevHelpers.Plugins.Loader.DiscoveredPlugin! plugin) -> AiDevHelpers.Plugins.Loader.VerificationResult!
 AiDevHelpers.Plugins.Loader.SkipReason.DuplicateId = 3 -> AiDevHelpers.Plugins.Loader.SkipReason
 AiDevHelpers.Plugins.Loader.SkipReason.InvalidManifest = 1 -> AiDevHelpers.Plugins.Loader.SkipReason
 AiDevHelpers.Plugins.Loader.SkipReason.MissingManifest = 0 -> AiDevHelpers.Plugins.Loader.SkipReason

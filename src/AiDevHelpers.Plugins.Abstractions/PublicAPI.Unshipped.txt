@@ -115,6 +115,7 @@ AiDevHelpers.Plugins.Manifest.PluginManifest.FallbackBehavior.get -> AiDevHelper
 AiDevHelpers.Plugins.Manifest.PluginManifest.Id.get -> string!
 AiDevHelpers.Plugins.Manifest.PluginManifest.IdeAssemblies.get -> System.Collections.Generic.IReadOnlyDictionary<string!, AiDevHelpers.Plugins.Manifest.AssemblyEntry!>!
 AiDevHelpers.Plugins.Manifest.PluginManifest.IsIdeBased.get -> bool
+AiDevHelpers.Plugins.Manifest.PluginManifest.Libraries.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Manifest.AssemblyEntry!>!
 AiDevHelpers.Plugins.Manifest.PluginManifest.Name.get -> string!
 AiDevHelpers.Plugins.Manifest.PluginManifest.SupportedIdes.get -> System.Collections.Generic.IReadOnlyList<string!>!
 AiDevHelpers.Plugins.Manifest.PluginManifest.Tools.get -> System.Collections.Generic.IReadOnlyList<string!>!

@@ -62,6 +62,7 @@ public sealed class PluginManifest
         AssemblyEntry common,
         AssemblyEntry core,
         IReadOnlyDictionary<string, AssemblyEntry> ideAssemblies,
+        IReadOnlyList<AssemblyEntry> libraries,
         IReadOnlyList<string> tools,
         IReadOnlyList<DataEntry> dataEntries)
     {
@@ -77,6 +78,7 @@ public sealed class PluginManifest
         Common = common;
         Core = core;
         IdeAssemblies = ideAssemblies;
+        Libraries = libraries;
         Tools = tools;
         DataEntries = dataEntries;
     }
@@ -116,6 +118,9 @@ public sealed class PluginManifest
 
     /// <summary>One assembly per supported IDE, by IDE name.</summary>
     public IReadOnlyDictionary<string, AssemblyEntry> IdeAssemblies { get; }
+
+    /// <summary>Other assemblies the plugin ships, for example its NuGet dependencies.</summary>
+    public IReadOnlyList<AssemblyEntry> Libraries { get; }
 
     /// <summary>The tool names it registers.</summary>
     public IReadOnlyList<string> Tools { get; }

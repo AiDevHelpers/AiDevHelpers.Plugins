@@ -105,6 +105,7 @@ public static class PluginManifestReader
             ToEntry(assemblies.Element(N("Common"))!),
             ToEntry(assemblies.Element(N("Core"))!),
             ideAssemblies,
+            assemblies.Elements(N("Library")).Select(ToEntry).ToList(),
             root.Element(N("Tools"))!.Elements(N("Tool")).Select(e => (string)e.Attribute("Name")!).ToList(),
             dataEntries);
         return new ManifestResult(manifest, []);

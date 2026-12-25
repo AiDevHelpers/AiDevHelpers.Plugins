@@ -35,6 +35,24 @@ public enum SkipReason
 
     /// <summary>Safe mode disables every plugin.</summary>
     SafeMode = 5,
+
+    /// <summary>A listed assembly is not in the folder.</summary>
+    MissingFile = 6,
+
+    /// <summary>An assembly does not match its hash.</summary>
+    HashMismatch = 7,
+
+    /// <summary>The folder holds an assembly the manifest does not list.</summary>
+    UnlistedAssembly = 8,
+
+    /// <summary>The plugin has no README.md.</summary>
+    MissingReadme = 9,
+
+    /// <summary>The plugin was built for another plugin API version.</summary>
+    ApiVersionMismatch = 10,
+
+    /// <summary>A file cannot be read.</summary>
+    UnreadableFile = 11,
 }
 
 /// <summary>A folder whose sub-folders are plugins.</summary>
