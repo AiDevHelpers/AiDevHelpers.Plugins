@@ -1,0 +1,56 @@
+using System.ComponentModel;
+using AiDevHelpers.Plugins;
+using Fixture.Common;
+using ModelContextProtocol.Server;
+
+namespace Fixture.Core;
+
+/// <summary>One plugin whose behavior the tests pick through its configuration.</summary>
+public sealed class FixturePlugin : IMcpPlugin, IToolProvider
+{
+    private string behavior = string.Empty;
+
+    public PluginInfo Info { get; } = new("acme.fixture", "Fixture", new Version(1, 0, 0), "Test fixture.", PluginApiVersion.Current);
+
+    public void Setup(IPluginContext context)
+    {
+        behavior = context.Configuration["behavior"] ?? string.Empty;
+        if (behavior == "throw")
+        {
+            throw new InvalidOperationException("boom");
+        }
+
+        if (behavior == "slow")
+        {
+            Thread.Sleep(150);
+        }
+
+        context.AddSingleton<IEcho, Echoer>();
+        context.AddToolType(typeof(FixtureTools));
+        if (behavior == "extra")
+        {
+            context.AddToolType(typeof(ExtraTools));
+        }
+    }
+
+    public IReadOnlyList<ToolDescriptor> GetTools()
+        => [new("fixture_echo", behavior == "category" ? "files" : Info.Id, DangerLevel.None, ToolMode.Allow)];
+}
+
+public sealed class Echoer : IEcho
+{
+    public string Echo(string text) => text;
+}
+
+public sealed class FixtureTools
+{
+    [McpServerTool(Name = "fixture_echo")]
+    [Description("Echoes the text.")]
+    public static string FixtureEcho(string text) => text;
+}
+
+public sealed class ExtraTools
+{
+    [McpServerTool(Name = "fixture_extra")]
+    public static string FixtureExtra() => string.Empty;
+}

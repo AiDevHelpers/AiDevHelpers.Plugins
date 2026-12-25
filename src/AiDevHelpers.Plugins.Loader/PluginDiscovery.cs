@@ -53,6 +53,24 @@ public enum SkipReason
 
     /// <summary>A file cannot be read.</summary>
     UnreadableFile = 11,
+
+    /// <summary>The plugin does not support the active IDE and has no fallback.</summary>
+    IdeNotSupported = 12,
+
+    /// <summary>Core does not have exactly one plugin class.</summary>
+    BadEntryPoint = 13,
+
+    /// <summary>The code and the manifest name different plugins.</summary>
+    IdMismatch = 14,
+
+    /// <summary>Loading or Setup threw.</summary>
+    SetupFailed = 15,
+
+    /// <summary>Registered, described and listed tools differ.</summary>
+    ToolMismatch = 16,
+
+    /// <summary>A tool name is already taken.</summary>
+    ToolNameTaken = 17,
 }
 
 /// <summary>A folder whose sub-folders are plugins.</summary>
