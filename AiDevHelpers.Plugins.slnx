@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/AiDevHelpers.Plugins.Abstractions/AiDevHelpers.Plugins.Abstractions.csproj" />
+    <Project Path="src/AiDevHelpers.Plugins.Approvals/AiDevHelpers.Plugins.Approvals.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AiDevHelpers.Plugins.Abstractions.Tests/AiDevHelpers.Plugins.Abstractions.Tests.csproj" />
+    <Project Path="tests/AiDevHelpers.Plugins.Approvals.Tests/AiDevHelpers.Plugins.Approvals.Tests.csproj" />
   </Folder>
 </Solution>

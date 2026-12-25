@@ -44,3 +44,34 @@ AiDevHelpers.Plugins.ToolMode.Allow = 0 -> AiDevHelpers.Plugins.ToolMode
 AiDevHelpers.Plugins.ToolMode.Deny = 2 -> AiDevHelpers.Plugins.ToolMode
 AiDevHelpers.Plugins.ToolMode.Request = 1 -> AiDevHelpers.Plugins.ToolMode
 const AiDevHelpers.Plugins.PluginApiVersion.Current = 1 -> int
+AiDevHelpers.Plugins.ApprovalDenial
+AiDevHelpers.Plugins.ApprovalDenial.AboveDeclaredMaximum = 1 -> AiDevHelpers.Plugins.ApprovalDenial
+AiDevHelpers.Plugins.ApprovalDenial.Declined = 0 -> AiDevHelpers.Plugins.ApprovalDenial
+AiDevHelpers.Plugins.ApprovalDeniedException
+AiDevHelpers.Plugins.ApprovalDeniedException.ApprovalDeniedException(AiDevHelpers.Plugins.ApprovalDenial reason, string! message) -> void
+AiDevHelpers.Plugins.ApprovalDeniedException.Reason.get -> AiDevHelpers.Plugins.ApprovalDenial
+AiDevHelpers.Plugins.ApprovalRequest
+AiDevHelpers.Plugins.ApprovalRequest.ApprovalRequest(string! operation, string! reason, AiDevHelpers.Plugins.DangerLevel level, string! caller, string! provider) -> void
+AiDevHelpers.Plugins.ApprovalRequest.Caller.get -> string!
+AiDevHelpers.Plugins.ApprovalRequest.Level.get -> AiDevHelpers.Plugins.DangerLevel
+AiDevHelpers.Plugins.ApprovalRequest.Operation.get -> string!
+AiDevHelpers.Plugins.ApprovalRequest.Provider.get -> string!
+AiDevHelpers.Plugins.ApprovalRequest.Reason.get -> string!
+AiDevHelpers.Plugins.ApprovalTicket
+AiDevHelpers.Plugins.ApprovalTicket.ApprovalTicket(string! id) -> void
+AiDevHelpers.Plugins.ApprovalTicket.Id.get -> string!
+AiDevHelpers.Plugins.DangerousOperationAttribute
+AiDevHelpers.Plugins.DangerousOperationAttribute.DangerousOperationAttribute(AiDevHelpers.Plugins.DangerLevel level) -> void
+AiDevHelpers.Plugins.DangerousOperationAttribute.Level.get -> AiDevHelpers.Plugins.DangerLevel
+AiDevHelpers.Plugins.IApprovalGate
+AiDevHelpers.Plugins.IApprovalGate.RequestAsync(AiDevHelpers.Plugins.ApprovalRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<AiDevHelpers.Plugins.ApprovalTicket!>!
+AiDevHelpers.Plugins.ITicketRedeemer
+AiDevHelpers.Plugins.ITicketRedeemer.Redeem(AiDevHelpers.Plugins.ApprovalTicket! ticket, string! operation, AiDevHelpers.Plugins.DangerLevel level, string! caller) -> AiDevHelpers.Plugins.TicketCheck
+AiDevHelpers.Plugins.TicketCheck
+AiDevHelpers.Plugins.TicketCheck.AlreadyUsed = 3 -> AiDevHelpers.Plugins.TicketCheck
+AiDevHelpers.Plugins.TicketCheck.Expired = 2 -> AiDevHelpers.Plugins.TicketCheck
+AiDevHelpers.Plugins.TicketCheck.Unknown = 1 -> AiDevHelpers.Plugins.TicketCheck
+AiDevHelpers.Plugins.TicketCheck.Valid = 0 -> AiDevHelpers.Plugins.TicketCheck
+AiDevHelpers.Plugins.TicketCheck.WrongCaller = 6 -> AiDevHelpers.Plugins.TicketCheck
+AiDevHelpers.Plugins.TicketCheck.WrongLevel = 5 -> AiDevHelpers.Plugins.TicketCheck
+AiDevHelpers.Plugins.TicketCheck.WrongOperation = 4 -> AiDevHelpers.Plugins.TicketCheck
