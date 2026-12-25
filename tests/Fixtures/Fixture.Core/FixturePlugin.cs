@@ -25,6 +25,11 @@ public sealed class FixturePlugin : IMcpPlugin, IToolProvider
             Thread.Sleep(150);
         }
 
+        if (behavior == "extlib")
+        {
+            UseExtraLibrary();
+        }
+
         context.AddSingleton<IEcho, Echoer>();
         context.AddToolType(typeof(FixtureTools));
         if (behavior == "extra")
@@ -32,6 +37,10 @@ public sealed class FixturePlugin : IMcpPlugin, IToolProvider
             context.AddToolType(typeof(ExtraTools));
         }
     }
+
+    // Kept out of Setup so the library is only resolved when this behavior asks for it.
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static void UseExtraLibrary() => _ = Fixture.ExtLib.Extra.Value();
 
     public IReadOnlyList<ToolDescriptor> GetTools()
         => [new("fixture_echo", behavior == "category" ? "files" : Info.Id, DangerLevel.None, ToolMode.Allow)];
