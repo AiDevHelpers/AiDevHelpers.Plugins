@@ -95,6 +95,12 @@ public class PluginContractTests
 
     private sealed class RecordingContext : IPluginContext
     {
+        public void ProvideContract<TContract, TImplementation>()
+            where TContract : class
+            where TImplementation : class, TContract
+        {
+        }
+
         public List<Type> ToolTypes { get; } = [];
 
         public List<Type> Services { get; } = [];

@@ -9,8 +9,13 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="ModelContextProtocol.Core" />
     <ProjectReference Include="..\AiDevHelpers.Plugins.Abstractions\AiDevHelpers.Plugins.Abstractions.csproj" />
+    <ProjectReference Include="..\AiDevHelpers.Plugins.Approvals\AiDevHelpers.Plugins.Approvals.csproj" />
     <InternalsVisibleTo Include="AiDevHelpers.Plugins.Testing" />
     <AdditionalFiles Include="PublicAPI.Shipped.txt" />
     <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AiDevHelpers.Plugins.ContractProxy\AiDevHelpers.Plugins.ContractProxy.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <EmbeddedResource Include="..\AiDevHelpers.Plugins.ContractProxy\bin\$(Configuration)\net10.0\AiDevHelpers.Plugins.ContractProxy.dll" LogicalName="ContractProxy.dll" Visible="false" />
   </ItemGroup>
 </Project>

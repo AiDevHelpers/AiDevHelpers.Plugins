@@ -87,3 +87,30 @@ AiDevHelpers.Plugins.Loader.PluginLoadReport.Skipped.get -> System.Collections.G
 AiDevHelpers.Plugins.Loader.PluginServiceCollectionExtensions
 static AiDevHelpers.Plugins.Loader.PluginHost.LoadAll(System.Collections.Generic.IEnumerable<AiDevHelpers.Plugins.Loader.PluginRoot!>! roots, bool safeMode, AiDevHelpers.Plugins.Loader.IPluginTrustStore! trust, AiDevHelpers.Plugins.Loader.IPluginPolicy! policy, AiDevHelpers.Plugins.Loader.PluginLoadOptions! options) -> AiDevHelpers.Plugins.Loader.PluginLoadReport!
 static AiDevHelpers.Plugins.Loader.PluginServiceCollectionExtensions.AddPlugins(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, AiDevHelpers.Plugins.Loader.PluginLoadReport! report) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+AiDevHelpers.Plugins.Loader.ContractCandidate
+AiDevHelpers.Plugins.Loader.ContractCandidate.ContractCandidate(AiDevHelpers.Plugins.Manifest.PluginManifest! manifest, AiDevHelpers.Plugins.Loader.PluginSource source) -> void
+AiDevHelpers.Plugins.Loader.ContractCandidate.Manifest.get -> AiDevHelpers.Plugins.Manifest.PluginManifest!
+AiDevHelpers.Plugins.Loader.ContractCandidate.Source.get -> AiDevHelpers.Plugins.Loader.PluginSource
+AiDevHelpers.Plugins.Loader.ContractRefusal
+AiDevHelpers.Plugins.Loader.ContractRefusal.Candidate.get -> AiDevHelpers.Plugins.Loader.ContractCandidate!
+AiDevHelpers.Plugins.Loader.ContractRefusal.Message.get -> string!
+AiDevHelpers.Plugins.Loader.ContractRefusal.Reason.get -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.ContractResolution
+AiDevHelpers.Plugins.Loader.ContractResolution.Bindings.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+AiDevHelpers.Plugins.Loader.ContractResolution.Ordered.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Loader.ContractCandidate!>!
+AiDevHelpers.Plugins.Loader.ContractResolution.Refused.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Loader.ContractRefusal!>!
+AiDevHelpers.Plugins.Loader.ContractResolver
+AiDevHelpers.Plugins.Loader.SkipReason.MissingContract = 20 -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.SkipReason.ContractCycle = 21 -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.SkipReason.ContractTaken = 22 -> AiDevHelpers.Plugins.Loader.SkipReason
+static AiDevHelpers.Plugins.Loader.ContractResolver.Resolve(System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Loader.ContractCandidate!>! candidates, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! bindings) -> AiDevHelpers.Plugins.Loader.ContractResolution!
+AiDevHelpers.Plugins.Loader.PluginLoadOptions.ContractBindings.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+AiDevHelpers.Plugins.Loader.PluginLoadOptions.ContractBindings.init -> void
+AiDevHelpers.Plugins.Loader.PluginLoadReport.ContractBindings.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+AiDevHelpers.Plugins.Loader.SkipReason.ContractMismatch = 23 -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.PluginLoadOptions.AllowContractCall.get -> System.Func<AiDevHelpers.Plugins.OperationApprovalRequest!, bool>!
+AiDevHelpers.Plugins.Loader.PluginLoadOptions.AllowContractCall.init -> void
+AiDevHelpers.Plugins.Loader.PluginLoadOptions.ApproveOperation.get -> System.Func<AiDevHelpers.Plugins.OperationApprovalRequest!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<bool>>!
+AiDevHelpers.Plugins.Loader.PluginLoadOptions.ApproveOperation.init -> void
+AiDevHelpers.Plugins.Loader.PluginLoadOptions.Clock.get -> System.TimeProvider!
+AiDevHelpers.Plugins.Loader.PluginLoadOptions.Clock.init -> void

@@ -36,6 +36,9 @@ public sealed class OperationApprovalRequest
 
     /// <summary>The performing plugin.</summary>
     public string Provider { get; }
+
+    /// <summary>The argument values of the call, as JSON, for the person to read.</summary>
+    public string Arguments { get; init; } = "[]";
 }
 
 

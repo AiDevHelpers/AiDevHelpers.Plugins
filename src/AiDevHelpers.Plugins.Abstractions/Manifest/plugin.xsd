@@ -38,6 +38,10 @@
     <xs:restriction base="xs:string"><xs:enumeration value="CreateEmpty" /><xs:enumeration value="RunRebuildStep" /><xs:enumeration value="RegenerateKey" /><xs:enumeration value="AskUser" /></xs:restriction>
   </xs:simpleType>
 
+  <xs:simpleType name="DangerName">
+    <xs:restriction base="xs:string"><xs:enumeration value="Low" /><xs:enumeration value="High" /><xs:enumeration value="Critical" /></xs:restriction>
+  </xs:simpleType>
+
   <xs:complexType name="AssemblyRef">
     <xs:attribute name="File" type="FileName" use="required" />
     <xs:attribute name="Sha256" type="Sha256Hex" use="required" />
@@ -61,6 +65,7 @@
               <xs:element name="Core" type="AssemblyRef" />
               <xs:element name="IdeAssembly" type="IdeAssemblyRef" minOccurs="0" maxOccurs="unbounded" />
               <xs:element name="Library" type="AssemblyRef" minOccurs="0" maxOccurs="unbounded" />
+              <xs:element name="Contract" type="AssemblyRef" minOccurs="0" maxOccurs="unbounded" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
@@ -81,6 +86,33 @@
                   <xs:attribute name="Name" type="EntryName" use="required" />
                   <xs:attribute name="Kind" type="EntryKind" use="required" />
                   <xs:attribute name="Rebuild" type="RebuildAction" use="required" />
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Provides" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Contract" minOccurs="1" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="Id" type="PluginId" use="required" />
+                  <xs:attribute name="Version" type="VersionText" use="required" />
+                  <xs:attribute name="Assembly" type="FileName" use="required" />
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Requires" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Contract" minOccurs="1" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="Id" type="PluginId" use="required" />
+                  <xs:attribute name="Range" type="VersionText" use="required" />
+                  <xs:attribute name="Optional" type="xs:boolean" default="false" />
+                  <xs:attribute name="MaxLevel" type="DangerName" />
                 </xs:complexType>
               </xs:element>
             </xs:sequence>

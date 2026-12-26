@@ -46,6 +46,28 @@ public sealed class PluginHostTests : IDisposable
             """);
     }
 
+    private void Require(string attributes)
+    {
+        var manifest = Path.Combine(Plugins, "Fixture", "plugin.xml");
+        File.WriteAllText(manifest, File.ReadAllText(manifest)
+            .Replace("SchemaVersion=\"1\"", "SchemaVersion=\"2\"", StringComparison.Ordinal)
+            .Replace("<DataEntries />", $"<DataEntries /><Requires><Contract Id=\"acme.notes\" Range=\"1.0\" {attributes}/></Requires>", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("", false)]
+    [InlineData("Optional=\"true\"", true)]
+    public void ARequiredContractNobodyProvidesSkipsThePlugin(string attributes, bool loads)
+    {
+        AddFixture();
+        Require(attributes);
+
+        using var report = Load();
+
+        Assert.Equal(loads, report.Loaded.Count == 1);
+        Assert.Equal(loads ? [] : [SkipReason.MissingContract], report.Skipped.Select(s => s.Reason));
+    }
+
     private sealed class Trust(Func<DiscoveredPlugin, bool> trusted) : IPluginTrustStore
     {
         public bool IsTrusted(DiscoveredPlugin plugin) => trusted(plugin);

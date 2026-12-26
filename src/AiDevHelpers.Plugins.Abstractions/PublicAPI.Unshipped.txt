@@ -153,5 +153,27 @@ AiDevHelpers.Plugins.Manifest.PluginType.Terminal = 8 -> AiDevHelpers.Plugins.Ma
 AiDevHelpers.Plugins.Manifest.PluginType.TestRunner = 4 -> AiDevHelpers.Plugins.Manifest.PluginType
 AiDevHelpers.Plugins.Manifest.PluginType.Unknown = 0 -> AiDevHelpers.Plugins.Manifest.PluginType
 AiDevHelpers.Plugins.Manifest.PluginType.Wsl = 10 -> AiDevHelpers.Plugins.Manifest.PluginType
-const AiDevHelpers.Plugins.Manifest.PluginManifestReader.SupportedSchemaVersion = 1 -> int
+const AiDevHelpers.Plugins.Manifest.PluginManifestReader.SupportedSchemaVersion = 2 -> int
 static AiDevHelpers.Plugins.Manifest.PluginManifestReader.Read(System.IO.Stream! stream) -> AiDevHelpers.Plugins.Manifest.ManifestResult!
+AiDevHelpers.Plugins.Manifest.PluginManifest.ContractAssemblies.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Manifest.AssemblyEntry!>!
+AiDevHelpers.Plugins.Manifest.PluginManifest.Provides.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Manifest.ProvidedContract!>!
+AiDevHelpers.Plugins.Manifest.PluginManifest.Requires.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Manifest.RequiredContract!>!
+AiDevHelpers.Plugins.Manifest.ProvidedContract
+AiDevHelpers.Plugins.Manifest.ProvidedContract.Assembly.get -> string!
+AiDevHelpers.Plugins.Manifest.ProvidedContract.Id.get -> string!
+AiDevHelpers.Plugins.Manifest.ProvidedContract.ProvidedContract(string! id, System.Version! version, string! assembly) -> void
+AiDevHelpers.Plugins.Manifest.ProvidedContract.Version.get -> System.Version!
+AiDevHelpers.Plugins.Manifest.RequiredContract
+AiDevHelpers.Plugins.Manifest.RequiredContract.Accepts(System.Version! version) -> bool
+AiDevHelpers.Plugins.Manifest.RequiredContract.Id.get -> string!
+AiDevHelpers.Plugins.Manifest.RequiredContract.MaxLevel.get -> AiDevHelpers.Plugins.DangerLevel?
+AiDevHelpers.Plugins.Manifest.RequiredContract.Optional.get -> bool
+AiDevHelpers.Plugins.Manifest.RequiredContract.Range.get -> System.Version!
+AiDevHelpers.Plugins.Manifest.RequiredContract.RequiredContract(string! id, System.Version! range, bool optional, AiDevHelpers.Plugins.DangerLevel? maxLevel) -> void
+AiDevHelpers.Plugins.ContractUnavailableException
+AiDevHelpers.Plugins.ContractUnavailableException.ContractUnavailableException(string! message) -> void
+AiDevHelpers.Plugins.IPluginContext.ProvideContract<TContract, TImplementation>() -> void
+AiDevHelpers.Plugins.IContractApprovals
+AiDevHelpers.Plugins.IContractApprovals.RequestAsync(System.Type! contract, string! method, string! reason, System.Collections.Generic.IReadOnlyList<object?>! arguments, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<AiDevHelpers.Plugins.ApprovalTicket!>!
+AiDevHelpers.Plugins.OperationApprovalRequest.Arguments.get -> string!
+AiDevHelpers.Plugins.OperationApprovalRequest.Arguments.init -> void
