@@ -12,6 +12,9 @@ public sealed class ContractLoadTests : IDisposable
 {
     private readonly string temp = Path.Combine(AppContext.BaseDirectory, "contract-" + Guid.NewGuid().ToString("N"));
     private bool available = true;
+    private bool approve = true;
+    private readonly MovableClock clock = new();
+    private readonly List<OperationApprovalRequest> asked = [];
 
     public void Dispose()
     {
@@ -65,7 +68,13 @@ public sealed class ContractLoadTests : IDisposable
             _ => new ConfigurationBuilder().AddInMemoryCollection([new("behavior", behavior)]).Build(),
             NullLoggerFactory.Instance)
         {
-            IsContractAvailable = (_, _) => available,
+            AllowContractCall = _ => available,
+            Clock = clock,
+            ApproveOperation = (request, _) =>
+            {
+                asked.Add(request);
+                return ValueTask.FromResult(approve);
+            },
         });
 
     private static (object Tools, Type Contract) Consumer(PluginLoadReport report)
@@ -175,6 +184,122 @@ public sealed class ContractLoadTests : IDisposable
         using var report = Load();
 
         Assert.Equal("no notes", Read(Consumer(report).Tools));
+    }
+
+    private static (object Notes, Type Contract, IContractApprovals Gate) Calls(PluginLoadReport report)
+    {
+        var (_, contract) = Consumer(report);
+        var services = report.Loaded.Single(p => p.Info.Id == "acme.consumer").Services;
+        return (services.GetRequiredService(contract), contract, services.GetRequiredService<IContractApprovals>());
+    }
+
+    private static object? Call(object notes, Type contract, string method, params object?[] args) =>
+        contract.GetMethod(method)!.Invoke(notes, System.Reflection.BindingFlags.DoNotWrapExceptions, null, args, null);
+
+    [Fact]
+    public async Task ADeleteRunsOnceWithItsTicketAndTheRequestShowsTheRealValues()
+    {
+        AddBoth();
+        using var report = Load();
+        var (notes, contract, gate) = Calls(report);
+
+        var ticket = await gate.RequestAsync(contract, "Delete", "tidy up", ["7"]);
+
+        Assert.True((bool)Call(notes, contract, "Delete", "7", ticket)!);
+        var shown = Assert.Single(asked);
+        Assert.Equal(("acme.consumer", "acme.provider", DangerLevel.High, "tidy up"), (shown.Caller, shown.Provider, shown.Level, shown.Reason));
+        Assert.StartsWith("fixture.notes.Delete", shown.Operation, StringComparison.Ordinal);
+        Assert.Contains("\"7\"", shown.Arguments, StringComparison.Ordinal);
+        Assert.Throws<ApprovalDeniedException>(() => Call(notes, contract, "Delete", "7", ticket));
+    }
+
+    [Fact]
+    public async Task ATicketDoesNotCoverOtherArgumentsAnotherMethodOrAChangedList()
+    {
+        AddBoth();
+        using var report = Load();
+        var (notes, contract, gate) = Calls(report);
+        var ids = new List<string> { "1" };
+
+        var one = await gate.RequestAsync(contract, "Delete", "why", ["1"]);
+        var many = await gate.RequestAsync(contract, "DeleteMany", "why", [ids]);
+        ids.Add("2");
+
+        Assert.Throws<ApprovalDeniedException>(() => Call(notes, contract, "Delete", "2", one));
+        Assert.Throws<ApprovalDeniedException>(() => Call(notes, contract, "DeleteMany", new List<string> { "1" }, one));
+        Assert.Throws<ApprovalDeniedException>(() => Call(notes, contract, "DeleteMany", ids, many));
+        Assert.Throws<ApprovalDeniedException>(() => Call(notes, contract, "Delete", "1", new ApprovalTicket("made-up")));
+        Assert.Throws<ApprovalDeniedException>(() => Call(notes, contract, "Delete", "1", null));
+    }
+
+    [Fact]
+    public async Task ADeclinedRequestGivesNoTicket()
+    {
+        AddBoth();
+        using var report = Load();
+        var (_, contract, gate) = Calls(report);
+        approve = false;
+
+        await Assert.ThrowsAsync<ApprovalDeniedException>(() => gate.RequestAsync(contract, "Delete", "why", ["1"]));
+    }
+
+    [Fact]
+    public async Task ALevelAboveTheDeclaredMaximumIsRefusedWithoutAsking()
+    {
+        AddProvider();
+        Add("Consumer", "consumer_read", """<Requires><Contract Id="fixture.notes" Range="1.0" MaxLevel="Low" /></Requires>""");
+        using var report = Load();
+        var (_, contract, gate) = Calls(report);
+
+        var refused = await Assert.ThrowsAsync<ApprovalDeniedException>(() => gate.RequestAsync(contract, "Delete", "why", ["1"]));
+
+        Assert.Equal(ApprovalDenial.AboveDeclaredMaximum, refused.Reason);
+        Assert.Empty(asked);
+    }
+
+    [Fact]
+    public async Task ATicketExpiresAfterThirtySeconds()
+    {
+        AddBoth();
+        using var report = Load();
+        var (notes, contract, gate) = Calls(report);
+        var ticket = await gate.RequestAsync(contract, "Delete", "why", ["1"]);
+
+        clock.Now += TimeSpan.FromSeconds(31);
+
+        Assert.Throws<ApprovalDeniedException>(() => Call(notes, contract, "Delete", "1", ticket));
+    }
+
+    [Fact]
+    public async Task ATicketRedeemedAtOnceByManyRunsOnce()
+    {
+        AddBoth();
+        using var report = Load();
+        var (notes, contract, gate) = Calls(report);
+        var ticket = await gate.RequestAsync(contract, "Delete", "why", ["1"]);
+        var ran = 0;
+
+        Parallel.For(0, 32, _ =>
+        {
+            try
+            {
+                Call(notes, contract, "Delete", "1", ticket);
+                Interlocked.Increment(ref ran);
+            }
+            catch (ApprovalDeniedException)
+            {
+                // Every call but the first is refused.
+            }
+        });
+
+        Assert.Equal(1, ran);
+    }
+
+    private sealed class MovableClock : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = DateTimeOffset.UnixEpoch;
+
+        public override DateTimeOffset GetUtcNow() => Now;
     }
 
     private sealed class Trusted : IPluginTrustStore

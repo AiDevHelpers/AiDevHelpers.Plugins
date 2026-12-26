@@ -31,7 +31,7 @@ internal sealed class SharedContract(string id, string providerId, Assembly asse
 }
 
 /// <summary>The contracts of one load: loads their assemblies and hands consumers a guarded proxy, never the implementation.</summary>
-internal sealed class ContractHost(Func<string, string, bool> isAvailable)
+internal sealed class ContractHost(PluginLoadOptions options)
 {
     private readonly Dictionary<string, SharedContract> contracts = new(StringComparer.Ordinal);
 
@@ -65,23 +65,8 @@ internal sealed class ContractHost(Func<string, string, bool> isAvailable)
         }
     }
 
-    public object Proxy(Type type, SharedContract contract, string consumerId)
-    {
-        var proxy = DispatchProxy.Create(type, contract.ForwarderType);
-        var handler = contract.ForwarderType.GetProperty("Handler")!;
-        handler.SetValue(proxy, (Func<MethodInfo, object?[]?, object?>)((method, args) => Call(type, contract, consumerId, method, args)));
-        return proxy;
-    }
-
-    private object? Call(Type type, SharedContract contract, string consumerId, MethodInfo method, object?[]? args)
-    {
-        if (contract.Unloaded || !isAvailable(consumerId, contract.ProviderId) || !contract.Offers.TryGetValue(type, out var target))
-        {
-            throw new ContractUnavailableException($"The contract {contract.Id} is not available.");
-        }
-
-        return method.Invoke(target(), BindingFlags.DoNotWrapExceptions, null, args, null);
-    }
+    /// <summary>The calls of one consumer: its proxies, and the tickets they redeem.</summary>
+    public ContractConsumer ConsumerOf(string consumerId, IReadOnlyList<RequiredContract> requires) => new(consumerId, requires, contracts, options);
 
     // The proxy's base class must live in the collectible context too, or the runtime will not build a proxy over the contract.
     private static Type LoadForwarder(AssemblyLoadContext context)
@@ -117,6 +102,11 @@ internal sealed class ContractHost(Func<string, string, bool> isAvailable)
 
             foreach (var method in type.GetMethods().Where(m => m.GetCustomAttribute<DangerousOperationAttribute>() is not null))
             {
+                if (type.GetMethods().Count(m => m.Name == method.Name) > 1)
+                {
+                    return $"The dangerous operation {type.Name}.{method.Name} must not be overloaded.";
+                }
+
                 var parameters = method.GetParameters();
                 if (parameters.Count(p => p.ParameterType == typeof(ApprovalTicket)) != 1)
                 {

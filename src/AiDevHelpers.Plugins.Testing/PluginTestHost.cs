@@ -55,12 +55,18 @@ public sealed class PluginTestHost : IAsyncDisposable
     /// <param name="configuration">The plugin's configuration section.</param>
     /// <param name="cancellationToken">Cancels the start.</param>
     /// <exception cref="PluginSetupException">A host would skip the plugin.</exception>
+    /// <summary>Starts a plugin that needs no contract.</summary>
+    public static Task<PluginTestHost> StartAsync(IMcpPlugin plugin, string manifestPath, IReadOnlyDictionary<string, string?>? configuration = null, CancellationToken cancellationToken = default)
+        => StartWithContractsAsync(plugin, manifestPath, new FakeContracts(), configuration, cancellationToken);
+
+    /// <summary>Starts a plugin whose contracts and approvals are the given fakes.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Every failure becomes a PluginSetupException that keeps the cause.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The server and client own their transports; the host disposes both.")]
-    public static async Task<PluginTestHost> StartAsync(IMcpPlugin plugin, string manifestPath, IReadOnlyDictionary<string, string?>? configuration = null, CancellationToken cancellationToken = default)
+    public static async Task<PluginTestHost> StartWithContractsAsync(IMcpPlugin plugin, string manifestPath, FakeContracts contracts, IReadOnlyDictionary<string, string?>? configuration, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(plugin);
         ArgumentException.ThrowIfNullOrWhiteSpace(manifestPath);
+        ArgumentNullException.ThrowIfNull(contracts);
         var manifest = ReadManifest(manifestPath);
         if (manifest.ApiVersion != PluginApiVersion.Current)
         {
@@ -73,7 +79,7 @@ public sealed class PluginTestHost : IAsyncDisposable
         LoadedPlugin loaded;
         try
         {
-            var started = PluginActivator.Start(plugin, manifest, new PluginLoadOptions(dataRoot, _ => section, logs), context: null);
+            var started = PluginActivator.Start(plugin, manifest, new PluginLoadOptions(dataRoot, _ => section, logs), context: null, extra: contracts.Register);
             loaded = started.Plugin ?? throw new PluginSetupException(started.Reason, started.Message);
         }
         catch (Exception exception)

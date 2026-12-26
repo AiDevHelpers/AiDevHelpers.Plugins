@@ -173,3 +173,7 @@ AiDevHelpers.Plugins.Manifest.RequiredContract.RequiredContract(string! id, Syst
 AiDevHelpers.Plugins.ContractUnavailableException
 AiDevHelpers.Plugins.ContractUnavailableException.ContractUnavailableException(string! message) -> void
 AiDevHelpers.Plugins.IPluginContext.ProvideContract<TContract, TImplementation>() -> void
+AiDevHelpers.Plugins.IContractApprovals
+AiDevHelpers.Plugins.IContractApprovals.RequestAsync(System.Type! contract, string! method, string! reason, System.Collections.Generic.IReadOnlyList<object?>! arguments, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<AiDevHelpers.Plugins.ApprovalTicket!>!
+AiDevHelpers.Plugins.OperationApprovalRequest.Arguments.get -> string!
+AiDevHelpers.Plugins.OperationApprovalRequest.Arguments.init -> void

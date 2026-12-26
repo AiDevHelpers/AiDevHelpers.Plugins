@@ -9,5 +9,8 @@ public interface INotes
     [DangerousOperation(DangerLevel.High)]
     bool Delete(string id, ApprovalTicket ticket);
 
+    [DangerousOperation(DangerLevel.High)]
+    int DeleteMany(IList<string> ids, ApprovalTicket ticket);
+
     int Count();
 }

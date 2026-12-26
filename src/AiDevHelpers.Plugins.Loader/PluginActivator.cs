@@ -46,14 +46,23 @@ public sealed class PluginLoadOptions
     /// <summary>True for a tool name a built-in or an earlier plugin already holds.</summary>
     public Func<string, bool> IsToolNameTaken { get; init; } = _ => false;
 
-    /// <summary>Asked before every contract call with the consumer's and the provider's id; false refuses it.</summary>
-    public Func<string, string, bool> IsContractAvailable { get; init; } = (_, _) => true;
+    /// <summary>
+    /// Asked before every contract call; false refuses it. It may block while the host asks the person. For a dangerous method the
+    /// ticket has already been approved, so the host then only says whether the two plugins may still talk.
+    /// </summary>
+    public Func<OperationApprovalRequest, bool> AllowContractCall { get; init; } = _ => true;
+
+    /// <summary>The host's answer to a request for a ticket. Without one nothing is approved.</summary>
+    public Func<OperationApprovalRequest, CancellationToken, ValueTask<bool>> ApproveOperation { get; init; } = (_, _) => ValueTask.FromResult(false);
+
+    /// <summary>The clock tickets expire by.</summary>
+    public TimeProvider Clock { get; init; } = TimeProvider.System;
 
     /// <summary>A Setup that takes longer is marked slow (it still loads).</summary>
     public TimeSpan SetupBudget { get; init; } = TimeSpan.FromSeconds(1);
 
     internal PluginLoadOptions WithTakenNames(Func<string, bool> taken)
-        => new(DataRoot, ConfigurationFor, LoggerFactory) { ActiveIde = ActiveIde, IsToolNameTaken = taken, SetupBudget = SetupBudget, ContractBindings = ContractBindings, IsContractAvailable = IsContractAvailable };
+        => new(DataRoot, ConfigurationFor, LoggerFactory) { ActiveIde = ActiveIde, IsToolNameTaken = taken, SetupBudget = SetupBudget, ContractBindings = ContractBindings, AllowContractCall = AllowContractCall, ApproveOperation = ApproveOperation, Clock = Clock };
 }
 
 /// <summary>A plugin that loaded. Disposing it releases its services and unloads its assemblies.</summary>
@@ -151,7 +160,7 @@ public static class PluginActivator
     public static LoadResult Load(VerifiedPlugin plugin, PluginLoadOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
-        return Load(plugin, options, new ContractHost(options.IsContractAvailable));
+        return Load(plugin, options, new ContractHost(options));
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A plugin's code can throw anything and must never take the host down.")]
@@ -232,7 +241,7 @@ public static class PluginActivator
     /// The rules every plugin passes once it has an instance: identity, Setup, the tool match and taken names. The test host runs the same
     /// method. Setup's exceptions reach the caller.
     /// </summary>
-    internal static (LoadedPlugin? Plugin, SkipReason Reason, string Message) Start(IMcpPlugin instance, PluginManifest manifest, PluginLoadOptions options, AssemblyLoadContext? context, ContractHost? contracts = null, List<SharedContract>? provided = null)
+    internal static (LoadedPlugin? Plugin, SkipReason Reason, string Message) Start(IMcpPlugin instance, PluginManifest manifest, PluginLoadOptions options, AssemblyLoadContext? context, ContractHost? contracts = null, List<SharedContract>? provided = null, Action<Action<Type, Func<object>>>? extra = null)
     {
         if (!string.Equals(instance.Info.Id, manifest.Id, StringComparison.Ordinal))
         {
@@ -269,17 +278,20 @@ public static class PluginActivator
             return (null, SkipReason.ContractMismatch, mismatch);
         }
 
-        foreach (var required in manifest.Requires)
+        if (contracts is not null && manifest.Requires.Count > 0)
         {
-            if (contracts?.Find(required.Id) is { } contract)
+            var consumer = contracts.ConsumerOf(manifest.Id, manifest.Requires);
+            registrar.AddContract(typeof(IContractApprovals), () => consumer);
+            foreach (var contract in manifest.Requires.Select(q => contracts.Find(q.Id)).OfType<SharedContract>())
             {
                 foreach (var type in contract.Offers.Keys)
                 {
-                    registrar.AddContract(type, () => contracts.Proxy(type, contract, manifest.Id));
+                    registrar.AddContract(type, () => consumer.Proxy(type, contract));
                 }
             }
         }
 
+        extra?.Invoke(registrar.AddContract);
         var services = registrar.Build();
         foreach (var contract in provided ?? [])
         {

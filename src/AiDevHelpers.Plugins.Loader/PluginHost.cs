@@ -77,7 +77,7 @@ public static class PluginHost
 
         var contracts = ContractResolver.Resolve([.. allowed.Values.Select(p => new ContractCandidate(p.Manifest, p.Source))], options.ContractBindings);
         skipped.AddRange(contracts.Refused.Select(r => Skip(allowed[r.Candidate.Manifest.Id], r.Reason, r.Message)));
-        var shared = new ContractHost(options.IsContractAvailable);
+        var shared = new ContractHost(options);
         foreach (var candidate in contracts.Ordered)
         {
             var plugin = allowed[candidate.Manifest.Id];

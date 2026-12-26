@@ -29,6 +29,8 @@ public sealed class Notes : INotes, IDisposable
 
     public bool Delete(string id, ApprovalTicket ticket) => true;
 
+    public int DeleteMany(IList<string> ids, ApprovalTicket ticket) => ids.Count;
+
     public int Count() => 1;
 
     public void Dispose() => disposed = true;

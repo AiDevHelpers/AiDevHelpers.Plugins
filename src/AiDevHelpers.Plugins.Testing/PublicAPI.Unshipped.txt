@@ -15,3 +15,16 @@ AiDevHelpers.Plugins.Testing.PluginTestHost.Logs.get -> System.Collections.Gener
 AiDevHelpers.Plugins.Testing.PluginTestHost.Services.get -> System.IServiceProvider!
 AiDevHelpers.Plugins.Testing.PluginTestHost.Tools.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.ToolDescriptor!>!
 static AiDevHelpers.Plugins.Testing.PluginTestHost.StartAsync(AiDevHelpers.Plugins.IMcpPlugin! plugin, string! manifestPath, System.Collections.Generic.IReadOnlyDictionary<string!, string?>? configuration = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<AiDevHelpers.Plugins.Testing.PluginTestHost!>!
+AiDevHelpers.Plugins.Testing.FakeApprovalRequest
+AiDevHelpers.Plugins.Testing.FakeContracts
+AiDevHelpers.Plugins.Testing.FakeContracts.FakeContracts() -> void
+AiDevHelpers.Plugins.Testing.FakeContracts.Approve.get -> bool
+AiDevHelpers.Plugins.Testing.FakeContracts.Approve.set -> void
+AiDevHelpers.Plugins.Testing.FakeContracts.Provide<TContract>(TContract! implementation) -> AiDevHelpers.Plugins.Testing.FakeContracts!
+AiDevHelpers.Plugins.Testing.FakeContracts.Requests.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Testing.FakeApprovalRequest!>!
+AiDevHelpers.Plugins.Testing.FakeContracts.RequestAsync(System.Type! contract, string! method, string! reason, System.Collections.Generic.IReadOnlyList<object?>! arguments, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<AiDevHelpers.Plugins.ApprovalTicket!>!
+static AiDevHelpers.Plugins.Testing.PluginTestHost.StartWithContractsAsync(AiDevHelpers.Plugins.IMcpPlugin! plugin, string! manifestPath, AiDevHelpers.Plugins.Testing.FakeContracts! contracts, System.Collections.Generic.IReadOnlyDictionary<string!, string?>? configuration, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<AiDevHelpers.Plugins.Testing.PluginTestHost!>!
+AiDevHelpers.Plugins.Testing.FakeApprovalRequest.Contract.get -> System.Type!
+AiDevHelpers.Plugins.Testing.FakeApprovalRequest.Method.get -> string!
+AiDevHelpers.Plugins.Testing.FakeApprovalRequest.Reason.get -> string!
+AiDevHelpers.Plugins.Testing.FakeApprovalRequest.Arguments.get -> System.Collections.Generic.IReadOnlyList<object?>!
