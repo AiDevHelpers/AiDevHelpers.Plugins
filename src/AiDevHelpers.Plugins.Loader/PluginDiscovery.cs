@@ -87,6 +87,9 @@ public enum SkipReason
 
     /// <summary>The contract belongs to another plugin.</summary>
     ContractTaken = 22,
+
+    /// <summary>What plugin.xml says about a contract and what the code or assembly does differ.</summary>
+    ContractMismatch = 23,
 }
 
 /// <summary>A folder whose sub-folders are plugins.</summary>

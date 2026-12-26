@@ -46,11 +46,14 @@ public sealed class PluginLoadOptions
     /// <summary>True for a tool name a built-in or an earlier plugin already holds.</summary>
     public Func<string, bool> IsToolNameTaken { get; init; } = _ => false;
 
+    /// <summary>Asked before every contract call with the consumer's and the provider's id; false refuses it.</summary>
+    public Func<string, string, bool> IsContractAvailable { get; init; } = (_, _) => true;
+
     /// <summary>A Setup that takes longer is marked slow (it still loads).</summary>
     public TimeSpan SetupBudget { get; init; } = TimeSpan.FromSeconds(1);
 
     internal PluginLoadOptions WithTakenNames(Func<string, bool> taken)
-        => new(DataRoot, ConfigurationFor, LoggerFactory) { ActiveIde = ActiveIde, IsToolNameTaken = taken, SetupBudget = SetupBudget, ContractBindings = ContractBindings };
+        => new(DataRoot, ConfigurationFor, LoggerFactory) { ActiveIde = ActiveIde, IsToolNameTaken = taken, SetupBudget = SetupBudget, ContractBindings = ContractBindings, IsContractAvailable = IsContractAvailable };
 }
 
 /// <summary>A plugin that loaded. Disposing it releases its services and unloads its assemblies.</summary>
@@ -77,6 +80,8 @@ public sealed class LoadedPlugin : IDisposable
     public IServiceProvider Services => services;
 
     internal string DataDirectory { get; }
+
+    internal IReadOnlyList<SharedContract> Contracts { get; init; } = [];
 
     /// <summary>The classes that hold its tools.</summary>
     public IReadOnlyList<Type> ToolTypes { get; }
@@ -109,6 +114,11 @@ public sealed class LoadedPlugin : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
+        foreach (var contract in Contracts)
+        {
+            contract.Unload();
+        }
+
         services.Dispose();
         context?.Unload();
     }
@@ -140,6 +150,13 @@ public static class PluginActivator
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A plugin's code can throw anything and must never take the host down.")]
     public static LoadResult Load(VerifiedPlugin plugin, PluginLoadOptions options)
     {
+        ArgumentNullException.ThrowIfNull(options);
+        return Load(plugin, options, new ContractHost(options.IsContractAvailable));
+    }
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A plugin's code can throw anything and must never take the host down.")]
+    internal static LoadResult Load(VerifiedPlugin plugin, PluginLoadOptions options, ContractHost contracts)
+    {
         ArgumentNullException.ThrowIfNull(plugin);
         ArgumentNullException.ThrowIfNull(options);
         var manifest = plugin.Discovered.Manifest;
@@ -149,12 +166,29 @@ public static class PluginActivator
             return Skip(plugin, SkipReason.IdeNotSupported, "The plugin does not support the active IDE and has no fallback.");
         }
 
-        var context = new PluginLoadContext(manifest.Id, plugin.Assemblies);
+        var provided = new List<SharedContract>();
+        var shared = new Dictionary<string, Assembly>(StringComparer.OrdinalIgnoreCase);
+        var context = new PluginLoadContext(manifest.Id, plugin.Assemblies, shared);
+
+        // The runtime holds the context until it is gone, so a map that names its assemblies would keep it alive for good.
+        context.Unloading += _ => shared.Clear();
         ServiceProvider? provider = null;
         LoadResult? result = null;
         try
         {
-            result = Activate(plugin, options, context, ideFile, out provider);
+            var problem = contracts.Load(plugin, context, context.LoadFile, provided);
+            if (problem is not null)
+            {
+                result = Skip(plugin, SkipReason.ContractMismatch, problem);
+                return result;
+            }
+
+            foreach (var contract in provided.Concat(manifest.Requires.Select(q => contracts.Find(q.Id)).OfType<SharedContract>()))
+            {
+                shared[contract.Name] = contract.Assembly;
+            }
+
+            result = Activate(plugin, options, context, ideFile, contracts, provided, out provider);
         }
         catch (Exception exception)
         {
@@ -165,6 +199,7 @@ public static class PluginActivator
             if (result?.Plugin is null)
             {
                 provider?.Dispose();
+                provided.ForEach(c => c.Unload());
                 context.Unload();
             }
         }
@@ -172,7 +207,7 @@ public static class PluginActivator
         return result;
     }
 
-    private static LoadResult Activate(VerifiedPlugin plugin, PluginLoadOptions options, PluginLoadContext context, string? ideFile, out ServiceProvider? provider)
+    private static LoadResult Activate(VerifiedPlugin plugin, PluginLoadOptions options, PluginLoadContext context, string? ideFile, ContractHost contracts, List<SharedContract> provided, out ServiceProvider? provider)
     {
         provider = null;
         var manifest = plugin.Discovered.Manifest;
@@ -188,7 +223,7 @@ public static class PluginActivator
             return Skip(plugin, SkipReason.BadEntryPoint, $"Core must have exactly one plugin class; it has {entryPoints.Count}.");
         }
 
-        var started = Start((IMcpPlugin)Activator.CreateInstance(entryPoints[0])!, manifest, options, context);
+        var started = Start((IMcpPlugin)Activator.CreateInstance(entryPoints[0])!, manifest, options, context, contracts, provided);
         provider = null;
         return started.Plugin is null ? Skip(plugin, started.Reason, started.Message) : new LoadResult(started.Plugin, null);
     }
@@ -197,7 +232,7 @@ public static class PluginActivator
     /// The rules every plugin passes once it has an instance: identity, Setup, the tool match and taken names. The test host runs the same
     /// method. Setup's exceptions reach the caller.
     /// </summary>
-    internal static (LoadedPlugin? Plugin, SkipReason Reason, string Message) Start(IMcpPlugin instance, PluginManifest manifest, PluginLoadOptions options, AssemblyLoadContext? context)
+    internal static (LoadedPlugin? Plugin, SkipReason Reason, string Message) Start(IMcpPlugin instance, PluginManifest manifest, PluginLoadOptions options, AssemblyLoadContext? context, ContractHost? contracts = null, List<SharedContract>? provided = null)
     {
         if (!string.Equals(instance.Info.Id, manifest.Id, StringComparison.Ordinal))
         {
@@ -228,8 +263,48 @@ public static class PluginActivator
             return (null, SkipReason.ToolNameTaken, $"The tool name {taken.Name} is already taken.");
         }
 
-        var loaded = new LoadedPlugin(instance.Info, registrar.Build(), context, registrar.ToolTypes, tools, isSlow, dataDirectory);
+        var mismatch = CheckContracts(registrar.Provided, provided ?? []);
+        if (mismatch is not null)
+        {
+            return (null, SkipReason.ContractMismatch, mismatch);
+        }
+
+        foreach (var required in manifest.Requires)
+        {
+            if (contracts?.Find(required.Id) is { } contract)
+            {
+                foreach (var type in contract.Offers.Keys)
+                {
+                    registrar.AddContract(type, () => contracts.Proxy(type, contract, manifest.Id));
+                }
+            }
+        }
+
+        var services = registrar.Build();
+        foreach (var contract in provided ?? [])
+        {
+            foreach (var (type, implementation) in registrar.Provided.Where(p => p.Key.Assembly == contract.Assembly))
+            {
+                contract.Offers[type] = () => services.GetRequiredService(implementation);
+            }
+        }
+
+        
+        contracts?.Publish(provided ?? []);
+        var loaded = new LoadedPlugin(instance.Info, services, context, registrar.ToolTypes, tools, isSlow, dataDirectory) { Contracts = provided ?? [] };
         return (loaded, default, string.Empty);
+    }
+
+    private static string? CheckContracts(IReadOnlyDictionary<Type, Type> offered, List<SharedContract> declared)
+    {
+        var stray = offered.Keys.FirstOrDefault(type => declared.All(c => c.Assembly != type.Assembly) || !type.IsInterface);
+        if (stray is not null)
+        {
+            return $"{stray.Name} is not an interface of a contract plugin.xml provides.";
+        }
+
+        var missing = declared.FirstOrDefault(c => offered.Keys.All(type => type.Assembly != c.Assembly));
+        return missing is null ? null : $"plugin.xml provides {missing.Id} but the code offers no interface of it.";
     }
 
     private static string? SelectIdeAssembly(PluginManifest manifest, string? activeIde)
@@ -292,6 +367,18 @@ public static class PluginActivator
 
         public IReadOnlyList<Type> ToolTypes => toolTypes;
 
+        public Dictionary<Type, Type> Provided { get; } = [];
+
+        public void ProvideContract<TContract, TImplementation>()
+            where TContract : class
+            where TImplementation : class, TContract
+        {
+            Provided[typeof(TContract)] = typeof(TImplementation);
+            collection.AddSingleton<TImplementation>();
+        }
+
+        public void AddContract(Type type, Func<object> proxy) => collection.AddSingleton(type, _ => proxy());
+
         public void AddToolType(Type toolType)
         {
             ArgumentNullException.ThrowIfNull(toolType);
@@ -316,7 +403,7 @@ public static class PluginActivator
         }
     }
 
-    private sealed class PluginLoadContext(string name, IReadOnlyDictionary<string, ReadOnlyMemory<byte>> assemblies)
+    private sealed class PluginLoadContext(string name, IReadOnlyDictionary<string, ReadOnlyMemory<byte>> assemblies, IReadOnlyDictionary<string, Assembly> shared)
         : AssemblyLoadContext(name, isCollectible: true)
     {
         public Assembly LoadFile(string file)
@@ -330,6 +417,12 @@ public static class PluginActivator
             // Host contracts must be the host's own copies, or types would not match across the boundary.
             var simple = assemblyName.Name ?? string.Empty;
             var file = simple + ".dll";
+            if (shared.TryGetValue(simple, out var contract))
+            {
+                // Both sides of a contract must see the same types, whatever copy this plugin ships.
+                return contract;
+            }
+
             if (simple == "AiDevHelpers.Plugins.Abstractions" || !assemblies.ContainsKey(file) || (IsSharedFamily(simple) && HostHas(assemblyName)))
             {
                 return null;

@@ -77,6 +77,7 @@ public static class PluginHost
 
         var contracts = ContractResolver.Resolve([.. allowed.Values.Select(p => new ContractCandidate(p.Manifest, p.Source))], options.ContractBindings);
         skipped.AddRange(contracts.Refused.Select(r => Skip(allowed[r.Candidate.Manifest.Id], r.Reason, r.Message)));
+        var shared = new ContractHost(options.IsContractAvailable);
         foreach (var candidate in contracts.Ordered)
         {
             var plugin = allowed[candidate.Manifest.Id];
@@ -90,7 +91,7 @@ public static class PluginHost
             }
 
             var verified = PluginVerifier.Verify(plugin);
-            var result = verified.Plugin is null ? new LoadResult(null, verified.Skipped) : PluginActivator.Load(verified.Plugin, withNames);
+            var result = verified.Plugin is null ? new LoadResult(null, verified.Skipped) : PluginActivator.Load(verified.Plugin, withNames, shared);
             if (result.Plugin is null)
             {
                 skipped.Add(result.Skipped!);

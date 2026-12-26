@@ -1,0 +1,189 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.Loader;
+using System.Security.Cryptography;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Xunit;
+
+namespace AiDevHelpers.Plugins.Loader.Tests;
+
+public sealed class ContractLoadTests : IDisposable
+{
+    private readonly string temp = Path.Combine(AppContext.BaseDirectory, "contract-" + Guid.NewGuid().ToString("N"));
+    private bool available = true;
+
+    public void Dispose()
+    {
+        if (Directory.Exists(temp))
+        {
+            Directory.Delete(temp, recursive: true);
+        }
+    }
+
+    private void Add(string name, string tool, string declarations, bool ownContract = false)
+    {
+        var folder = Path.Combine(temp, "plugins", name);
+        Directory.CreateDirectory(folder);
+        string Copy(string file)
+        {
+            var target = Path.Combine(folder, file);
+            File.Copy(Path.Combine(AppContext.BaseDirectory, "fixtures", file), target, overwrite: true);
+            return $"""File="{file}" Sha256="{Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(target)))}" """;
+        }
+
+        File.WriteAllText(Path.Combine(folder, "README.md"), "# " + name);
+        var contract = name == "Provider" || ownContract ? $"<Contract {Copy("Fixture.Contracts.dll")}/>" : string.Empty;
+        File.WriteAllText(Path.Combine(folder, "plugin.xml"), $"""
+            <Plugin xmlns="urn:aidevhelpers:plugin:1" SchemaVersion="2" Id="acme.{name.ToLowerInvariant()}" Name="{name}" DisplayNameKey="Plugin_Name"
+                    Version="1.0.0" ApiVersion="1" Type="Other" IsIdeBased="false">
+              <SupportedIdes />
+              <Assemblies><Common {Copy("Fixture.Common.dll")}/><Core {Copy($"Fixture.{name}.dll")}/>{contract}</Assemblies>
+              <Tools><Tool Name="{tool}" /></Tools>
+              <DataEntries />
+              {declarations}
+            </Plugin>
+            """);
+    }
+
+    private void AddProvider() =>
+        Add("Provider", "provider_ping", """<Provides><Contract Id="fixture.notes" Version="1.1" Assembly="Fixture.Contracts.dll" /></Provides>""");
+
+    private void AddBoth()
+    {
+        AddProvider();
+        Add("Consumer", "consumer_read", """<Requires><Contract Id="fixture.notes" Range="1.0" MaxLevel="High" /></Requires>""");
+    }
+
+    private PluginLoadReport Load(string behavior = "") => PluginHost.LoadAll(
+        [new PluginRoot(Path.Combine(temp, "plugins"), PluginSource.BuiltIn)],
+        safeMode: false,
+        new Trusted(),
+        new Allowed(),
+        new PluginLoadOptions(
+            Path.Combine(temp, "data"),
+            _ => new ConfigurationBuilder().AddInMemoryCollection([new("behavior", behavior)]).Build(),
+            NullLoggerFactory.Instance)
+        {
+            IsContractAvailable = (_, _) => available,
+        });
+
+    private static (object Tools, Type Contract) Consumer(PluginLoadReport report)
+    {
+        var consumer = report.Loaded.Single(p => p.Info.Id == "acme.consumer");
+        var type = consumer.ToolTypes.Single();
+        var contract = type.GetConstructors().Single().GetParameters().Single().ParameterType;
+        return (ActivatorUtilities.CreateInstance(consumer.Services, type), contract);
+    }
+
+    private static string Read(object tools) =>
+        (string)tools.GetType().GetMethod("Read")!.Invoke(tools, System.Reflection.BindingFlags.DoNotWrapExceptions, null, ["1"], null)!;
+
+    [Fact]
+    public void AConsumerBuiltAgainstAnOlderContractCallsTheNewerProvider()
+    {
+        AddBoth();
+
+        using var report = Load();
+
+        Assert.Empty(report.Skipped);
+        var (tools, contract) = Consumer(report);
+        Assert.Equal("note 1", Read(tools));
+        var service = report.Loaded.Single(p => p.Info.Id == "acme.consumer").Services.GetRequiredService(contract);
+        Assert.DoesNotContain("Fixture.Provider", service.GetType().BaseType!.FullName, StringComparison.Ordinal);
+        Assert.False(service is IDisposable);
+    }
+
+    [Fact]
+    public void AContractThatIsNoLongerAvailableFailsTheCall()
+    {
+        AddBoth();
+        using var report = Load();
+        var (tools, _) = Consumer(report);
+
+        available = false;
+
+        Assert.Throws<ContractUnavailableException>(() => Read(tools));
+    }
+
+    [Fact]
+    public void ACallAfterUnloadFailsTheCall()
+    {
+        AddBoth();
+        var report = Load();
+        var (tools, _) = Consumer(report);
+
+        report.Dispose();
+
+        Assert.Throws<ContractUnavailableException>(() => Read(tools));
+    }
+
+    [Fact]
+    public void AProviderThatDoesNotProvideWhatItDeclaresIsSkippedWithItsConsumer()
+    {
+        AddBoth();
+
+        using var report = Load("forget");
+
+        Assert.Empty(report.Loaded);
+        Assert.Equal([SkipReason.ContractMismatch, SkipReason.MissingContract], report.Skipped.Select(s => s.Reason));
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private WeakReference LoadAndDispose()
+    {
+        using var report = Load();
+        return new WeakReference(AssemblyLoadContext.GetLoadContext(report.Loaded[0].ToolTypes[0].Assembly));
+    }
+
+    private static void Collect(WeakReference reference)
+    {
+        for (var i = 0; reference.IsAlive && i < 20; i++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+    }
+
+    [Fact]
+    public void AProviderAloneStillUnloads()
+    {
+        AddProvider();
+
+        var context = LoadAndDispose();
+        Collect(context);
+
+        Assert.False(context.IsAlive);
+    }
+
+    [Fact]
+    public void AProviderAndItsConsumerUnload()
+    {
+        AddBoth();
+
+        var context = LoadAndDispose();
+        Collect(context);
+
+        Assert.False(context.IsAlive);
+    }
+
+    [Fact]
+    public void AnAbsentOptionalContractLeavesTheConsumerWithoutIt()
+    {
+        Add("Consumer", "consumer_read", """<Requires><Contract Id="fixture.notes" Range="1.0" Optional="true" /></Requires>""", ownContract: true);
+
+        using var report = Load();
+
+        Assert.Equal("no notes", Read(Consumer(report).Tools));
+    }
+
+    private sealed class Trusted : IPluginTrustStore
+    {
+        public bool IsTrusted(DiscoveredPlugin plugin) => true;
+    }
+
+    private sealed class Allowed : IPluginPolicy
+    {
+        public ToolMode? ModeFor(string pluginId) => ToolMode.Allow;
+    }
+}

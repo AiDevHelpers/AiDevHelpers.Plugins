@@ -24,6 +24,14 @@ public interface IPluginContext
     /// <summary>Registers a class whose methods are MCP tools.</summary>
     void AddToolType(Type toolType);
 
+    /// <summary>
+    /// Offers an implementation of a contract interface to the plugins that require it. The interface comes from a contract assembly this
+    /// plugin's manifest provides.
+    /// </summary>
+    void ProvideContract<TContract, TImplementation>()
+        where TContract : class
+        where TImplementation : class, TContract;
+
     /// <summary>Registers a singleton in the plugin's own service provider.</summary>
     void AddSingleton<TService, TImplementation>()
         where TService : class

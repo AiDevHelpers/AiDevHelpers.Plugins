@@ -107,3 +107,6 @@ static AiDevHelpers.Plugins.Loader.ContractResolver.Resolve(System.Collections.G
 AiDevHelpers.Plugins.Loader.PluginLoadOptions.ContractBindings.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
 AiDevHelpers.Plugins.Loader.PluginLoadOptions.ContractBindings.init -> void
 AiDevHelpers.Plugins.Loader.PluginLoadReport.ContractBindings.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+AiDevHelpers.Plugins.Loader.PluginLoadOptions.IsContractAvailable.get -> System.Func<string!, string!, bool>!
+AiDevHelpers.Plugins.Loader.PluginLoadOptions.IsContractAvailable.init -> void
+AiDevHelpers.Plugins.Loader.SkipReason.ContractMismatch = 23 -> AiDevHelpers.Plugins.Loader.SkipReason
