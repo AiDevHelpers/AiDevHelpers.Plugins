@@ -39,7 +39,15 @@ public static class PluginManifestReader
             return new ManifestResult(null, errors);
         }
 
-        return Build(document.Root!, errors);
+        try
+        {
+            return Build(document.Root!, errors);
+        }
+        catch (Exception exception) when (exception is FormatException or OverflowException or ArgumentException)
+        {
+            // The schema limits the shape of a number, not its size.
+            return Failed("PLG103", $"plugin.xml has a value that cannot be read: {exception.Message}");
+        }
     }
 
     private static ManifestResult Build(XElement root, List<ManifestError> errors)

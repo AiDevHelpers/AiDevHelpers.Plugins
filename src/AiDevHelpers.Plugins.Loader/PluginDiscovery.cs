@@ -258,6 +258,33 @@ public static class PluginDiscovery
             }
         }
 
+        return ResolveNames(usable, skipped);
+    }
+
+    // The data folder is keyed by name, so two plugins with one name would share data.
+    private static List<DiscoveredPlugin> ResolveNames(List<DiscoveredPlugin> candidates, List<SkippedPlugin> skipped)
+    {
+        var usable = new List<DiscoveredPlugin>();
+        foreach (var group in candidates.GroupBy(c => c.Manifest.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            var best = group.Min(c => c.Source);
+            var winners = group.Where(c => c.Source == best).ToList();
+            if (winners.Count == 1)
+            {
+                usable.Add(winners[0]);
+            }
+            else
+            {
+                skipped.AddRange(winners.Select(c => new SkippedPlugin(c.Folder, c.Source, SkipReason.DuplicateId, $"Two folders are named {c.Manifest.Name}.")));
+            }
+
+            foreach (var other in group.Where(c => c.Source != best))
+            {
+                var reason = best == PluginSource.BuiltIn ? SkipReason.ShadowsBuiltIn : SkipReason.DuplicateId;
+                skipped.Add(new SkippedPlugin(other.Folder, other.Source, reason, $"The name {other.Manifest.Name} is already used."));
+            }
+        }
+
         return usable;
     }
 }
