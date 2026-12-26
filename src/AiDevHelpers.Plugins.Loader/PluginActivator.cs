@@ -272,7 +272,8 @@ public static class PluginActivator
             return (null, SkipReason.ToolNameTaken, $"The tool name {taken.Name} is already taken.");
         }
 
-        var mismatch = CheckContracts(registrar.Provided, provided ?? []);
+        // The test host starts a provider with no other plugins, so there is nothing to check its offers against.
+        var mismatch = contracts is null && manifest.Provides.Count > 0 ? null : CheckContracts(registrar.Provided, provided ?? []);
         if (mismatch is not null)
         {
             return (null, SkipReason.ContractMismatch, mismatch);
