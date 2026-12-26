@@ -58,7 +58,7 @@ internal sealed class ContractConsumer(
         var level = method.GetCustomAttribute<DangerousOperationAttribute>()?.Level ?? DangerLevel.None;
         var parameters = method.GetParameters();
         var shown = Shown(method);
-        var json = level == DangerLevel.None ? "[]" : Json(shown, [.. shown.Select(p => args[p.Position])]);
+        var json = Readable(shown, [.. shown.Select(p => args[p.Position])], level);
         var operation = level == DangerLevel.None ? $"{contract.Id}.{method.Name}" : Operation(contract, method, json);
         var request = new OperationApprovalRequest(operation, "A plugin calls another.", level, consumerId, contract.ProviderId) { Arguments = json };
         if (!options.AllowContractCall(request))
@@ -107,6 +107,19 @@ internal sealed class ContractConsumer(
 
     private static string Json(ParameterInfo[] parameters, IReadOnlyList<object?> values) =>
         "[" + string.Join(",", parameters.Select((p, i) => JsonSerializer.Serialize(values[i], p.ParameterType))) + "]";
+
+    // The person reads these values before a yes, so a harmless call shows them too; only a dangerous one has to serialize.
+    private static string Readable(ParameterInfo[] parameters, object?[] values, DangerLevel level)
+    {
+        try
+        {
+            return Json(parameters, values);
+        }
+        catch (NotSupportedException) when (level == DangerLevel.None)
+        {
+            return "(not shown)";
+        }
+    }
 
     private static string Operation(SharedContract contract, MethodInfo method, string json) =>
         $"{contract.Id}.{method.Name}#{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(json)))[..16]}";
