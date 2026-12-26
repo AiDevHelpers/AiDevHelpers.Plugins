@@ -40,6 +40,9 @@ public sealed class PluginLoadOptions
     /// <summary>The IDE the host runs for, or null for none.</summary>
     public string? ActiveIde { get; init; }
 
+    /// <summary>Contract id to the plugin that provides it, as remembered by the host.</summary>
+    public IReadOnlyDictionary<string, string> ContractBindings { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
     /// <summary>True for a tool name a built-in or an earlier plugin already holds.</summary>
     public Func<string, bool> IsToolNameTaken { get; init; } = _ => false;
 
@@ -47,7 +50,7 @@ public sealed class PluginLoadOptions
     public TimeSpan SetupBudget { get; init; } = TimeSpan.FromSeconds(1);
 
     internal PluginLoadOptions WithTakenNames(Func<string, bool> taken)
-        => new(DataRoot, ConfigurationFor, LoggerFactory) { ActiveIde = ActiveIde, IsToolNameTaken = taken, SetupBudget = SetupBudget };
+        => new(DataRoot, ConfigurationFor, LoggerFactory) { ActiveIde = ActiveIde, IsToolNameTaken = taken, SetupBudget = SetupBudget, ContractBindings = ContractBindings };
 }
 
 /// <summary>A plugin that loaded. Disposing it releases its services and unloads its assemblies.</summary>

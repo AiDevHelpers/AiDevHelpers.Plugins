@@ -78,6 +78,15 @@ public enum SkipReason
 
     /// <summary>Policy denies the plugin or has no entry for it.</summary>
     DeniedByPolicy = 19,
+
+    /// <summary>A required contract has no provider.</summary>
+    MissingContract = 20,
+
+    /// <summary>The plugin is part of a circle of contracts.</summary>
+    ContractCycle = 21,
+
+    /// <summary>The contract belongs to another plugin.</summary>
+    ContractTaken = 22,
 }
 
 /// <summary>A folder whose sub-folders are plugins.</summary>

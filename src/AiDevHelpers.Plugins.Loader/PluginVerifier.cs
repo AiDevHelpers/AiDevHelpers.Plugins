@@ -58,7 +58,7 @@ public static class PluginVerifier
             return Refuse(plugin, SkipReason.MissingReadme, "The plugin has no README.md.");
         }
 
-        var listed = new[] { manifest.Common, manifest.Core }.Concat(manifest.IdeAssemblies.Values).Concat(manifest.Libraries).ToList();
+        var listed = new[] { manifest.Common, manifest.Core }.Concat(manifest.IdeAssemblies.Values).Concat(manifest.Libraries).Concat(manifest.ContractAssemblies).ToList();
         try
         {
             var unlisted = Directory.EnumerateFiles(plugin.Folder, "*.dll", SearchOption.AllDirectories)

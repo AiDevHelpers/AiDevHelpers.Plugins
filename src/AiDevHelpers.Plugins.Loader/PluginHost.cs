@@ -32,10 +32,14 @@ public sealed class PluginLoadReport : IDisposable
     /// <summary>The folders that did not, and why.</summary>
     public IReadOnlyList<SkippedPlugin> Skipped { get; }
 
+    /// <summary>Contract id to the providing plugin's id, for the host to remember.</summary>
+    public IReadOnlyDictionary<string, string> ContractBindings { get; internal init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
     /// <inheritdoc />
     public void Dispose()
     {
-        foreach (var plugin in Loaded)
+        // Consumers go before the providers they call.
+        foreach (var plugin in Loaded.Reverse())
         {
             plugin.Dispose();
         }
@@ -57,12 +61,31 @@ public static class PluginHost
         var names = new HashSet<string>(StringComparer.Ordinal);
         var withNames = options.WithTakenNames(name => names.Contains(name) || options.IsToolNameTaken(name));
 
+        var allowed = new Dictionary<string, DiscoveredPlugin>(StringComparer.Ordinal);
         foreach (var plugin in discovery.Plugins)
         {
             var refusal = Gate(plugin, trust, policy);
-            if (refusal is not null)
+            if (refusal is null)
+            {
+                allowed.Add(plugin.Manifest.Id, plugin);
+            }
+            else
             {
                 skipped.Add(refusal);
+            }
+        }
+
+        var contracts = ContractResolver.Resolve([.. allowed.Values.Select(p => new ContractCandidate(p.Manifest, p.Source))], options.ContractBindings);
+        skipped.AddRange(contracts.Refused.Select(r => Skip(allowed[r.Candidate.Manifest.Id], r.Reason, r.Message)));
+        foreach (var candidate in contracts.Ordered)
+        {
+            var plugin = allowed[candidate.Manifest.Id];
+
+            // A provider can still fail to load, which takes away what its consumers need.
+            var failed = candidate.Manifest.Requires.FirstOrDefault(q => !q.Optional && !loaded.Any(p => string.Equals(p.Info.Id, contracts.Bindings[q.Id], StringComparison.Ordinal)));
+            if (failed is not null)
+            {
+                skipped.Add(Skip(plugin, SkipReason.MissingContract, $"The provider of {failed.Id} did not load."));
                 continue;
             }
 
@@ -78,8 +101,11 @@ public static class PluginHost
             loaded.Add(result.Plugin);
         }
 
-        return new PluginLoadReport(loaded, skipped);
+        return new PluginLoadReport(loaded, skipped) { ContractBindings = contracts.Bindings };
     }
+
+    private static SkippedPlugin Skip(DiscoveredPlugin plugin, SkipReason reason, string message) =>
+        new(plugin.Folder, plugin.Source, reason, message);
 
     private static SkippedPlugin? Gate(DiscoveredPlugin plugin, IPluginTrustStore trust, IPluginPolicy policy)
     {
