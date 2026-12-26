@@ -33,6 +33,12 @@ public static class PluginManifestReader
             return Failed("PLG100", $"plugin.xml is not well-formed XML: {exception.Message}");
         }
 
+        // The validator only warns about an element the schema does not declare, so the root is checked here.
+        if (document.Root!.Name != XName.Get("Plugin", SchemaNamespace))
+        {
+            return Failed("PLG101", "plugin.xml does not match the schema: the root element must be Plugin.");
+        }
+
         document.Validate(Schemas.Value, (_, e) => errors.Add(new ManifestError("PLG101", $"plugin.xml does not match the schema: {e.Message}")));
         if (errors.Count > 0)
         {
