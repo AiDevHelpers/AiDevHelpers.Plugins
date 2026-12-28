@@ -302,7 +302,7 @@ public static class PluginActivator
             }
         }
 
-        
+
         contracts?.Publish(provided ?? []);
         var loaded = new LoadedPlugin(instance.Info, services, context, registrar.ToolTypes, tools, isSlow, dataDirectory) { Contracts = provided ?? [] };
         return (loaded, default, string.Empty);
