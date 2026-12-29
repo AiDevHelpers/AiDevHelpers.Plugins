@@ -77,6 +77,10 @@ public sealed class SettingAction
 
     /// <summary>The accessible description.</summary>
     public string Description { get; }
+
+    /// <summary>How dangerous running it is. A High or Critical action asks the person first; an unknown level reads as Critical.</summary>
+    [JsonConverter(typeof(StrictestDangerConverter))]
+    public DangerLevel Danger { get; init; }
 }
 
 /// <summary>One setting of a plugin: pure data a host can show and check without loading the plugin.</summary>

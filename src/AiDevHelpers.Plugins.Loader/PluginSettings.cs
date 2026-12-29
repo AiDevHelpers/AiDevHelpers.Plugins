@@ -104,38 +104,11 @@ internal sealed class PluginSettings : IPluginSettings, IDisposable
 
     private string? Effective(SettingDescriptor setting)
     {
-        var global = setting.Scope == SettingScopeMode.RepoOnly ? null : Valid(setting, values?.Find(pluginId, setting.Key, null));
-        if (setting.Scope is SettingScopeMode.GlobalOnly or SettingScopeMode.Unknown
-            || setting.Security is SettingSecurity.GlobalOnly or SettingSecurity.Unknown
-            || repository() is not { } repo
-            || Valid(setting, values?.Find(pluginId, setting.Key, repo)) is not { } local)
-        {
-            return global;
-        }
-
-        return setting.Security != SettingSecurity.TightenOnly || Strictness(setting, local) > Strictness(setting, global ?? setting.Default) ? local : global;
+        var global = values?.Find(pluginId, setting.Key, null);
+        var repo = SettingRules.AllowsRepo(setting) && repository() is { } root ? values?.Find(pluginId, setting.Key, root) : null;
+        var effective = SettingRules.Resolve(setting, global, repo);
+        return effective.Source == SettingSource.Default ? null : effective.Value;
     }
-
-    private static int Strictness(SettingDescriptor setting, string? value)
-    {
-        if (setting.Kind == SettingKind.Toggle)
-        {
-            return bool.TryParse(value, out var on) && on ? 1 : 0;
-        }
-
-        for (var index = 0; index < setting.Choices.Count; index++)
-        {
-            if (string.Equals(setting.Choices[index].Value, value, StringComparison.Ordinal))
-            {
-                return index;
-            }
-        }
-
-        return -1;
-    }
-
-    private static string? Valid(SettingDescriptor setting, string? text)
-        => text is not null && SettingValidator.IsValid(setting, text) ? text : null;
 
     private static bool TryConvert<T>(string text, out T? value)
     {

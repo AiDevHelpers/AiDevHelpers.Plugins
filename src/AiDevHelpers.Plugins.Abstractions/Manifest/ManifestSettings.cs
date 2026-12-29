@@ -113,7 +113,10 @@ internal static class ManifestSettings
                     (string)a.Attribute("Id")!,
                     Enum.Parse<SettingActionKind>((string)a.Attribute("Kind")!),
                     (string)a.Attribute("Title")!,
-                    (string)a.Attribute("Description")!)),
+                    (string)a.Attribute("Description")!)
+                {
+                    Danger = Enum.Parse<DangerLevel>((string?)a.Attribute("Danger") ?? nameof(DangerLevel.None)),
+                }),
             ],
             Security = Enum.Parse<SettingSecurity>((string?)element.Attribute("Security") ?? nameof(SettingSecurity.None)),
         };

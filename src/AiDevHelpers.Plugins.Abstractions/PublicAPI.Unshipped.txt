@@ -325,3 +325,23 @@ AiDevHelpers.Plugins.Settings.IPolicyContributor
 AiDevHelpers.Plugins.Settings.IPolicyContributor.GetPolicyItems() -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Settings.PolicyItemDescriptor!>!
 AiDevHelpers.Plugins.Manifest.PluginManifest.Pages.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Settings.PageDescriptor!>!
 AiDevHelpers.Plugins.Manifest.PluginManifest.PolicyItems.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Settings.PolicyItemDescriptor!>!
+AiDevHelpers.Plugins.Settings.SettingAction.Danger.get -> AiDevHelpers.Plugins.DangerLevel
+AiDevHelpers.Plugins.Settings.SettingAction.Danger.init -> void
+AiDevHelpers.Plugins.Settings.SettingSource
+AiDevHelpers.Plugins.Settings.SettingSource.Default = 0 -> AiDevHelpers.Plugins.Settings.SettingSource
+AiDevHelpers.Plugins.Settings.SettingSource.Global = 1 -> AiDevHelpers.Plugins.Settings.SettingSource
+AiDevHelpers.Plugins.Settings.SettingSource.Repo = 2 -> AiDevHelpers.Plugins.Settings.SettingSource
+AiDevHelpers.Plugins.Settings.EffectiveSetting
+AiDevHelpers.Plugins.Settings.EffectiveSetting.EffectiveSetting(string? Value, AiDevHelpers.Plugins.Settings.SettingSource Source, bool GlobalIgnored, bool RepoIgnored) -> void
+AiDevHelpers.Plugins.Settings.EffectiveSetting.Value.get -> string?
+AiDevHelpers.Plugins.Settings.EffectiveSetting.Value.init -> void
+AiDevHelpers.Plugins.Settings.EffectiveSetting.Source.get -> AiDevHelpers.Plugins.Settings.SettingSource
+AiDevHelpers.Plugins.Settings.EffectiveSetting.Source.init -> void
+AiDevHelpers.Plugins.Settings.EffectiveSetting.GlobalIgnored.get -> bool
+AiDevHelpers.Plugins.Settings.EffectiveSetting.GlobalIgnored.init -> void
+AiDevHelpers.Plugins.Settings.EffectiveSetting.RepoIgnored.get -> bool
+AiDevHelpers.Plugins.Settings.EffectiveSetting.RepoIgnored.init -> void
+AiDevHelpers.Plugins.Settings.SettingRules
+static AiDevHelpers.Plugins.Settings.SettingRules.AllowsRepo(AiDevHelpers.Plugins.Settings.SettingDescriptor! setting) -> bool
+static AiDevHelpers.Plugins.Settings.SettingRules.MayOverride(AiDevHelpers.Plugins.Settings.SettingDescriptor! setting, string! repo, string? global) -> bool
+static AiDevHelpers.Plugins.Settings.SettingRules.Resolve(AiDevHelpers.Plugins.Settings.SettingDescriptor! setting, string? global, string? repo) -> AiDevHelpers.Plugins.Settings.EffectiveSetting!
