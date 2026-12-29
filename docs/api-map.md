@@ -114,5 +114,6 @@ public sealed class ReportTools(INotesContract notes, IContractApprovals approva
 ```
 
 - The provider's package version goes in `Directory.Packages.props`. Put the package in `feed/`, and map its name to the `release` source in `nuget.config` unless it starts with `AiDevHelpers.Plugins.`.
+- A contract package should ship its XML documentation file, so consumers can read the signatures.
 - `plugins validate` and `plugins dev` need the provider: `--provider <its zip>`.
 - In tests: `PluginTestHost.StartWithContractsAsync(plugin, manifest, new FakeContracts().Provide<INotesContract>(fake), null, default)`; `FakeContracts.Requests` lists what was asked and `Approve = false` refuses.

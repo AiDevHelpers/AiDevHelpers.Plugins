@@ -16,8 +16,24 @@ public static class Acceptance
         }
     }
 
-    // plugins dev approves no contract call, so a purge that asks first reports an error.
+    // With no notes there is nothing to delete: a plugin may say 0, or ask first and be refused, since plugins dev approves nothing.
     [PluginSmokeTest(Allow = ["digest_purge"])]
-    public static async Task APurgeWithoutApprovalIsRefused(ISmokeContext context) =>
-        await context.ExpectErrorAsync("digest_purge", new Dictionary<string, object?> { ["text"] = "x" });
+    public static async Task APurgeOfNothingDeletesNothing(ISmokeContext context)
+    {
+        CallToolResult result;
+        try
+        {
+            result = await context.CallToolAsync("digest_purge", new Dictionary<string, object?> { ["text"] = "x" });
+        }
+        catch (InvalidOperationException)
+        {
+            return;
+        }
+
+        var text = string.Concat(result.Content.OfType<TextContentBlock>().Select(c => c.Text)).Trim();
+        if (text != "0")
+        {
+            throw new InvalidOperationException($"Purged '{text}'.");
+        }
+    }
 }

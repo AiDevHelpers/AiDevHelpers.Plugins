@@ -76,7 +76,7 @@ try {
             $xml = @(Get-ChildItem (Split-Path $core[0].FullName) -Recurse -Filter plugin.xml)
             if ($verdict -eq 'passed' -and $xml) {
                 $manifest = Get-Content $xml[0].FullName -Raw
-                $expected = @{ Dice = @('Id="acme.dice"'); Journal = @('Id="acme.journal"', 'Key="prefix"', 'Key="maxEntries"', 'Level="High"'); Digest = @('Id="acme.digest"', 'aidevhelpers.notes', 'Level="High"') }[$name]
+                $expected = @{ Dice = @('Id="acme.dice"'); Journal = @('Id="acme.journal"', 'Key="prefix"', 'Key="maxEntries"', 'Danger="High"'); Digest = @('Id="acme.digest"', 'aidevhelpers.notes', 'Danger="High"') }[$name]
                 $missing = @($expected | Where-Object { -not $manifest.Contains($_) })
                 if ($missing) { $verdict = "FAILED: plugin.xml lacks $($missing -join ', ')" }
             }

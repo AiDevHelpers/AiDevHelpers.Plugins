@@ -4,6 +4,7 @@ An MCP server plugin. Read `llms.txt`, then `docs/api-map.md`.
 
 ## Rules
 
+- Replace the sample `GreetingTools` and `GreetingStore`, and their tests, with your own.
 - One `[McpPlugin]` class, `partial`; never write `Info`, `GetTools`, `GetPages`, `GetPolicyItems` or `plugin.xml` by hand.
 - Every tool has `[Description]` on itself and each caller-supplied parameter, and exactly one of `[SafeTool]` or `[DangerousTool]`.
 - Tool names start with `plugin_lower_`.
