@@ -1,5 +1,5 @@
 # Builds <Name>-<Version>.zip from a plugin's build output and its hand-written plugin.xml, README.md and CHANGELOG.md.
-# The script writes the version and each listed assembly's SHA-256 into plugin.xml. Check the zip with tools/PluginCheck.
+# The script writes the version and each listed assembly's SHA-256 into plugin.xml. Check the zip with `plugins validate`.
 param(
     [string]$PluginFolder,
     [string]$BuildOutput,

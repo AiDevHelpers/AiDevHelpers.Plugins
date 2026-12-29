@@ -48,14 +48,17 @@ public static class AuthoredTools
 {
     [McpServerTool]
     [SafeTool]
-    public static Task<string> EchoAsync(string text) => Task.FromResult(text);
+    [System.ComponentModel.Description("Echoes the text.")]
+    public static Task<string> EchoAsync([System.ComponentModel.Description("The text.")] string text) => Task.FromResult(text);
 
     [McpServerTool]
     [SafeTool]
     [ToolDefaultMode(ToolMode.Request)]
+    [System.ComponentModel.Description("Lists nothing.")]
     public static string ListHTTPItems2Go() => string.Empty;
 
     [McpServerTool(Name = "authored_delete")]
     [DangerousTool(DangerLevel.Critical)]
+    [System.ComponentModel.Description("Deletes nothing.")]
     public static string Delete() => string.Empty;
 }

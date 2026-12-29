@@ -83,15 +83,15 @@ public sealed class SdkTests : IDisposable
     }
 
     [Theory]
-    [InlineData("PLG310", "[McpPlugin(\"a.b\", \"B\", \"d\")] public class P { }")]
-    [InlineData("PLG311", "[McpPlugin(\"a.b\", \"B\", \"d\")] public partial class P { public int Info => 0; }")]
-    [InlineData("PLG312", "[McpPlugin(\"a.b\", \"B\", \"d\")] public partial class P { } [McpServerToolType] public class T { [McpServerTool] public void Unmarked() { } }")]
-    [InlineData("PLG312", "[McpPlugin(\"a.b\", \"B\", \"d\")] public partial class P { } [McpServerToolType] public class T { [McpServerTool, SafeTool, DangerousTool] public void Both() { } }")]
-    [InlineData("PLG313", "[McpPlugin(\"a.b\", \"B\", \"d\")] public partial class P { } [McpServerToolType, ToolCategory(\"other\")] public class T { [McpServerTool, SafeTool] public void Run() { } }")]
-    [InlineData("PLG314", "[McpPlugin(\"a.b\", \"B\", \"d\")] public partial class P { } [McpPlugin(\"a.c\", \"C\", \"d\")] public partial class Q { }")]
-    [InlineData("PLG315", "[McpPlugin(\"a.b\", \"B\", \"d\")] public partial class P { } [McpServerToolType] public class T { [McpServerTool, DangerousTool(DangerLevel.None)] public void Run() { } }")]
-    [InlineData("PLG317", "[McpPlugin(\"a.b\", \"B\", \"d\"), SettingChoice(\"none\", \"v\", \"t\")] public partial class P { }")]
-    [InlineData("PLG317", "[McpPlugin(\"a.b\", \"B\", \"d\"), SettingsSection(\"none\", \"s\", \"t\")] public partial class P { }")]
+    [InlineData("PLG410", "[McpPlugin(\"a.b\", \"B\", \"d\")] public class P { }")]
+    [InlineData("PLG411", "[McpPlugin(\"a.b\", \"B\", \"d\")] public partial class P { public int Info => 0; }")]
+    [InlineData("PLG412", "[McpPlugin(\"a.b\", \"B\", \"d\")] public partial class P { } [McpServerToolType] public class T { [McpServerTool] public void Unmarked() { } }")]
+    [InlineData("PLG412", "[McpPlugin(\"a.b\", \"B\", \"d\")] public partial class P { } [McpServerToolType] public class T { [McpServerTool, SafeTool, DangerousTool] public void Both() { } }")]
+    [InlineData("PLG413", "[McpPlugin(\"a.b\", \"B\", \"d\")] public partial class P { } [McpServerToolType, ToolCategory(\"other\")] public class T { [McpServerTool, SafeTool] public void Run() { } }")]
+    [InlineData("PLG414", "[McpPlugin(\"a.b\", \"B\", \"d\")] public partial class P { } [McpPlugin(\"a.c\", \"C\", \"d\")] public partial class Q { }")]
+    [InlineData("PLG415", "[McpPlugin(\"a.b\", \"B\", \"d\")] public partial class P { } [McpServerToolType] public class T { [McpServerTool, DangerousTool(DangerLevel.None)] public void Run() { } }")]
+    [InlineData("PLG417", "[McpPlugin(\"a.b\", \"B\", \"d\"), SettingChoice(\"none\", \"v\", \"t\")] public partial class P { }")]
+    [InlineData("PLG417", "[McpPlugin(\"a.b\", \"B\", \"d\"), SettingsSection(\"none\", \"s\", \"t\")] public partial class P { }")]
     public void AMistakeInTheAttributesFailsTheBuild(string code, string source)
     {
         var (diagnostics, _) = Run(source);

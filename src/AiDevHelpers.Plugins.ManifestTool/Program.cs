@@ -112,7 +112,7 @@ try
 }
 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or BadImageFormatException or InvalidOperationException)
 {
-    Console.Error.WriteLine($"plugin: error PLG301: {ex.Message}");
+    Console.Error.WriteLine($"plugin: error PLG401: {ex.Message}");
     return 1;
 }
 

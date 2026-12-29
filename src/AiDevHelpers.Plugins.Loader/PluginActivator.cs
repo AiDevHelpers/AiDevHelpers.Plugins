@@ -50,6 +50,9 @@ public sealed class PluginLoadOptions
     /// <summary>The IDE the host runs for, or null for none.</summary>
     public string? ActiveIde { get; init; }
 
+    /// <summary>False loads and checks a plugin without running its hosted services, as a validator does.</summary>
+    public bool StartServices { get; init; } = true;
+
     /// <summary>Contract id to the plugin that provides it, as remembered by the host.</summary>
     public IReadOnlyDictionary<string, string> ContractBindings { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
 
@@ -286,7 +289,13 @@ public static class PluginActivator
             return Skip(plugin, started.Reason, started.Message);
         }
 
-        started.Plugin.StartServices();
+        if (options.StartServices)
+
+        {
+
+            started.Plugin.StartServices();
+
+        }
         return new LoadResult(started.Plugin, null);
     }
 

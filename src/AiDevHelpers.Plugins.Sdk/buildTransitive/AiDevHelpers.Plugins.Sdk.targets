@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <Target Name="AiDevHelpersPluginWarnHandWritten" BeforeTargets="CoreCompile" Condition="'$(PluginCommonAssembly)' != '' And Exists('$(MSBuildProjectDirectory)\plugin.xml')">
-    <Error Code="PLG300" Text="plugin.xml is generated from the attributes: delete the hand-written one in $(MSBuildProjectDirectory)." />
+    <Error Code="PLG400" Text="plugin.xml is generated from the attributes: delete the hand-written one in $(MSBuildProjectDirectory)." />
   </Target>
 
   <Target Name="AiDevHelpersPluginStage" AfterTargets="CopyFilesToOutputDirectory"

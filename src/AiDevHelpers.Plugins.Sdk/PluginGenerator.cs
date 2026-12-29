@@ -40,25 +40,26 @@ public sealed class PluginGenerator : IIncrementalGenerator
         void Report(string id, string message, ISymbol at)
         {
             failed = true;
-            var descriptor = new DiagnosticDescriptor(id, message, "{0}", "Plugin", DiagnosticSeverity.Error, true);
+            var descriptor = new DiagnosticDescriptor(id, message, "{0}", "Plugin", DiagnosticSeverity.Error, true,
+                helpLinkUri: "https://github.com/AiDevHelpers/AiDevHelpers.Plugins/blob/main/docs/errors.md#" + id.ToLowerInvariant());
             output.ReportDiagnostic(Diagnostic.Create(descriptor, at.Locations.FirstOrDefault(), message));
         }
 
         if (plugins.Count > 1)
         {
-            Report("PLG314", "A plugin assembly has one [McpPlugin] class.", plugins[1]);
+            Report("PLG414", "A plugin assembly has one [McpPlugin] class.", plugins[1]);
         }
 
         var partial = plugin.DeclaringSyntaxReferences.Select(r => r.GetSyntax()).OfType<ClassDeclarationSyntax>()
             .All(c => c.Modifiers.Any(SyntaxKind.PartialKeyword));
         if (!partial || plugin.ContainingType != null || plugin.IsGenericType)
         {
-            Report("PLG310", "The [McpPlugin] class must be a partial class that is not nested or generic.", plugin);
+            Report("PLG410", "The [McpPlugin] class must be a partial class that is not nested or generic.", plugin);
         }
 
         foreach (var member in new[] { "Info", "GetTools", "GetPages", "GetPolicyItems" }.Where(m => plugin.GetMembers(m).Length > 0))
         {
-            Report("PLG311", $"{member} is generated from the attributes: remove the hand-written one.", plugin);
+            Report("PLG411", $"{member} is generated from the attributes: remove the hand-written one.", plugin);
         }
 
         options.GlobalOptions.TryGetValue("build_property.PluginVersion", out var version);
@@ -119,7 +120,7 @@ public sealed class PluginGenerator : IIncrementalGenerator
         var pages = All(plugin, "SettingsPageAttribute").ToList();
         foreach (var orphan in sections.Where(s => pages.All(p => Text(p, 0) != Text(s, 0))))
         {
-            Report("PLG317", $"The section {Text(orphan, 1)} belongs to the page {Text(orphan, 0)}, which is not declared.", plugin);
+            Report("PLG417", $"The section {Text(orphan, 1)} belongs to the page {Text(orphan, 0)}, which is not declared.", plugin);
         }
 
         AddList(root, "Pages", pages.Select(p => new XElement(
@@ -227,7 +228,7 @@ public sealed class PluginGenerator : IIncrementalGenerator
         var parts = new[] { "SettingChoiceAttribute", "SettingVisibleWhenAttribute", "SettingButtonAttribute" };
         foreach (var part in parts.SelectMany(p => All(plugin, p)).Where(a => settings.All(s => Text(s, 0) != Text(a, 0))))
         {
-            report("PLG317", $"The setting {Text(part, 0)} is not declared.", plugin);
+            report("PLG417", $"The setting {Text(part, 0)} is not declared.", plugin);
         }
 
         foreach (var setting in settings)
@@ -294,14 +295,14 @@ public sealed class PluginGenerator : IIncrementalGenerator
                 var category = Attribute(method, Prefix + "ToolCategoryAttribute") ?? Attribute(type, Prefix + "ToolCategoryAttribute");
                 if (category != null && Text(category, 0) != pluginId)
                 {
-                    report("PLG313", $"A plugin's tool has the plugin id as its category: {method.Name} says {Text(category, 0)}.", method);
+                    report("PLG413", $"A plugin's tool has the plugin id as its category: {method.Name} says {Text(category, 0)}.", method);
                 }
 
                 var safe = Attribute(method, Prefix + "SafeToolAttribute") != null;
                 var dangerous = Attribute(method, Prefix + "DangerousToolAttribute");
                 if (safe == (dangerous != null))
                 {
-                    report("PLG312", $"Mark {method.Name} with exactly one of [SafeTool] and [DangerousTool].", method);
+                    report("PLG412", $"Mark {method.Name} with exactly one of [SafeTool] and [DangerousTool].", method);
                     continue;
                 }
 
@@ -309,7 +310,7 @@ public sealed class PluginGenerator : IIncrementalGenerator
                 var danger = dangerous == null ? "None" : EnumName(dangerous.ConstructorArguments[0]);
                 if (dangerous != null && danger == "None")
                 {
-                    report("PLG315", $"{method.Name} cannot be dangerous at level None: use [SafeTool].", method);
+                    report("PLG415", $"{method.Name} cannot be dangerous at level None: use [SafeTool].", method);
                 }
 
                 var mode = Attribute(method, Prefix + "ToolDefaultModeAttribute") is { } chosen

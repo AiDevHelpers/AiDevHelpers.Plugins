@@ -49,10 +49,10 @@ pwsh scripts/pack-plugin.ps1 -PluginFolder <folder with plugin.xml> -BuildOutput
 ```
 
 ```powershell
-dotnet run --project tools/PluginCheck -- artifacts/<Name>-1.0.0.zip
+dotnet run --project src/AiDevHelpers.Plugins.Cli -- validate artifacts/<Name>-1.0.0.zip
 ```
 
-`PluginCheck` loads the zip as a host would, which runs the plugin's `Setup`: use it on your own plugins only.
+`plugins validate <folder|zip|csproj> [--provider <plugin>] [--json]` (package `AiDevHelpers.Plugins.Cli`) checks a plugin as a host would, which runs its `Setup`: use it on your own plugins only. The codes are in [docs/errors.md](docs/errors.md).
 
 ## Testing a plugin
 
@@ -63,7 +63,7 @@ await using var host = await PluginTestHost.StartAsync(new MyPlugin(), "plugin.x
 var result = await host.CallToolAsync("my_tool", new Dictionary<string, object?> { ["text"] = "hi" });
 ```
 
-It applies the loader's Setup rules but skips discovery, hashes, trust and policy, so also run `PluginCheck` on the zip.
+It applies the loader's Setup rules but skips discovery, hashes, trust and policy, so also run `plugins validate` on the zip.
 
 ## Rules
 

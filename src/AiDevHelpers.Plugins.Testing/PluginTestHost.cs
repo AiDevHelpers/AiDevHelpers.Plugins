@@ -10,7 +10,7 @@ namespace AiDevHelpers.Plugins.Testing;
 
 /// <summary>
 /// Runs a plugin's Setup in memory under the loader's own rules and lets a test call its tools over a real MCP client and server. It skips
-/// discovery, assembly hashes, trust and policy, so also check the packaged zip with PluginCheck.
+/// discovery, assembly hashes, trust and policy, so also check the packaged zip with plugins validate.
 /// </summary>
 public sealed class PluginTestHost : IAsyncDisposable
 {

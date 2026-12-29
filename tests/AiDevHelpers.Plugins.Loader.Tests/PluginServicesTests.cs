@@ -18,7 +18,7 @@ public sealed class PluginServicesTests : IDisposable
         }
     }
 
-    private PluginLoadReport Load(string behavior)
+    private PluginLoadReport Load(string behavior, bool startServices = true)
     {
         var folder = Path.Combine(temp, "plugins", "Fixture");
         Directory.CreateDirectory(folder);
@@ -47,7 +47,7 @@ public sealed class PluginServicesTests : IDisposable
             safeMode: false,
             new Trusted(),
             new Allowed(),
-            new PluginLoadOptions(Path.Combine(temp, "data"), log) { Values = new BehaviorValues(behavior), ServiceTimeout = TimeSpan.FromMilliseconds(500) });
+            new PluginLoadOptions(Path.Combine(temp, "data"), log) { Values = new BehaviorValues(behavior), ServiceTimeout = TimeSpan.FromMilliseconds(500), StartServices = startServices });
     }
 
     private bool Marked(string name) => File.Exists(Path.Combine(temp, "data", "Fixture", name));
@@ -61,6 +61,15 @@ public sealed class PluginServicesTests : IDisposable
         Assert.False(Marked("stopped"));
         report.Dispose();
         Assert.True(Marked("stopped"));
+    }
+
+    [Fact]
+    public void AValidatorLoadStartsNoHostedService()
+    {
+        using var report = Load("hosted", startServices: false);
+
+        Assert.Single(report.Loaded);
+        Assert.False(Marked("started"));
     }
 
     [Theory]

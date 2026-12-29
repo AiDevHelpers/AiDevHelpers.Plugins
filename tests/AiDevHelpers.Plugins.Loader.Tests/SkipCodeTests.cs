@@ -25,6 +25,6 @@ public sealed class SkipCodeTests
 
         var catalog = File.ReadAllText(Path.Combine(folder!.FullName, "docs", "errors.md"));
 
-        Assert.All(Enum.GetValues<SkipReason>(), r => Assert.Contains($"| PLG{200 + (int)r} | {r} |", catalog, StringComparison.Ordinal));
+        Assert.All(Enum.GetValues<SkipReason>(), r => Assert.Matches($"## PLG{200 + (int)r}: {r}\r?\n", catalog));
     }
 }
