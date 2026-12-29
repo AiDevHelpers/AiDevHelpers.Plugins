@@ -47,6 +47,9 @@ public sealed class FixturePlugin : IMcpPlugin, IToolProvider
             case "hosted-throw":
                 context.AddHostedService<ThrowingWorker>();
                 break;
+            case "hosted-fault":
+                context.AddHostedService<FaultingWorker>();
+                break;
             case "hosted-block":
                 context.AddHostedService<BlockingWorker>();
                 break;

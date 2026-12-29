@@ -41,6 +41,15 @@ public sealed class BlockingWorker : IHostedService
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }
 
+public sealed class FaultingWorker : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        await Task.Delay(100, stoppingToken);
+        throw new InvalidOperationException("hunter2");
+    }
+}
+
 // Makes the provider build AsyncOnly, so disposing the provider has to dispose it.
 public sealed class NeedsAsyncOnly(AsyncOnly dependency) : IHostedService
 {

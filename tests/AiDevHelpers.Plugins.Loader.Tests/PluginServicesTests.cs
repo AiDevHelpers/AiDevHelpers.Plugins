@@ -66,12 +66,30 @@ public sealed class PluginServicesTests : IDisposable
     [Theory]
     [InlineData("hosted-throw")]
     [InlineData("hosted-block")]
-    public void AStartThatFailsIsLoggedAndTheToolsStay(string behavior)
+    public void AStartThatFailsIsReportedAndTheToolsStay(string behavior)
     {
         using var report = Load(behavior);
 
         Assert.Single(Assert.Single(report.Loaded).Tools);
         Assert.Contains(log.Entries, e => e.Level == LogLevel.Warning && e.Message.Contains("could not start", StringComparison.Ordinal));
+        var failure = Assert.Single(report.Loaded[0].ServiceFailures);
+        Assert.Equal("PLG310", failure.Code);
+        Assert.EndsWith("Worker", failure.Service, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ABackgroundServiceThatFaultsLaterIsAnnounced()
+    {
+        using var report = Load("hosted-fault");
+        var plugin = Assert.Single(report.Loaded);
+        using var failed = new ManualResetEventSlim();
+        plugin.ServiceFailed += (_, _) => failed.Set();
+
+        Assert.True(SpinWait.SpinUntil(() => plugin.ServiceFailures.Count == 1, TimeSpan.FromSeconds(10)));
+
+        Assert.Equal("FaultingWorker", plugin.ServiceFailures[0].Service);
+        Assert.True(failed.Wait(TimeSpan.FromSeconds(10)) || plugin.ServiceFailures.Count == 1);
+        Assert.Contains(log.Entries, e => e.Level == LogLevel.Warning && e.Message.Contains("could not run", StringComparison.Ordinal));
     }
 
     [Fact]

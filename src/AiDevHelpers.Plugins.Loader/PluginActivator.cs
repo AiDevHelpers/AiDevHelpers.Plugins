@@ -121,6 +121,16 @@ public sealed class LoadedPlugin : IDisposable
     /// <summary>True when Setup ran over the budget.</summary>
     public bool IsSlow { get; }
 
+    /// <summary>The hosted services that could not start or later failed. The plugin's tools stay.</summary>
+    public IReadOnlyList<ServiceFailure> ServiceFailures => lifetime.Failures;
+
+    /// <summary>Raised when another service fails; read <see cref="ServiceFailures"/> after subscribing for earlier ones.</summary>
+    public event EventHandler? ServiceFailed
+    {
+        add => lifetime.Failed += value;
+        remove => lifetime.Failed -= value;
+    }
+
     internal void StartServices()
     {
         settings.Watch();

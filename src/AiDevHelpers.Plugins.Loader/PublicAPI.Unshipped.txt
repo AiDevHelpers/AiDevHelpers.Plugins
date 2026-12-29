@@ -129,3 +129,11 @@ static AiDevHelpers.Plugins.Loader.PluginHost.LoadAll(System.Collections.Generic
 static AiDevHelpers.Plugins.Loader.PluginServiceCollectionExtensions.AddPlugins(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, AiDevHelpers.Plugins.Loader.PluginLoadReport! report) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static AiDevHelpers.Plugins.Loader.PluginVerifier.Verify(AiDevHelpers.Plugins.Loader.DiscoveredPlugin! plugin) -> AiDevHelpers.Plugins.Loader.VerificationResult!
 AiDevHelpers.Plugins.Loader.SkippedPlugin.Code.get -> string!
+AiDevHelpers.Plugins.Loader.ServiceFailure
+AiDevHelpers.Plugins.Loader.ServiceFailure.ServiceFailure(string! Service, string! Code) -> void
+AiDevHelpers.Plugins.Loader.ServiceFailure.Service.get -> string!
+AiDevHelpers.Plugins.Loader.ServiceFailure.Service.init -> void
+AiDevHelpers.Plugins.Loader.ServiceFailure.Code.get -> string!
+AiDevHelpers.Plugins.Loader.ServiceFailure.Code.init -> void
+AiDevHelpers.Plugins.Loader.LoadedPlugin.ServiceFailures.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Loader.ServiceFailure!>!
+AiDevHelpers.Plugins.Loader.LoadedPlugin.ServiceFailed -> System.EventHandler?

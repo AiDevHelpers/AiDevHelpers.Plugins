@@ -26,6 +26,13 @@ Codes are never reused or renumbered.
 |---|---|
 | PLG300 | A stored value its setting cannot hold; the plugin gets the default |
 
+## Running plugins
+
+| Code | Meaning |
+|---|---|
+| PLG301 | A repo file sets a key that only the global level may set; it is ignored |
+| PLG310 | A hosted service could not start, or stopped with an error; the plugin's tools stay |
+
 ## Skipped plugins (PLG2xx)
 
 | Code | Reason |
