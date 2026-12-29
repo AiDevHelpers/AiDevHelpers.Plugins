@@ -74,7 +74,7 @@ Describe 'plugins new' {
         Invoke-Dev 'PLG532' | Out-Null
         Test-Path $marker | Should -BeFalse
 
-        Set-Content $tools ($goodTools.Replace('store.Add(name);', 'throw new McpException("boom");'))
+        Set-Content $tools ($goodTools.Replace('store.Add(name);', 'if (name.Length > 0) { throw new McpException("boom"); } store.Add(name);'))
         Set-Content $smoke $good
         Invoke-Dev 'PLG531' | Out-Null
 
