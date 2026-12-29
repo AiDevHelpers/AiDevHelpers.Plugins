@@ -55,12 +55,21 @@ jobs:
         run: |
           dotnet tool install AiDevHelpers.Plugins.Cli --tool-path "$env:RUNNER_TEMP/plugins" --version $env:PLUGINS_VERSION
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          foreach ($zip in Get-ChildItem artifacts -Filter *.zip) {
-            & "$env:RUNNER_TEMP/plugins/plugins" validate $zip.FullName
+          $zips = @(Get-ChildItem artifacts -Filter *.zip)
+          # A plugin that requires a contract is verified against the other plugins of the repo.
+          function Get-Providers([string]$name) {
+            foreach ($other in $zips) {
+              if (($other.BaseName -replace '-\d.*$', '') -ne $name) { '--provider'; $other.FullName }
+            }
+          }
+          foreach ($zip in $zips) {
+            $providers = @(Get-Providers ($zip.BaseName -replace '-\d.*$', ''))
+            & "$env:RUNNER_TEMP/plugins/plugins" validate $zip.FullName @providers
             if ($LASTEXITCODE -ne 0) { exit 1 }
           }
           foreach ($core in Get-ChildItem src -Recurse -Filter *.Core.csproj) {
-            & "$env:RUNNER_TEMP/plugins/plugins" dev $core.FullName
+            $providers = @(Get-Providers ($core.BaseName -replace '\.Core$', ''))
+            & "$env:RUNNER_TEMP/plugins/plugins" dev $core.FullName @providers
             if ($LASTEXITCODE -ne 0) { exit 1 }
           }
       - name: Pack
