@@ -90,6 +90,9 @@ public enum SkipReason
 
     /// <summary>What plugin.xml says about a contract and what the code or assembly does differ.</summary>
     ContractMismatch = 23,
+
+    /// <summary>No ISettingsContributor, or its pages, policy items or action handler differ from plugin.xml.</summary>
+    ContributionMismatch = 24,
 }
 
 /// <summary>A folder whose sub-folders are plugins.</summary>

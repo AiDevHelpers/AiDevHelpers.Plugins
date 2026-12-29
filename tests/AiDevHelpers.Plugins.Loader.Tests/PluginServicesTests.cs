@@ -112,6 +112,18 @@ public sealed class PluginServicesTests : IDisposable
         Assert.False(Marked("started"));
     }
 
+    [Theory]
+    [InlineData("pages-undeclared", SkipReason.ContributionMismatch)]
+    [InlineData("pages-null", SkipReason.ContributionMismatch)]
+    [InlineData("pages-throw", SkipReason.SetupFailed)]
+    public void APluginWhosePagesDoNotMatchIsSkipped(string behavior, SkipReason reason)
+    {
+        using var report = Load(behavior);
+
+        Assert.Empty(report.Loaded);
+        Assert.Equal(reason, Assert.Single(report.Skipped).Reason);
+    }
+
     [Fact]
     public void WhatAPluginLogsCarriesItsIdAsCategoryAndItsVersionAsScope()
     {

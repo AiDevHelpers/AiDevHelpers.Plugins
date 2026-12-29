@@ -11,7 +11,7 @@ public sealed class SkipCodeTests
 
         Assert.Equal(codes.Count, codes.Distinct().Count());
         Assert.Equal("PLG200", codes[0]);
-        Assert.Equal("PLG223", codes[^1]);
+        Assert.Equal("PLG224", codes[^1]);
     }
 
     [Fact]

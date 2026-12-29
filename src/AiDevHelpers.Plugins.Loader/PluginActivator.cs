@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Runtime.Loader;
 using System.Text.Json;
 using AiDevHelpers.Plugins.Manifest;
+using AiDevHelpers.Plugins.Settings;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -111,6 +112,15 @@ public sealed class LoadedPlugin : IDisposable
     internal string DataDirectory { get; }
 
     internal IReadOnlyList<SharedContract> Contracts { get; init; } = [];
+
+    /// <summary>The settings pages, as plugin.xml declares them and the code confirms.</summary>
+    public IReadOnlyList<PageDescriptor> Pages { get; internal init; } = [];
+
+    /// <summary>The policy rows the plugin adds.</summary>
+    public IReadOnlyList<PolicyItemDescriptor> PolicyItems { get; internal init; } = [];
+
+    /// <summary>Runs the plugin's Invoke actions; null when it declares none and handles none. The host decides who may.</summary>
+    public ISettingActionHandler? ActionHandler { get; internal init; }
 
     /// <summary>The classes that hold its tools.</summary>
     public IReadOnlyList<Type> ToolTypes { get; }
@@ -297,6 +307,7 @@ public static class PluginActivator
             return (null, SkipReason.ToolMismatch, "The plugin does not implement IToolProvider.");
         }
 
+
         var dataDirectory = CreateDataFolder(options.DataRoot, manifest);
         var logging = new PluginLoggerFactory(options.LoggerFactory, manifest.Id, manifest.Version);
         var logger = logging.CreateLogger(manifest.Id);
@@ -317,6 +328,12 @@ public static class PluginActivator
         if (taken is not null)
         {
             return (null, SkipReason.ToolNameTaken, $"The tool name {taken.Name} is already taken.");
+        }
+
+        var contribution = CheckContributions(instance, manifest);
+        if (contribution is not null)
+        {
+            return (null, SkipReason.ContributionMismatch, contribution);
         }
 
         // The test host starts a provider with no other plugins, so there is nothing to check its offers against.
@@ -352,9 +369,41 @@ public static class PluginActivator
 
         contracts?.Publish(provided ?? []);
         var lifetime = new PluginServices(services, registrar.HostedTypes, options.ServiceTimeout, logger);
-        var loaded = new LoadedPlugin(instance.Info, services, lifetime, settings, context, registrar.ToolTypes, tools, isSlow, dataDirectory) { Contracts = provided ?? [] };
+        var loaded = new LoadedPlugin(instance.Info, services, lifetime, settings, context, registrar.ToolTypes, tools, isSlow, dataDirectory)
+        {
+            Contracts = provided ?? [],
+            Pages = manifest.Pages,
+            PolicyItems = manifest.PolicyItems,
+            ActionHandler = instance as ISettingActionHandler,
+        };
         return (loaded, default, string.Empty);
     }
+
+    // The host shows what plugin.xml says without loading the plugin, so the code has to say the same.
+    private static string? CheckContributions(IMcpPlugin instance, PluginManifest manifest)
+    {
+        if (instance is not ISettingsContributor contributor)
+        {
+            return "The plugin does not implement ISettingsContributor; it may return no pages.";
+        }
+
+        var pages = contributor.GetPages();
+        if (pages is null || Canonical(pages, p => p.Id) != Canonical(manifest.Pages, p => p.Id))
+        {
+            return "The pages the code returns differ from the ones plugin.xml declares.";
+        }
+
+        var items = instance is IPolicyContributor policy ? policy.GetPolicyItems() : [];
+        if (items is null || Canonical(items, i => i.Id) != Canonical(manifest.PolicyItems, i => i.Id))
+        {
+            return "The policy items the code returns differ from the ones plugin.xml declares.";
+        }
+
+        var invokes = manifest.Settings.SelectMany(s => s.Actions).Any(a => a.Kind == SettingActionKind.Invoke);
+        return invokes && instance is not ISettingActionHandler ? "plugin.xml declares an Invoke action but the plugin does not implement ISettingActionHandler." : null;
+    }
+
+    private static string Canonical<T>(IEnumerable<T> items, Func<T, string> id) => JsonSerializer.Serialize(items.OrderBy(id, StringComparer.Ordinal).ToList());
 
     private static string? CheckContracts(IReadOnlyDictionary<Type, Type> offered, List<SharedContract> declared)
     {

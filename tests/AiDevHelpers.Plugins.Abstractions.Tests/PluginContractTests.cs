@@ -79,7 +79,7 @@ public class PluginContractTests
 
     private sealed class FilesTools;
 
-    private sealed class FilesPlugin : IMcpPlugin, IToolProvider
+    private sealed class FilesPlugin : IMcpPlugin, IToolProvider, AiDevHelpers.Plugins.Settings.ISettingsContributor
     {
         public PluginInfo Info { get; } = new("acme.files", "Files", new Version(1, 0), "Edits files.", PluginApiVersion.Current);
 
@@ -88,6 +88,8 @@ public class PluginContractTests
             context.AddSingleton<IFilesService, FilesService>();
             context.AddToolType(typeof(FilesTools));
         }
+
+        public IReadOnlyList<AiDevHelpers.Plugins.Settings.PageDescriptor> GetPages() => [];
 
         public IReadOnlyList<ToolDescriptor> GetTools() => [new("read_file", "acme.files", DangerLevel.None, ToolMode.Allow)];
     }

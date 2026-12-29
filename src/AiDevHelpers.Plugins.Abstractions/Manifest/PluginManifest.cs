@@ -98,6 +98,12 @@ public sealed class PluginManifest
     /// <summary>The settings in the plugin's own section.</summary>
     public IReadOnlyList<Settings.SettingDescriptor> Settings { get; internal init; } = [];
 
+    /// <summary>The settings pages the plugin declares.</summary>
+    public IReadOnlyList<Settings.PageDescriptor> Pages { get; internal init; } = [];
+
+    /// <summary>The policy rows the plugin declares.</summary>
+    public IReadOnlyList<Settings.PolicyItemDescriptor> PolicyItems { get; internal init; } = [];
+
     /// <summary>What the plugin says it does outside its own process memory and data folder.</summary>
     public IReadOnlyList<PluginCapability> Capabilities { get; internal init; } = [];
 

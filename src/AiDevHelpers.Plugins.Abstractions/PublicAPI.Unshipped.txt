@@ -280,3 +280,48 @@ const AiDevHelpers.Plugins.PluginApiVersion.Current = 1 -> int
 const AiDevHelpers.Plugins.Settings.SettingValidator.InvalidValueCode = "PLG300" -> string!
 static AiDevHelpers.Plugins.Manifest.PluginManifestReader.Read(System.IO.Stream! stream) -> AiDevHelpers.Plugins.Manifest.ManifestResult!
 static AiDevHelpers.Plugins.Settings.SettingValidator.IsValid(AiDevHelpers.Plugins.Settings.SettingDescriptor! setting, string! value) -> bool
+const AiDevHelpers.Plugins.Settings.SettingsModel.Version = 1 -> int
+AiDevHelpers.Plugins.Settings.SettingsModel
+AiDevHelpers.Plugins.Settings.PageDescriptor
+AiDevHelpers.Plugins.Settings.PageDescriptor.PageDescriptor(string! id, string! title, System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Settings.SectionDescriptor!>! sections) -> void
+AiDevHelpers.Plugins.Settings.PageDescriptor.Id.get -> string!
+AiDevHelpers.Plugins.Settings.PageDescriptor.Title.get -> string!
+AiDevHelpers.Plugins.Settings.PageDescriptor.Sections.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Settings.SectionDescriptor!>!
+AiDevHelpers.Plugins.Settings.PageDescriptor.Order.get -> int
+AiDevHelpers.Plugins.Settings.PageDescriptor.Order.init -> void
+AiDevHelpers.Plugins.Settings.SectionDescriptor
+AiDevHelpers.Plugins.Settings.SectionDescriptor.SectionDescriptor(string! id, string! title, System.Collections.Generic.IReadOnlyList<string!>! settings) -> void
+AiDevHelpers.Plugins.Settings.SectionDescriptor.Id.get -> string!
+AiDevHelpers.Plugins.Settings.SectionDescriptor.Title.get -> string!
+AiDevHelpers.Plugins.Settings.SectionDescriptor.Settings.get -> System.Collections.Generic.IReadOnlyList<string!>!
+AiDevHelpers.Plugins.Settings.SectionDescriptor.Order.get -> int
+AiDevHelpers.Plugins.Settings.SectionDescriptor.Order.init -> void
+AiDevHelpers.Plugins.Settings.PolicyItemDescriptor
+AiDevHelpers.Plugins.Settings.PolicyItemDescriptor.PolicyItemDescriptor(string! id, string! title, string! description, AiDevHelpers.Plugins.ToolMode defaultMode, AiDevHelpers.Plugins.DangerLevel danger) -> void
+AiDevHelpers.Plugins.Settings.PolicyItemDescriptor.Id.get -> string!
+AiDevHelpers.Plugins.Settings.PolicyItemDescriptor.Title.get -> string!
+AiDevHelpers.Plugins.Settings.PolicyItemDescriptor.Description.get -> string!
+AiDevHelpers.Plugins.Settings.PolicyItemDescriptor.DefaultMode.get -> AiDevHelpers.Plugins.ToolMode
+AiDevHelpers.Plugins.Settings.PolicyItemDescriptor.Danger.get -> AiDevHelpers.Plugins.DangerLevel
+AiDevHelpers.Plugins.Settings.PolicyItemDescriptor.Security.get -> AiDevHelpers.Plugins.Settings.SettingSecurity
+AiDevHelpers.Plugins.Settings.PolicyItemDescriptor.Security.init -> void
+AiDevHelpers.Plugins.Settings.PolicyItemDescriptor.Tools.get -> System.Collections.Generic.IReadOnlyList<string!>!
+AiDevHelpers.Plugins.Settings.PolicyItemDescriptor.Tools.init -> void
+AiDevHelpers.Plugins.Settings.PolicyItemDescriptor.Contracts.get -> System.Collections.Generic.IReadOnlyList<string!>!
+AiDevHelpers.Plugins.Settings.PolicyItemDescriptor.Contracts.init -> void
+AiDevHelpers.Plugins.Settings.ActionResult
+AiDevHelpers.Plugins.Settings.ActionResult.ActionResult(bool Success, string! Message, bool Refresh = false) -> void
+AiDevHelpers.Plugins.Settings.ActionResult.Success.get -> bool
+AiDevHelpers.Plugins.Settings.ActionResult.Success.init -> void
+AiDevHelpers.Plugins.Settings.ActionResult.Message.get -> string!
+AiDevHelpers.Plugins.Settings.ActionResult.Message.init -> void
+AiDevHelpers.Plugins.Settings.ActionResult.Refresh.get -> bool
+AiDevHelpers.Plugins.Settings.ActionResult.Refresh.init -> void
+AiDevHelpers.Plugins.Settings.ISettingsContributor
+AiDevHelpers.Plugins.Settings.ISettingsContributor.GetPages() -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Settings.PageDescriptor!>!
+AiDevHelpers.Plugins.Settings.ISettingActionHandler
+AiDevHelpers.Plugins.Settings.ISettingActionHandler.InvokeAsync(string! actionId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<AiDevHelpers.Plugins.Settings.ActionResult!>!
+AiDevHelpers.Plugins.Settings.IPolicyContributor
+AiDevHelpers.Plugins.Settings.IPolicyContributor.GetPolicyItems() -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Settings.PolicyItemDescriptor!>!
+AiDevHelpers.Plugins.Manifest.PluginManifest.Pages.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Settings.PageDescriptor!>!
+AiDevHelpers.Plugins.Manifest.PluginManifest.PolicyItems.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Settings.PolicyItemDescriptor!>!

@@ -9,7 +9,7 @@ public sealed class ManifestSchema3Tests
 {
     private const string Hash = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
-    private static ManifestResult Read(string tools = "", string tail = "", int schema = 3)
+    internal static ManifestResult Read(string tools = "", string tail = "", int schema = 3)
     {
         var xml = $"""
             <Plugin xmlns="urn:aidevhelpers:plugin:1" SchemaVersion="{schema}" Id="acme.files" Name="Files" DisplayNameKey="Plugin_Name"

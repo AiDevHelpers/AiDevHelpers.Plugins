@@ -19,6 +19,7 @@ Codes are never reused or renumbered.
 | PLG117 | A provided contract's assembly is not listed |
 | PLG118 | Settings, capabilities or tool details need SchemaVersion 3 |
 | PLG119 | A setting breaks a rule; the message names the key and the rule |
+| PLG120 | A page, action or policy item breaks a rule; the message says which |
 
 ## Setting values (PLG3xx)
 
@@ -61,3 +62,6 @@ Codes are never reused or renumbered.
 | PLG221 | ContractCycle |
 | PLG222 | ContractTaken |
 | PLG223 | ContractMismatch |
+| PLG224 | ContributionMismatch |
+
+PLG224: no ISettingsContributor, or its pages, policy items or action handler differ from plugin.xml.

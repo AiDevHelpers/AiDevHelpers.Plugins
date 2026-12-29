@@ -21,3 +21,10 @@ A schema 3 `Tool` may name its category, danger and default mode. `Capabilities`
 
 ## Error codes
 See [errors.md](errors.md).
+
+## Settings pages and policy rows
+
+- Every plugin implements `ISettingsContributor`; `IPolicyContributor` and `ISettingActionHandler` are needed only when `plugin.xml` declares policy items or Invoke actions.
+- `plugin.xml` declares the same pages and items, so a host shows them without loading the plugin. The loader refuses code that says otherwise (PLG224).
+- A section names settings by key. A policy item governs only the plugin's own tools and provided contracts, and an unknown mode or danger level reads as the strictest.
+- Titles and descriptions are resource keys of the plugin; a host shows the text as written when there is no such key.

@@ -4,7 +4,7 @@ using ModelContextProtocol.Server;
 
 namespace Fixture.Provider;
 
-public sealed class ProviderPlugin : IMcpPlugin, IToolProvider
+public sealed class ProviderPlugin : IMcpPlugin, IToolProvider, AiDevHelpers.Plugins.Settings.ISettingsContributor
 {
     public PluginInfo Info { get; } = new("acme.provider", "Provider", new Version(1, 0, 0), "Test provider.", PluginApiVersion.Current);
 
@@ -17,6 +17,8 @@ public sealed class ProviderPlugin : IMcpPlugin, IToolProvider
 
         context.AddToolType(typeof(ProviderTools));
     }
+
+    public IReadOnlyList<AiDevHelpers.Plugins.Settings.PageDescriptor> GetPages() => [];
 
     public IReadOnlyList<ToolDescriptor> GetTools() => [new("provider_ping", Info.Id, DangerLevel.None, ToolMode.Allow)];
 }

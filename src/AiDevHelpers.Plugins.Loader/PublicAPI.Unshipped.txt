@@ -137,3 +137,7 @@ AiDevHelpers.Plugins.Loader.ServiceFailure.Code.get -> string!
 AiDevHelpers.Plugins.Loader.ServiceFailure.Code.init -> void
 AiDevHelpers.Plugins.Loader.LoadedPlugin.ServiceFailures.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Loader.ServiceFailure!>!
 AiDevHelpers.Plugins.Loader.LoadedPlugin.ServiceFailed -> System.EventHandler?
+AiDevHelpers.Plugins.Loader.SkipReason.ContributionMismatch = 24 -> AiDevHelpers.Plugins.Loader.SkipReason
+AiDevHelpers.Plugins.Loader.LoadedPlugin.Pages.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Settings.PageDescriptor!>!
+AiDevHelpers.Plugins.Loader.LoadedPlugin.PolicyItems.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Settings.PolicyItemDescriptor!>!
+AiDevHelpers.Plugins.Loader.LoadedPlugin.ActionHandler.get -> AiDevHelpers.Plugins.Settings.ISettingActionHandler?

@@ -144,12 +144,16 @@ public static class PluginManifestReader
         var capabilitiesElement = root.Element(N("Capabilities"));
         var describesTools = root.Element(N("Tools"))!.Elements(N("Tool"))
             .Any(e => e.Attribute("Category") is not null || e.Attribute("Danger") is not null || e.Attribute("DefaultMode") is not null);
-        if (schemaVersion < 3 && (settingsElement is not null || capabilitiesElement is not null || describesTools))
+        var pagesElement = root.Element(N("Pages"));
+        var policyElement = root.Element(N("PolicyItems"));
+        if (schemaVersion < 3 && (settingsElement is not null || capabilitiesElement is not null || describesTools || pagesElement is not null || policyElement is not null))
         {
-            errors.Add(new ManifestError("PLG118", "Settings, capabilities and tool category, danger or default mode need SchemaVersion 3."));
+            errors.Add(new ManifestError("PLG118", "Settings, pages, policy items, capabilities and tool category, danger or default mode need SchemaVersion 3."));
         }
 
         var settings = ManifestSettings.Read(settingsElement, SchemaNamespace, errors);
+        var pages = ManifestContributions.ReadPages(pagesElement, SchemaNamespace, settings, errors);
+        var policyItems = ManifestContributions.ReadPolicyItems(policyElement, SchemaNamespace, [.. toolDetails.Select(t => t.Name)], [.. provides.Select(p => p.Id)], errors);
         var capabilities = capabilitiesElement?.Elements(N("Capability"))
             .Select(e => Enum.Parse<PluginCapability>((string)e.Attribute("Name")!))
             .Distinct()
@@ -182,6 +186,8 @@ public static class PluginManifestReader
         {
             ToolDetails = toolDetails,
             Settings = settings,
+            Pages = pages,
+            PolicyItems = policyItems,
             Capabilities = capabilities,
             ContractAssemblies = contractAssemblies,
             Provides = provides,

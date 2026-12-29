@@ -150,6 +150,12 @@ internal static class ManifestSettings
             errors.Add(Bad(setting.Key, "can be TightenOnly only as a toggle or a dropdown"));
         }
 
+        // Without one, any first choice would count as tighter than nothing.
+        if (setting.Security == SettingSecurity.TightenOnly && setting.Kind == SettingKind.Dropdown && setting.Default is null)
+        {
+            errors.Add(Bad(setting.Key, "needs a default to be TightenOnly"));
+        }
+
         if (setting.Default is not { } text)
         {
             return;
