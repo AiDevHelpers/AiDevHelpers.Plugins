@@ -595,3 +595,39 @@ Severity: error
 Cause: The project did not build to one staged plugin.
 Fix: Fix the build.
 Example: A compile error.
+
+<a id="plg530"></a>
+
+## PLG530: No smoke tests
+
+Severity: error
+Cause: The smoke project is missing or has no [PluginSmokeTest] method.
+Fix: Add tests/<Name>.Smoke with at least one.
+Example: A smoke project with only helper classes.
+
+<a id="plg531"></a>
+
+## PLG531: Smoke test failed
+
+Severity: error
+Cause: A smoke test threw, a tool reported an error or the test ran too long.
+Fix: Fix the tool or the test.
+Example: A tool throwing McpException.
+
+<a id="plg532"></a>
+
+## PLG532: Dangerous call denied
+
+Severity: error
+Cause: A smoke test called a dangerous tool it did not allow; the tool did not run.
+Fix: Add the tool to Allow if the test means it.
+Example: `ctx.CallToolAsync("notes_delete")` without `Allow`.
+
+<a id="plg533"></a>
+
+## PLG533: Smoke project invalid
+
+Severity: error
+Cause: It does not build, references the plugin, or a test has the wrong signature.
+Fix: Reference only the testing package and write public static Task methods.
+Example: A ProjectReference to the Core project.

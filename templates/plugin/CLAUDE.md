@@ -11,4 +11,5 @@ An MCP server plugin. Read `llms.txt`, then `docs/api-map.md`.
 - Keep files under `IPluginContext.DataDirectory`; recreate them when missing.
 - Secrets are `Secret` settings, never literals or setting files.
 - Declare `[PluginCapability]` before using processes or the network.
-- A change is done when `dotnet test` passes and `plugins validate` reports OK. Every code it prints is in `docs/errors.md`.
+- A change is done when `dotnet test` passes and `plugins dev src/PluginName.Core/PluginName.Core.csproj` reports OK: it builds, validates and runs `tests/PluginName.Smoke`. Every code it prints is in `docs/errors.md`.
+- Each new tool gets a smoke test; a dangerous one must be named in that test's `Allow`.

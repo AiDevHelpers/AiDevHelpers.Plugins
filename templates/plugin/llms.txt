@@ -6,3 +6,4 @@
 - [Entry point](src/PluginName.Core/PluginNamePlugin.cs)
 - [Tools](src/PluginName.Core/GreetingTools.cs)
 - [Tests](tests/PluginName.Tests/PluginNameTests.cs)
+- [Smoke tests](tests/PluginName.Smoke/SmokeTests.cs): run by `plugins dev`

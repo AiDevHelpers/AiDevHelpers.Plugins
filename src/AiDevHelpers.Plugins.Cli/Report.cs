@@ -5,6 +5,8 @@ namespace AiDevHelpers.Plugins.Cli;
 
 public sealed record Finding(string Code, string Severity, string Message, string Help);
 
+public sealed record TestOutcome(string Name, bool Passed);
+
 /// <summary>
 /// What validate found. <see cref="Ok"/> needs both no error and that the plugin could be checked at all.
 /// </summary>
@@ -19,6 +21,9 @@ public sealed class Report
     public bool Verified { get; set; } = true;
 
     public IReadOnlyList<Finding> Results => results;
+
+    /// <summary>The smoke tests that ran.</summary>
+    public IList<TestOutcome> Tests { get; } = [];
 
     [JsonIgnore]
     public static JsonSerializerOptions Json { get; } = new(JsonSerializerDefaults.Web) { WriteIndented = true };

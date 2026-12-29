@@ -32,6 +32,9 @@ BeforeAll {
         $test.Code | Should -Be 0 -Because $test.Output
         $check = Invoke-In $Folder @($script:Cli, 'validate', "artifacts\$Name-1.0.0.zip")
         $check.Code | Should -Be 0 -Because $check.Output
+        $dev = Invoke-In $Folder @($script:Cli, 'dev', "src\$Name.Core\$Name.Core.csproj")
+        $dev.Code | Should -Be 0 -Because $dev.Output
+        $dev.Output | Should -Match 'passed SmokeTests\.GreetsAndLists'
     }
 }
 
@@ -49,6 +52,66 @@ Describe 'plugins new' {
         $assets | Should -Match ([regex]::Escape("AiDevHelpers.Plugins.Abstractions/$script:Version"))
         Remove-Item (Join-Path $plugin 'tests\Alpha.Tests\AlphaTests.cs')
         (Invoke-In $plugin @('test', '-m:1', '-nodeReuse:false')).Code | Should -Not -Be 0
+    }
+    It 'dev reports what is wrong, by code' {
+        $plugin = New-Plugin 'Delta' @()
+        $core = 'src\Delta.Core\Delta.Core.csproj'
+        $smoke = Join-Path $plugin 'tests\Delta.Smoke\SmokeTests.cs'
+        $tools = Join-Path $plugin 'src\Delta.Core\GreetingTools.cs'
+        $good = Get-Content $smoke -Raw
+        $goodTools = Get-Content $tools -Raw
+        function Invoke-Dev([string]$Code) {
+            $run = Invoke-In $plugin @($script:Cli, 'dev', $core)
+            $run.Code | Should -Be 1 -Because $run.Output
+            $run.Output | Should -Match $Code -Because $run.Output
+            $run.Output
+        }
+
+        # A dangerous tool that is not allowed never runs: its body would write the marker.
+        $marker = Join-Path $plugin 'ran.txt'
+        Set-Content $tools ($goodTools.Replace('store.Add(name);', "System.IO.File.WriteAllText(@`"$marker`", name); store.Add(name);"))
+        Set-Content $smoke ($good.Replace('(Allow = ["delta_greet"])', ''))
+        Invoke-Dev 'PLG532' | Out-Null
+        Test-Path $marker | Should -BeFalse
+
+        Set-Content $tools ($goodTools.Replace('store.Add(name);', 'throw new McpException("boom");'))
+        Set-Content $smoke $good
+        Invoke-Dev 'PLG531' | Out-Null
+
+        Set-Content $tools ($goodTools.Replace('store.Add(name);', 'System.Threading.Thread.Sleep(20000); store.Add(name);'))
+        Set-Content $smoke ($good.Replace('["delta_greet"])', '["delta_greet"], TimeoutSeconds = 2)'))
+        Invoke-Dev 'PLG531' | Should -Match 'within 2 seconds'
+
+        Set-Content $tools $goodTools
+        Set-Content $smoke "namespace Delta.Smoke;`npublic static class SmokeTests { }"
+        Invoke-Dev 'PLG530' | Out-Null
+
+        Set-Content $smoke $good.Replace('public static async Task', 'public static async ValueTask')
+        Invoke-Dev 'PLG533' | Out-Null
+
+        Set-Content $smoke $good
+        $csproj = Join-Path $plugin 'tests\Delta.Smoke\Delta.Smoke.csproj'
+        $goodProject = Get-Content $csproj -Raw
+        Set-Content $csproj ($goodProject.Replace('</ItemGroup>', '<ProjectReference Include="..\..\src\Delta.Core\Delta.Core.csproj" /></ItemGroup>'))
+        Invoke-Dev 'PLG533' | Out-Null
+        Set-Content $csproj $goodProject
+
+        $setup = Join-Path $plugin 'src\Delta.Core\DeltaPlugin.cs'
+        $goodSetup = Get-Content $setup -Raw
+        Set-Content $setup ($goodSetup.Replace('var folder = context.DataDirectory;', 'throw new InvalidOperationException("no");'))
+        Invoke-Dev 'PLG215' | Out-Null
+        Set-Content $setup ($goodSetup.Replace('var folder = context.DataDirectory;', 'var folder = context.DataDirectory; System.Threading.Thread.Sleep(60000);'))
+        Invoke-Dev 'PLG523' | Out-Null
+        Set-Content $setup "$goodSetup broken"
+        Invoke-Dev 'PLG527' | Out-Null
+
+        Set-Content $setup $goodSetup
+        $zip = Join-Path $plugin 'artifacts\Delta-1.0.0.zip'
+        [IO.Compression.ZipFile]::OpenRead($zip).Entries.Name | Should -Not -Contain 'Delta.Smoke.dll'
+        $hosted = Invoke-In $plugin @($script:Cli, 'dev', $core, '--host', '--host-exe', 'C:\no\host.exe')
+        $hosted.Code | Should -Be 0 -Because $hosted.Output
+        $hosted.Output | Should -Match 'no host found'
+        $hosted.Output | Should -Match 'plugins dev add ".*obj\\Debug\\net10\.0\\plugin"'
     }
     It 'makes a plugin with an IDE project' {
         Test-Plugin (New-Plugin 'Beta' @('--ide', 'vs2026')) 'Beta'

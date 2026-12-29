@@ -43,3 +43,9 @@ Settings are read through `IPluginSettings`; approvals through `IContractApprova
 |---|---|
 | `plugins new <Name> --id-prefix <p> --author <a>` | Creates a plugin |
 | `plugins validate <folder, zip or csproj>` | Checks it as the host would |
+| `plugins dev <Core.csproj>` | Builds, validates and runs the smoke tests |
+| `plugins dev <Core.csproj> --host` | Shows how to load it in the installed host |
+
+## Smoke tests
+
+`[PluginSmokeTest(Allow = [...], TimeoutSeconds = 30)] public static Task Name(ISmokeContext context)` in `tests/<Name>.Smoke`. `CallToolAsync` fails the test on a tool error; `ExpectErrorAsync` expects one. A dangerous tool not in `Allow` is denied. The gate is a safety net for tests, not a sandbox: Setup and hosted services run ungated.

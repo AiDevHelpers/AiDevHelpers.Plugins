@@ -59,6 +59,10 @@ jobs:
             & "$env:RUNNER_TEMP/plugins/plugins" validate $zip.FullName
             if ($LASTEXITCODE -ne 0) { exit 1 }
           }
+          foreach ($core in Get-ChildItem src -Recurse -Filter *.Core.csproj) {
+            & "$env:RUNNER_TEMP/plugins/plugins" dev $core.FullName
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
       - name: Pack
         if: steps.has.outputs.found == 'true'
         run: dotnet pack --no-build -c ${{ inputs.configuration }} -o artifacts
