@@ -24,7 +24,7 @@
           Condition="'$(PluginCommonAssembly)' != '' And '$(DesignTimeBuild)' != 'true'">
     <PropertyGroup>
       <!-- Set here: the intermediate path is not known when this file is read. -->
-      <PluginStageRoot Condition="'$(PluginStageRoot)' == ''">$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)plugin', '$(MSBuildProjectDirectory)'))</PluginStageRoot>
+      <PluginStageRoot Condition="'$(PluginStageRoot)' == ''">$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)plugin'))</PluginStageRoot>
     </PropertyGroup>
     <ItemGroup>
       <_PluginToolArgs Include="@(IntermediateAssembly->'--assembly=%(FullPath)')" />
