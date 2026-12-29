@@ -21,7 +21,10 @@ BeforeAll {
     $env:NUGET_PACKAGES = Join-Path $script:Work 'cache'
     if ($script:Release) {
         $tools = Join-Path $script:Work 'tool'
-        dotnet tool install AiDevHelpers.Plugins.Cli --tool-path $tools --version $script:Version --add-source $script:Feed | Out-Host
+        # Its own config: a repository's source mapping forbids --add-source.
+        $config = Join-Path $script:Work 'nuget.config'
+        Set-Content $config "<configuration><packageSources><clear /><add key=`"release`" value=`"$script:Feed`" /></packageSources></configuration>"
+        dotnet tool install AiDevHelpers.Plugins.Cli --tool-path $tools --version $script:Version --configfile $config | Out-Host
         if ($LASTEXITCODE -ne 0) { throw 'the released tool did not install' }
         $script:Cli = (Get-ChildItem (Join-Path $tools '.store') -Recurse -Filter AiDevHelpers.Plugins.Cli.dll)[0].FullName
     }
@@ -68,6 +71,8 @@ Describe 'plugins new' {
     It 'makes a package plugin that builds, tests and validates, and fails with no tests' {
         $plugin = New-Plugin 'Alpha' @()
         Test-Plugin $plugin 'Alpha'
+        $install = Invoke-In $plugin @('tool', 'install', 'AiDevHelpers.Plugins.Cli', '--tool-path', '.plugins', '--version', $script:Version)
+        $install.Code | Should -Be 0 -Because $install.Output
         $assets = Get-Content (Join-Path $plugin 'src\Alpha.Core\obj\project.assets.json') -Raw
         $assets | Should -Match ([regex]::Escape("AiDevHelpers.Plugins.Abstractions/$script:Version"))
         Remove-Item (Join-Path $plugin 'tests\Alpha.Tests\AlphaTests.cs')
