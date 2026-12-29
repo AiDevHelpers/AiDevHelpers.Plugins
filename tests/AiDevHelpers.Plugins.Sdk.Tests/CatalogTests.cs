@@ -8,6 +8,40 @@ namespace AiDevHelpers.Plugins.Sdk.Tests;
 public sealed class CatalogTests
 {
     [Fact]
+    public void EveryDiagnosticHasItsSeverityAndAnchorInTheCatalog()
+    {
+        var descriptors = new PluginAnalyzer().SupportedDiagnostics;
+
+        Assert.All(descriptors, d =>
+        {
+            Assert.Equal(d.DefaultSeverity.ToString(), ErrorCatalog.Codes[d.Id].Severity, ignoreCase: true);
+            Assert.EndsWith("#" + d.Id, d.HelpLinkUri, StringComparison.OrdinalIgnoreCase);
+        });
+    }
+
+    [Fact]
+    public void TheApiMapNamesEveryAttribute()
+    {
+        var map = File.ReadAllText(Path.Combine(Root(), "docs", "api-map.md"));
+        var attributes = typeof(AiDevHelpers.Plugins.McpPluginAttribute).Assembly.GetExportedTypes()
+            .Where(t => t.IsSubclassOf(typeof(Attribute)))
+            .Select(t => "[" + t.Name[..^"Attribute".Length] + "]");
+
+        Assert.DoesNotContain(attributes, a => !map.Contains(a, StringComparison.Ordinal));
+    }
+
+    private static string Root()
+    {
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(folder.FullName, "AiDevHelpers.Plugins.slnx")))
+        {
+            folder = folder.Parent!;
+        }
+
+        return folder.FullName;
+    }
+
+    [Fact]
     public void EveryCodeInTheSourceHasACauseAndAFix()
     {
         var source = new DirectoryInfo(AppContext.BaseDirectory);

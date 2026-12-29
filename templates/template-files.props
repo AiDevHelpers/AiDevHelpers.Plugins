@@ -1,0 +1,11 @@
+<Project>
+  <!-- The one list of the template's files; the package and `plugins new` both use it. -->
+  <ItemGroup>
+    <PluginTemplateFile Include="$(MSBuildThisFileDirectory)plugin\**\*">
+      <PackedAs>%(RecursiveDir)%(Filename)%(Extension)</PackedAs>
+    </PluginTemplateFile>
+    <PluginTemplateFile Include="$(MSBuildThisFileDirectory)..\scripts\get-plugin-packages.ps1" PackedAs="scripts\get-plugin-packages.ps1" />
+    <PluginTemplateFile Include="$(MSBuildThisFileDirectory)..\docs\errors.md" PackedAs="docs\errors.md" />
+    <PluginTemplateFile Include="$(MSBuildThisFileDirectory)..\docs\api-map.md" PackedAs="docs\api-map.md" />
+  </ItemGroup>
+</Project>

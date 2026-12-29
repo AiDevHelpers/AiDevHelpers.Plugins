@@ -29,7 +29,7 @@ public sealed class Report
             code,
             severity ?? (ErrorCatalog.Codes.TryGetValue(code, out var known) ? known.Severity : "error"),
             message,
-            "docs/errors.md#" + code.ToLowerInvariant());
+            "https://github.com/AiDevHelpers/AiDevHelpers.Plugins/blob/main/docs/errors.md#" + code.ToLowerInvariant());
         if (!results.Contains(finding))
         {
             results.Add(finding);

@@ -9,6 +9,7 @@ Codes are never reused or renumbered once released. `plugins validate` reads thi
 Severity: error
 Cause: plugin.xml cannot be parsed.
 Fix: Rebuild to generate it again, or fix the XML.
+Example: A closing tag is missing.
 
 <a id="plg101"></a>
 
@@ -17,6 +18,7 @@ Fix: Rebuild to generate it again, or fix the XML.
 Severity: error
 Cause: An element or value is not allowed by plugin.xsd.
 Fix: Fix the attribute or XML the message names.
+Example: `Level="Huge"` on a tool.
 
 <a id="plg102"></a>
 
@@ -25,6 +27,7 @@ Fix: Fix the attribute or XML the message names.
 Severity: error
 Cause: plugin.xml is newer than this host reads.
 Fix: Update the host, or build with an older SDK.
+Example: `SchemaVersion="9"`.
 
 <a id="plg103"></a>
 
@@ -33,6 +36,7 @@ Fix: Update the host, or build with an older SDK.
 Severity: error
 Cause: A value cannot be read.
 Fix: Correct the value the message names.
+Example: `Version="one"`.
 
 <a id="plg110"></a>
 
@@ -41,6 +45,7 @@ Fix: Correct the value the message names.
 Severity: error
 Cause: IsIdeBased and SupportedIdes disagree.
 Fix: List IDEs only for an IDE based plugin.
+Example: `SupportedIdes` with `IsIdeBased = false`.
 
 <a id="plg111"></a>
 
@@ -49,6 +54,7 @@ Fix: List IDEs only for an IDE based plugin.
 Severity: error
 Cause: A supported IDE has no assembly.
 Fix: Add a PluginIdeAssembly item for the IDE.
+Example: `SupportedIdes = ["vs2026"]` with no PluginIdeAssembly for vs2026.
 
 <a id="plg113"></a>
 
@@ -57,6 +63,7 @@ Fix: Add a PluginIdeAssembly item for the IDE.
 Severity: error
 Cause: A data entry is declared twice.
 Fix: Remove one [PluginData].
+Example: Two `[PluginData("notes", ...)]`.
 
 <a id="plg114"></a>
 
@@ -65,6 +72,7 @@ Fix: Remove one [PluginData].
 Severity: error
 Cause: Contracts need SchemaVersion 2.
 Fix: Raise SchemaVersion.
+Example: `<Provides>` in a SchemaVersion 1 file.
 
 <a id="plg115"></a>
 
@@ -73,6 +81,7 @@ Fix: Raise SchemaVersion.
 Severity: error
 Cause: A contract is declared twice.
 Fix: Remove one declaration.
+Example: Two `[ProvidesContract("acme.notes", ...)]`.
 
 <a id="plg116"></a>
 
@@ -81,6 +90,7 @@ Fix: Remove one declaration.
 Severity: error
 Cause: A plugin requires a contract it provides.
 Fix: Remove the [RequiresContract].
+Example: Provides and requires `acme.notes`.
 
 <a id="plg117"></a>
 
@@ -89,6 +99,7 @@ Fix: Remove the [RequiresContract].
 Severity: error
 Cause: A provided contract's assembly is not listed.
 Fix: Add a PluginContractAssembly item.
+Example: `[ProvidesContract]` naming `Notes.Contracts.dll` without the item.
 
 <a id="plg118"></a>
 
@@ -97,6 +108,7 @@ Fix: Add a PluginContractAssembly item.
 Severity: error
 Cause: Settings, capabilities or tool details need SchemaVersion 3.
 Fix: Raise SchemaVersion.
+Example: `<Settings>` in a SchemaVersion 2 file.
 
 <a id="plg119"></a>
 
@@ -105,6 +117,7 @@ Fix: Raise SchemaVersion.
 Severity: error
 Cause: The message names the setting and the rule.
 Fix: Correct the [PluginSetting].
+Example: A Choice setting with no `[SettingChoice]`.
 
 <a id="plg120"></a>
 
@@ -113,6 +126,7 @@ Fix: Correct the [PluginSetting].
 Severity: error
 Cause: The message says which.
 Fix: Correct the attribute it names.
+Example: A section naming a setting that does not exist.
 
 <a id="plg200"></a>
 
@@ -121,6 +135,7 @@ Fix: Correct the attribute it names.
 Severity: error
 Cause: The folder has no plugin.xml.
 Fix: Point at the staged plugin folder.
+Example: `plugins validate src`.
 
 <a id="plg201"></a>
 
@@ -129,6 +144,7 @@ Fix: Point at the staged plugin folder.
 Severity: error
 Cause: plugin.xml was refused.
 Fix: See the PLG1xx findings.
+Example: plugin.xml with an unknown element.
 
 <a id="plg202"></a>
 
@@ -137,6 +153,7 @@ Fix: See the PLG1xx findings.
 Severity: error
 Cause: The folder or zip name is not the plugin Name.
 Fix: Rename it to the plugin Name.
+Example: `Notes-1.0.0.zip` extracted into a folder `notes`.
 
 <a id="plg203"></a>
 
@@ -145,6 +162,7 @@ Fix: Rename it to the plugin Name.
 Severity: error
 Cause: Two plugins have one id.
 Fix: Remove one.
+Example: The same plugin in two folders.
 
 <a id="plg204"></a>
 
@@ -153,6 +171,7 @@ Fix: Remove one.
 Severity: error
 Cause: A user plugin uses a built-in plugin's id.
 Fix: Choose another id.
+Example: A user plugin with id `aidevhelpers.lint`.
 
 <a id="plg205"></a>
 
@@ -161,6 +180,7 @@ Fix: Choose another id.
 Severity: warning
 Cause: The host is in safe mode.
 Fix: Restart the host normally.
+Example: The server started with safe mode on.
 
 <a id="plg206"></a>
 
@@ -169,6 +189,7 @@ Fix: Restart the host normally.
 Severity: error
 Cause: A listed assembly is not there.
 Fix: Rebuild the plugin.
+Example: A deleted `Notes.Common.dll`.
 
 <a id="plg207"></a>
 
@@ -177,6 +198,7 @@ Fix: Rebuild the plugin.
 Severity: error
 Cause: A file changed after plugin.xml was written.
 Fix: Rebuild the plugin.
+Example: A DLL rebuilt after packaging.
 
 <a id="plg208"></a>
 
@@ -185,6 +207,7 @@ Fix: Rebuild the plugin.
 Severity: error
 Cause: A DLL is not in plugin.xml.
 Fix: Remove it, or rebuild the plugin.
+Example: A DLL copied into the folder by hand.
 
 <a id="plg209"></a>
 
@@ -193,6 +216,7 @@ Fix: Remove it, or rebuild the plugin.
 Severity: error
 Cause: README.md is not there.
 Fix: Add README.md to the project.
+Example: A folder without README.md.
 
 <a id="plg210"></a>
 
@@ -201,6 +225,7 @@ Fix: Add README.md to the project.
 Severity: error
 Cause: The plugin is built for another plugin API.
 Fix: Build against the host's Abstractions.
+Example: A plugin built for ApiVersion 2 on a version 1 host.
 
 <a id="plg211"></a>
 
@@ -209,6 +234,7 @@ Fix: Build against the host's Abstractions.
 Severity: error
 Cause: A file cannot be read.
 Fix: Check the file and its permissions.
+Example: A locked assembly.
 
 <a id="plg212"></a>
 
@@ -217,6 +243,7 @@ Fix: Check the file and its permissions.
 Severity: error
 Cause: The plugin does not support this IDE.
 Fix: Add the IDE, or use FallbackBehavior Standalone.
+Example: A vs2026-only plugin in VS Code.
 
 <a id="plg213"></a>
 
@@ -225,6 +252,7 @@ Fix: Add the IDE, or use FallbackBehavior Standalone.
 Severity: error
 Cause: Core does not have exactly one plugin class.
 Fix: Keep one [McpPlugin] class.
+Example: Two public classes implementing IMcpPlugin.
 
 <a id="plg214"></a>
 
@@ -233,6 +261,7 @@ Fix: Keep one [McpPlugin] class.
 Severity: error
 Cause: Code and plugin.xml give different ids.
 Fix: Rebuild the plugin.
+Example: The id changed in code without a rebuild.
 
 <a id="plg215"></a>
 
@@ -241,6 +270,7 @@ Fix: Rebuild the plugin.
 Severity: error
 Cause: Loading or Setup threw.
 Fix: Fix the exception in the message.
+Example: `Setup` throwing InvalidOperationException.
 
 <a id="plg216"></a>
 
@@ -249,6 +279,7 @@ Fix: Fix the exception in the message.
 Severity: error
 Cause: Registered, described and listed tools differ.
 Fix: Register every [McpServerToolType] class in Setup.
+Example: `[McpServerToolType]` class never passed to `AddToolType`.
 
 <a id="plg217"></a>
 
@@ -257,6 +288,7 @@ Fix: Register every [McpServerToolType] class in Setup.
 Severity: error
 Cause: Another tool has the name.
 Fix: Prefix tool names with the plugin's name.
+Example: A tool named `build`.
 
 <a id="plg218"></a>
 
@@ -265,6 +297,7 @@ Fix: Prefix tool names with the plugin's name.
 Severity: warning
 Cause: The plugin is not trusted at this version.
 Fix: Trust it with the host's plugins command.
+Example: A new version not yet trusted.
 
 <a id="plg219"></a>
 
@@ -273,6 +306,7 @@ Fix: Trust it with the host's plugins command.
 Severity: warning
 Cause: Policy does not allow the plugin.
 Fix: Allow it in the policy.
+Example: Policy set to Deny.
 
 <a id="plg220"></a>
 
@@ -281,6 +315,7 @@ Fix: Allow it in the policy.
 Severity: error
 Cause: No plugin provides a required contract.
 Fix: Install the provider, or make it optional.
+Example: `[RequiresContract("acme.notes", "1.0")]` with no provider installed.
 
 <a id="plg221"></a>
 
@@ -289,6 +324,7 @@ Fix: Install the provider, or make it optional.
 Severity: error
 Cause: Plugins require each other.
 Fix: Break the cycle.
+Example: A requires B and B requires A.
 
 <a id="plg222"></a>
 
@@ -297,6 +333,7 @@ Fix: Break the cycle.
 Severity: error
 Cause: Another plugin provides the contract.
 Fix: Choose the provider in the host.
+Example: Two plugins providing `acme.notes`.
 
 <a id="plg223"></a>
 
@@ -305,6 +342,7 @@ Fix: Choose the provider in the host.
 Severity: error
 Cause: The code does not offer what plugin.xml says.
 Fix: Call ProvideContract for every [ProvidesContract].
+Example: `[ProvidesContract]` without `ProvideContract` in Setup.
 
 <a id="plg224"></a>
 
@@ -313,6 +351,7 @@ Fix: Call ProvideContract for every [ProvidesContract].
 Severity: error
 Cause: Pages, policy items or action handler differ from plugin.xml.
 Fix: Generate them from attributes; implement ISettingActionHandler for actions.
+Example: A `[SettingButton]` without ISettingActionHandler.
 
 <a id="plg300"></a>
 
@@ -321,6 +360,7 @@ Fix: Generate them from attributes; implement ISettingActionHandler for actions.
 Severity: warning
 Cause: A stored value its setting cannot hold; the default is used.
 Fix: Set the value again.
+Example: `"retries": "many"` for a Number setting.
 
 <a id="plg301"></a>
 
@@ -329,6 +369,7 @@ Fix: Set the value again.
 Severity: warning
 Cause: A repo file sets a key only the global level may set; it is ignored.
 Fix: Set it at global level.
+Example: A repo file setting a GlobalOnly key.
 
 <a id="plg310"></a>
 
@@ -337,6 +378,7 @@ Fix: Set it at global level.
 Severity: warning
 Cause: A hosted service could not start or stopped; the tools stay.
 Fix: Read the plugin's log.
+Example: `StartAsync` throwing.
 
 <a id="plg400"></a>
 
@@ -345,6 +387,7 @@ Fix: Read the plugin's log.
 Severity: error
 Cause: The project generates plugin.xml and also holds one.
 Fix: Delete the hand-written file.
+Example: A plugin.xml beside the Core csproj.
 
 <a id="plg401"></a>
 
@@ -353,6 +396,7 @@ Fix: Delete the hand-written file.
 Severity: error
 Cause: The plugin folder could not be built.
 Fix: Fix what the message names.
+Example: Two assemblies of the same name.
 
 <a id="plg410"></a>
 
@@ -361,6 +405,7 @@ Fix: Fix what the message names.
 Severity: error
 Cause: The [McpPlugin] class is not a plain partial class.
 Fix: Make it partial, not nested or generic.
+Example: `public sealed class NotesPlugin` without `partial`.
 
 <a id="plg411"></a>
 
@@ -369,6 +414,7 @@ Fix: Make it partial, not nested or generic.
 Severity: error
 Cause: Info, GetTools, GetPages or GetPolicyItems is written by hand.
 Fix: Delete it.
+Example: A hand-written `Info` property.
 
 <a id="plg412"></a>
 
@@ -377,6 +423,7 @@ Fix: Delete it.
 Severity: error
 Cause: A tool has neither or both of [SafeTool] and [DangerousTool].
 Fix: Mark it with one.
+Example: A tool with neither `[SafeTool]` nor `[DangerousTool]`.
 
 <a id="plg413"></a>
 
@@ -385,6 +432,7 @@ Fix: Mark it with one.
 Severity: error
 Cause: A tool names another category than the plugin id.
 Fix: Remove the [ToolCategory].
+Example: `[ToolCategory("other")]` on a tool.
 
 <a id="plg414"></a>
 
@@ -393,6 +441,7 @@ Fix: Remove the [ToolCategory].
 Severity: error
 Cause: More than one [McpPlugin] class.
 Fix: Keep one.
+Example: Two `[McpPlugin]` classes.
 
 <a id="plg415"></a>
 
@@ -401,6 +450,7 @@ Fix: Keep one.
 Severity: error
 Cause: [DangerousTool] has level None.
 Fix: Use [SafeTool].
+Example: `[DangerousTool(DangerLevel.None)]`.
 
 <a id="plg417"></a>
 
@@ -409,6 +459,7 @@ Fix: Use [SafeTool].
 Severity: error
 Cause: An attribute names a setting or page that is not declared.
 Fix: Declare it, or correct the name.
+Example: `[SettingsSection]` naming an undeclared page.
 
 <a id="plg500"></a>
 
@@ -417,6 +468,7 @@ Fix: Declare it, or correct the name.
 Severity: warning
 Cause: stdout carries the server's protocol.
 Fix: Log through ILogger.
+Example: `Console.WriteLine("done")`.
 
 <a id="plg501"></a>
 
@@ -425,6 +477,7 @@ Fix: Log through ILogger.
 Severity: error
 Cause: A tool has no [Description].
 Fix: Say what the tool does.
+Example: `[McpServerTool]` without `[Description]`.
 
 <a id="plg502"></a>
 
@@ -433,6 +486,7 @@ Fix: Say what the tool does.
 Severity: warning
 Cause: A tool parameter has no [Description].
 Fix: Describe it.
+Example: `string name` without `[Description]`.
 
 <a id="plg503"></a>
 
@@ -441,6 +495,7 @@ Fix: Describe it.
 Severity: warning
 Cause: The plugin uses processes without the capability.
 Fix: Add [PluginCapability(PluginCapability.Process)].
+Example: `Process.Start("git")`.
 
 <a id="plg504"></a>
 
@@ -449,6 +504,7 @@ Fix: Add [PluginCapability(PluginCapability.Process)].
 Severity: warning
 Cause: The plugin uses the network without the capability.
 Fix: Add [PluginCapability(PluginCapability.Network)].
+Example: `new HttpClient()`.
 
 <a id="plg505"></a>
 
@@ -457,6 +513,7 @@ Fix: Add [PluginCapability(PluginCapability.Network)].
 Severity: warning
 Cause: The host refuses tickets it did not issue.
 Fix: Ask IContractApprovals.
+Example: `new ApprovalTicket("x")`.
 
 <a id="plg506"></a>
 
@@ -465,6 +522,7 @@ Fix: Ask IContractApprovals.
 Severity: info
 Cause: A literal looks like a key or token.
 Fix: Use a Secret setting.
+Example: `"ghp_..."` in source.
 
 <a id="plg520"></a>
 
@@ -473,6 +531,7 @@ Fix: Use a Secret setting.
 Severity: error
 Cause: A tool description is over 1024 characters.
 Fix: Shorten it.
+Example: A 2000 character description.
 
 <a id="plg521"></a>
 
@@ -481,6 +540,7 @@ Fix: Shorten it.
 Severity: warning
 Cause: The estimate is over 4000 tokens; over 8000 is an error.
 Fix: Shorten descriptions or split the plugin.
+Example: 40 tools with long descriptions.
 
 <a id="plg522"></a>
 
@@ -489,6 +549,7 @@ Fix: Shorten descriptions or split the plugin.
 Severity: warning
 Cause: Setup took more than a second.
 Fix: Move work into a hosted service or the first call.
+Example: `Thread.Sleep(2000)` in Setup.
 
 <a id="plg523"></a>
 
@@ -497,6 +558,7 @@ Fix: Move work into a hosted service or the first call.
 Severity: error
 Cause: Loading did not finish within 10 seconds.
 Fix: Do not block in constructors or Setup.
+Example: Waiting on a network call in Setup.
 
 <a id="plg524"></a>
 
@@ -505,6 +567,7 @@ Fix: Do not block in constructors or Setup.
 Severity: error
 Cause: The load process ended without a result.
 Fix: Find the crash or exit call in startup code.
+Example: `Environment.Exit` in Setup.
 
 <a id="plg525"></a>
 
@@ -513,6 +576,7 @@ Fix: Find the crash or exit call in startup code.
 Severity: warning
 Cause: A required contract's provider was not passed; nothing was loaded.
 Fix: Pass --provider.
+Example: Validating a consumer without its provider.
 
 <a id="plg526"></a>
 
@@ -521,6 +585,7 @@ Fix: Pass --provider.
 Severity: error
 Cause: README is empty, or CHANGELOG has no entry for the version.
 Fix: Write them.
+Example: No `## 1.0.0` entry for version 1.0.0.
 
 <a id="plg527"></a>
 
@@ -529,3 +594,4 @@ Fix: Write them.
 Severity: error
 Cause: The project did not build to one staged plugin.
 Fix: Fix the build.
+Example: A compile error.

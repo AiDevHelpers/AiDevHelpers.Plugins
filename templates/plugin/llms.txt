@@ -1,0 +1,8 @@
+# PluginName: an AiDevHelpers MCP server plugin
+
+- [Rules](CLAUDE.md): what a plugin must and must not do
+- [API map](docs/api-map.md): every attribute and service
+- [Error codes](docs/errors.md): cause, fix and example for every code
+- [Entry point](src/PluginName.Core/PluginNamePlugin.cs)
+- [Tools](src/PluginName.Core/GreetingTools.cs)
+- [Tests](tests/PluginName.Tests/PluginNameTests.cs)

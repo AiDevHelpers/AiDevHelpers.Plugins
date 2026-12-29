@@ -16,15 +16,15 @@ public static class ErrorCatalog
         var text = reader.ReadToEnd().ReplaceLineEndings("\n");
         var sections = Regex.Matches(
             text,
-            @"^## (?<code>PLG\d{3}): (?<title>.+)\n\nSeverity: (?<severity>error|warning|info)\nCause: (?<cause>.+)\nFix: (?<fix>.+)$",
+            @"^## (?<code>PLG\d{3}): (?<title>.+)\n\nSeverity: (?<severity>error|warning|info)\nCause: (?<cause>.+)\nFix: (?<fix>.+)\nExample: (?<example>.+)$",
             RegexOptions.Multiline,
             TimeSpan.FromSeconds(5));
         // A code that is listed twice throws here, which a test turns into a failure.
         return sections.ToDictionary(
             m => m.Groups["code"].Value,
-            m => new ErrorCode(m.Groups["severity"].Value, m.Groups["title"].Value, m.Groups["cause"].Value, m.Groups["fix"].Value),
+            m => new ErrorCode(m.Groups["severity"].Value, m.Groups["title"].Value, m.Groups["cause"].Value, m.Groups["fix"].Value, m.Groups["example"].Value),
             StringComparer.Ordinal);
     }
 }
 
-public sealed record ErrorCode(string Severity, string Title, string Cause, string Fix);
+public sealed record ErrorCode(string Severity, string Title, string Cause, string Fix, string Example);

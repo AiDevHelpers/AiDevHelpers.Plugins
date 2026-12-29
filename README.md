@@ -54,6 +54,14 @@ dotnet run --project src/AiDevHelpers.Plugins.Cli -- validate artifacts/<Name>-1
 
 `plugins validate <folder|zip|csproj> [--provider <plugin>] [--json]` (package `AiDevHelpers.Plugins.Cli`) checks a plugin as a host would, which runs its `Setup`: use it on your own plugins only. The codes are in [docs/errors.md](docs/errors.md).
 
+## Creating a plugin
+
+```powershell
+plugins new Notes --id-prefix acme --author "Your name" [--source nupkg|submodule] [--ide vs2026]
+```
+
+The same files are the `dotnet new aidevplugin` template (package `AiDevHelpers.Plugins.Templates`).
+
 ## Testing a plugin
 
 Reference `AiDevHelpers.Plugins.Testing` from test projects only; never ship it in the zip.

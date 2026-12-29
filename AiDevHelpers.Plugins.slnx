@@ -9,6 +9,9 @@
     <Project Path="src/AiDevHelpers.Plugins.Sdk/AiDevHelpers.Plugins.Sdk.csproj" />
     <Project Path="src/AiDevHelpers.Plugins.Testing/AiDevHelpers.Plugins.Testing.csproj" />
   </Folder>
+  <Folder Name="/templates/">
+    <Project Path="templates/AiDevHelpers.Plugins.Templates.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AiDevHelpers.Plugins.Abstractions.Tests/AiDevHelpers.Plugins.Abstractions.Tests.csproj" />
     <Project Path="tests/AiDevHelpers.Plugins.Approvals.Tests/AiDevHelpers.Plugins.Approvals.Tests.csproj" />
