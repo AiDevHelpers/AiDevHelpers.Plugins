@@ -50,7 +50,7 @@ public sealed class PluginTestHost : IAsyncDisposable
 
     /// <summary>Starts the plugin against its plugin.xml. Blank assembly hashes in the file are accepted.</summary>
     /// <param name="plugin">The plugin under test.</param>
-    /// <param name="manifestPath">The plugin's hand-written plugin.xml.</param>
+    /// <param name="manifestPath">The plugin.xml the build generates under obj.</param>
     /// <param name="settings">The setting values, secrets and current repo the plugin sees; null for defaults only.</param>
     /// <param name="cancellationToken">Cancels the start.</param>
     /// <exception cref="PluginSetupException">A host would skip the plugin.</exception>

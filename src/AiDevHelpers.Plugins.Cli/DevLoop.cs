@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Xml.Linq;
 using AiDevHelpers.Plugins.Manifest;
 
 namespace AiDevHelpers.Plugins.Cli;
@@ -36,7 +37,13 @@ public static class DevHost
         await output.WriteLineAsync($"Host: {exe}: {status}.").ConfigureAwait(false);
         await output.WriteLineAsync("Run these elevated, then restart the server. Rebuilding changes the hashes, so restart after each build.").ConfigureAwait(false);
         await output.WriteLineAsync($"  & \"{exe}\" plugins dev add \"{stage}\"").ConfigureAwait(false);
+        var manifest = Directory.Exists(stage) ? Directory.EnumerateFiles(stage, "plugin.xml", SearchOption.AllDirectories).FirstOrDefault() : null;
+        var id = manifest is null ? "<plugin id>" : XDocument.Load(manifest).Root?.Attribute("Id")?.Value ?? "<plugin id>";
+        // The host denies a plugin that has no policy, so adding the folder is not enough.
+        await output.WriteLineAsync($"  & \"{exe}\" plugins enable {id}").ConfigureAwait(false);
+        await output.WriteLineAsync("To undo:").ConfigureAwait(false);
         await output.WriteLineAsync($"  & \"{exe}\" plugins dev remove \"{stage}\"").ConfigureAwait(false);
+        await output.WriteLineAsync($"  & \"{exe}\" plugins remove {id}").ConfigureAwait(false);
         return 0;
     }
 }
