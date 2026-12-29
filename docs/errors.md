@@ -20,6 +20,12 @@ Codes are never reused or renumbered.
 | PLG118 | Settings, capabilities or tool details need SchemaVersion 3 |
 | PLG119 | A setting breaks a rule; the message names the key and the rule |
 
+## Setting values (PLG3xx)
+
+| Code | Meaning |
+|---|---|
+| PLG300 | A stored value its setting cannot hold; the plugin gets the default |
+
 ## Skipped plugins (PLG2xx)
 
 | Code | Reason |

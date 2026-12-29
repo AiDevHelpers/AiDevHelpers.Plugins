@@ -65,6 +65,7 @@ public sealed class ManifestSchema3Tests
         Assert.Equal("loud", behavior.Choices[1].Value);
         Assert.Equal("token", behavior.VisibleWhen!.Key);
         Assert.Equal("reset", Assert.Single(manifest.Settings[1].Actions).Id);
+        Assert.Equal(SettingScopeMode.GlobalOnly, manifest.Settings[1].Scope);
         Assert.Equal((1d, 5d), (manifest.Settings[2].Min!.Value, manifest.Settings[2].Max!.Value));
         Assert.Equal([PluginCapability.Process, PluginCapability.Network], manifest.Capabilities);
     }
@@ -98,6 +99,7 @@ public sealed class ManifestSchema3Tests
     [InlineData("""<Setting Key="a" Kind="Text" Title="A" Description="A."><VisibleWhen Key="missing" Value="1" /></Setting>""")]
     [InlineData("""<Setting Key="a" Kind="Text" Title=" " Description="A." />""")]
     [InlineData("""<Setting Key="a" Kind="Text" Title="A" Description="A." Security="TightenOnly" />""")]
+    [InlineData("""<Setting Key="LogLevel" Kind="Text" Title="A" Description="A." />""")]
     public void ABadSettingIsRefused(string setting)
     {
         var result = Read(tail: $"<Settings>{setting}</Settings>");

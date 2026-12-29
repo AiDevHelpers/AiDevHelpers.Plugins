@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
 using AiDevHelpers.Plugins.Settings;
@@ -75,6 +74,12 @@ internal static class ManifestSettings
             errors.Add(Bad(duplicate.Key, "is declared twice"));
         }
 
+        // The host keeps its own per-plugin log level under this key.
+        foreach (var reserved in result.Where(s => string.Equals(s.Key, "logLevel", StringComparison.OrdinalIgnoreCase)))
+        {
+            errors.Add(Bad(reserved.Key, "is reserved for the host"));
+        }
+
         foreach (var setting in result)
         {
             Check(setting, result, errors);
@@ -93,7 +98,7 @@ internal static class ManifestSettings
             (string)element.Attribute("Description")!)
         {
             Default = (string?)element.Attribute("Default"),
-            Scope = Enum.Parse<SettingScopeMode>((string?)element.Attribute("Scope") ?? nameof(SettingScopeMode.GlobalAndRepo)),
+            Scope = Enum.Parse<SettingScopeMode>((string?)element.Attribute("Scope") ?? nameof(SettingScopeMode.GlobalOnly)),
             Choices = [.. element.Elements(ns + "Choice").Select(c => new SettingChoice((string)c.Attribute("Value")!, (string)c.Attribute("Title")!))],
             Min = Number(element.Attribute("Min")),
             Max = Number(element.Attribute("Max")),
@@ -150,16 +155,8 @@ internal static class ManifestSettings
             return;
         }
 
-        var valid = setting.Kind switch
-        {
-            // A secret default would put the secret in plugin.xml.
-            SettingKind.Secret => false,
-            SettingKind.Toggle => bool.TryParse(text, out _),
-            SettingKind.Number => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
-                && !(number < setting.Min) && !(number > setting.Max),
-            SettingKind.Dropdown => setting.Choices.Any(c => string.Equals(c.Value, text, StringComparison.Ordinal)),
-            _ => true,
-        };
+        // A secret default would put the secret in plugin.xml; the validator refuses every secret value.
+        var valid = SettingValidator.IsValid(setting, text);
         if (!valid)
         {
             errors.Add(Bad(setting.Key, "has a default it cannot hold"));

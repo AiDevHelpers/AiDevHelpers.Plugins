@@ -8,6 +8,7 @@ Plugins use `Microsoft.Extensions.Logging`. The category is always the plugin id
 
 ## Settings
 - Declared in plugin.xml (schema version 3), so a host can show and check them without loading the plugin.
+- A key is global only unless `Scope` opts into a repo. `logLevel` is reserved for the host.
 - `IPluginSettings.Get<T>`: the repo value of the running call over the global value over the declared default. A value the setting cannot hold is ignored.
 - `Security="GlobalOnly"` ignores repo values. `TightenOnly` lets a repo only turn a toggle on or move a dropdown to a later choice.
 - `Secret` keys never come from the settings file. `GetSecretAsync` asks the host's `ISecretResolver` with a time limit; with none, or on failure, the value is unset.

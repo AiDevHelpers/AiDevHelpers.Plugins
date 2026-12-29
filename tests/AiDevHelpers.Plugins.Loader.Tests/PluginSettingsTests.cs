@@ -10,19 +10,21 @@ public sealed class PluginSettingsTests
 {
     private static readonly SettingDescriptor[] Declared =
     [
-        new("name", SettingKind.Text, "Name", "A name.") { Default = "def" },
+        new("name", SettingKind.Text, "Name", "A name.") { Default = "def", Scope = SettingScopeMode.GlobalAndRepo },
         new("count", SettingKind.Number, "Count", "How many.") { Default = "3", Min = 1, Max = 5 },
         new("list", SettingKind.List, "List", "Items."),
+        new("plain", SettingKind.Text, "Plain", "No scope given."),
         new("global", SettingKind.Text, "Global", "Global only.") { Scope = SettingScopeMode.GlobalOnly },
         new("local", SettingKind.Text, "Local", "Repo only.") { Scope = SettingScopeMode.RepoOnly },
-        new("confirm", SettingKind.Toggle, "Confirm", "Ask first.") { Default = "false", Security = SettingSecurity.TightenOnly },
+        new("confirm", SettingKind.Toggle, "Confirm", "Ask first.") { Default = "false", Scope = SettingScopeMode.GlobalAndRepo, Security = SettingSecurity.TightenOnly },
         new("mode", SettingKind.Dropdown, "Mode", "How strict.")
         {
             Default = "warn",
+            Scope = SettingScopeMode.GlobalAndRepo,
             Security = SettingSecurity.TightenOnly,
             Choices = [new("off", "Off"), new("warn", "Warn"), new("block", "Block")],
         },
-        new("guard", SettingKind.Text, "Guard", "Repo cannot change.") { Security = SettingSecurity.GlobalOnly },
+        new("guard", SettingKind.Text, "Guard", "Repo cannot change.") { Scope = SettingScopeMode.GlobalAndRepo, Security = SettingSecurity.GlobalOnly },
         new("token", SettingKind.Secret, "Token", "A token."),
     ];
 
@@ -82,6 +84,18 @@ public sealed class PluginSettingsTests
         Assert.Null(settings.Get<string>("local"));
         Assert.Equal("g", settings.Get<string>("guard"));
         Assert.Equal(["a", "b"], settings.Get<string[]>("list")!);
+    }
+
+    [Fact]
+    public void ARepoIsIgnoredUnlessThePluginOptsInAndABrokenListFallsBack()
+    {
+        var values = new Values();
+        values.Map[("plain", "r1")] = "ignored";
+        values.Map[("list", null)] = "not json";
+        using var settings = Create(values, () => "r1");
+
+        Assert.Null(settings.Get<string>("plain"));
+        Assert.Null(settings.Get<string[]>("list"));
     }
 
     [Theory]

@@ -253,6 +253,7 @@ AiDevHelpers.Plugins.Settings.SettingSurfaces.None = 0 -> AiDevHelpers.Plugins.S
 AiDevHelpers.Plugins.Settings.SettingSurfaces.Tray = 1 -> AiDevHelpers.Plugins.Settings.SettingSurfaces
 AiDevHelpers.Plugins.Settings.SettingSurfaces.VisualStudio = 2 -> AiDevHelpers.Plugins.Settings.SettingSurfaces
 AiDevHelpers.Plugins.Settings.SettingSurfaces.VsCode = 4 -> AiDevHelpers.Plugins.Settings.SettingSurfaces
+AiDevHelpers.Plugins.Settings.SettingValidator
 AiDevHelpers.Plugins.TicketCheck
 AiDevHelpers.Plugins.TicketCheck.AlreadyUsed = 3 -> AiDevHelpers.Plugins.TicketCheck
 AiDevHelpers.Plugins.TicketCheck.Expired = 2 -> AiDevHelpers.Plugins.TicketCheck
@@ -276,4 +277,6 @@ AiDevHelpers.Plugins.ToolMode.Deny = 2 -> AiDevHelpers.Plugins.ToolMode
 AiDevHelpers.Plugins.ToolMode.Request = 1 -> AiDevHelpers.Plugins.ToolMode
 const AiDevHelpers.Plugins.Manifest.PluginManifestReader.SupportedSchemaVersion = 3 -> int
 const AiDevHelpers.Plugins.PluginApiVersion.Current = 1 -> int
+const AiDevHelpers.Plugins.Settings.SettingValidator.InvalidValueCode = "PLG300" -> string!
 static AiDevHelpers.Plugins.Manifest.PluginManifestReader.Read(System.IO.Stream! stream) -> AiDevHelpers.Plugins.Manifest.ManifestResult!
+static AiDevHelpers.Plugins.Settings.SettingValidator.IsValid(AiDevHelpers.Plugins.Settings.SettingDescriptor! setting, string! value) -> bool

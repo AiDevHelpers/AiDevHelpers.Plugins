@@ -118,8 +118,8 @@ public sealed class SettingDescriptor
     /// <summary>The default as invariant text (JSON text for a list or object); null for none.</summary>
     public string? Default { get; init; }
 
-    /// <summary>Where it may be set.</summary>
-    public SettingScopeMode Scope { get; init; } = SettingScopeMode.GlobalAndRepo;
+    /// <summary>Where it may be set. A repo file counts only when the plugin opts in.</summary>
+    public SettingScopeMode Scope { get; init; } = SettingScopeMode.GlobalOnly;
 
     /// <summary>The allowed values.</summary>
     public IReadOnlyList<SettingChoice> Choices { get; init; } = [];

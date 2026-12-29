@@ -105,7 +105,7 @@
     <xs:attribute name="Title" type="xs:string" use="required" />
     <xs:attribute name="Description" type="xs:string" use="required" />
     <xs:attribute name="Default" type="xs:string" />
-    <xs:attribute name="Scope" type="ScopeName" default="GlobalAndRepo" />
+    <xs:attribute name="Scope" type="ScopeName" default="GlobalOnly" />
     <xs:attribute name="Min" type="xs:double" />
     <xs:attribute name="Max" type="xs:double" />
     <xs:attribute name="Group" type="xs:string" />

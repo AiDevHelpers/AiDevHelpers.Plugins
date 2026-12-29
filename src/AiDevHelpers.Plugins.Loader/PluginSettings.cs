@@ -135,22 +135,7 @@ internal sealed class PluginSettings : IPluginSettings, IDisposable
     }
 
     private static string? Valid(SettingDescriptor setting, string? text)
-    {
-        if (text is null)
-        {
-            return null;
-        }
-
-        var valid = setting.Kind switch
-        {
-            SettingKind.Toggle => bool.TryParse(text, out _),
-            SettingKind.Number => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
-                && !(number < setting.Min) && !(number > setting.Max),
-            SettingKind.Dropdown => setting.Choices.Any(c => string.Equals(c.Value, text, StringComparison.Ordinal)),
-            _ => true,
-        };
-        return valid ? text : null;
-    }
+        => text is not null && SettingValidator.IsValid(setting, text) ? text : null;
 
     private static bool TryConvert<T>(string text, out T? value)
     {
