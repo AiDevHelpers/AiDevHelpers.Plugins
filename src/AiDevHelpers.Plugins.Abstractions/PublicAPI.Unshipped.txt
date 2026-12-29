@@ -1,80 +1,51 @@
 #nullable enable
-AiDevHelpers.Plugins.DangerLevel
-AiDevHelpers.Plugins.DangerLevel.Critical = 3 -> AiDevHelpers.Plugins.DangerLevel
-AiDevHelpers.Plugins.DangerLevel.High = 2 -> AiDevHelpers.Plugins.DangerLevel
-AiDevHelpers.Plugins.DangerLevel.Low = 1 -> AiDevHelpers.Plugins.DangerLevel
-AiDevHelpers.Plugins.DangerLevel.None = 0 -> AiDevHelpers.Plugins.DangerLevel
-AiDevHelpers.Plugins.DangerousToolAttribute
-AiDevHelpers.Plugins.DangerousToolAttribute.DangerousToolAttribute(AiDevHelpers.Plugins.DangerLevel level = AiDevHelpers.Plugins.DangerLevel.High) -> void
-AiDevHelpers.Plugins.DangerousToolAttribute.Level.get -> AiDevHelpers.Plugins.DangerLevel
-AiDevHelpers.Plugins.SafeToolAttribute
-AiDevHelpers.Plugins.SafeToolAttribute.SafeToolAttribute() -> void
-AiDevHelpers.Plugins.ToolCategoryAttribute
-AiDevHelpers.Plugins.ToolCategoryAttribute.Name.get -> string!
-AiDevHelpers.Plugins.ToolCategoryAttribute.ToolCategoryAttribute(string! name) -> void
-AiDevHelpers.Plugins.IMcpPlugin
-AiDevHelpers.Plugins.IMcpPlugin.Info.get -> AiDevHelpers.Plugins.PluginInfo!
-AiDevHelpers.Plugins.IMcpPlugin.Setup(AiDevHelpers.Plugins.IPluginContext! context) -> void
-AiDevHelpers.Plugins.IPluginContext
-AiDevHelpers.Plugins.IPluginContext.AddSingleton<TService, TImplementation>() -> void
-AiDevHelpers.Plugins.IPluginContext.AddSingleton<TService>(System.Func<System.IServiceProvider!, TService!>! factory) -> void
-AiDevHelpers.Plugins.IPluginContext.AddToolType(System.Type! toolType) -> void
-AiDevHelpers.Plugins.IPluginContext.Configuration.get -> Microsoft.Extensions.Configuration.IConfiguration!
-AiDevHelpers.Plugins.IPluginContext.DataDirectory.get -> string!
-AiDevHelpers.Plugins.IPluginContext.LoggerFactory.get -> Microsoft.Extensions.Logging.ILoggerFactory!
-AiDevHelpers.Plugins.IPluginContext.PluginId.get -> string!
-AiDevHelpers.Plugins.IToolProvider
-AiDevHelpers.Plugins.IToolProvider.GetTools() -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.ToolDescriptor!>!
-AiDevHelpers.Plugins.PluginApiVersion
-AiDevHelpers.Plugins.PluginInfo
-AiDevHelpers.Plugins.PluginInfo.ApiVersion.get -> int
-AiDevHelpers.Plugins.PluginInfo.Description.get -> string!
-AiDevHelpers.Plugins.PluginInfo.Id.get -> string!
-AiDevHelpers.Plugins.PluginInfo.Name.get -> string!
-AiDevHelpers.Plugins.PluginInfo.PluginInfo(string! id, string! name, System.Version! version, string! description, int apiVersion) -> void
-AiDevHelpers.Plugins.PluginInfo.Version.get -> System.Version!
-AiDevHelpers.Plugins.ToolDescriptor
-AiDevHelpers.Plugins.ToolDescriptor.Category.get -> string!
-AiDevHelpers.Plugins.ToolDescriptor.DefaultMode.get -> AiDevHelpers.Plugins.ToolMode
-AiDevHelpers.Plugins.ToolDescriptor.Level.get -> AiDevHelpers.Plugins.DangerLevel
-AiDevHelpers.Plugins.ToolDescriptor.Name.get -> string!
-AiDevHelpers.Plugins.ToolDescriptor.ToolDescriptor(string! name, string! category, AiDevHelpers.Plugins.DangerLevel level, AiDevHelpers.Plugins.ToolMode defaultMode) -> void
-AiDevHelpers.Plugins.ToolMode
-AiDevHelpers.Plugins.ToolMode.Allow = 0 -> AiDevHelpers.Plugins.ToolMode
-AiDevHelpers.Plugins.ToolMode.Deny = 2 -> AiDevHelpers.Plugins.ToolMode
-AiDevHelpers.Plugins.ToolMode.Request = 1 -> AiDevHelpers.Plugins.ToolMode
-const AiDevHelpers.Plugins.PluginApiVersion.Current = 1 -> int
 AiDevHelpers.Plugins.ApprovalDenial
 AiDevHelpers.Plugins.ApprovalDenial.AboveDeclaredMaximum = 1 -> AiDevHelpers.Plugins.ApprovalDenial
 AiDevHelpers.Plugins.ApprovalDenial.Declined = 0 -> AiDevHelpers.Plugins.ApprovalDenial
 AiDevHelpers.Plugins.ApprovalDeniedException
 AiDevHelpers.Plugins.ApprovalDeniedException.ApprovalDeniedException(AiDevHelpers.Plugins.ApprovalDenial reason, string! message) -> void
 AiDevHelpers.Plugins.ApprovalDeniedException.Reason.get -> AiDevHelpers.Plugins.ApprovalDenial
-AiDevHelpers.Plugins.OperationApprovalRequest
-AiDevHelpers.Plugins.OperationApprovalRequest.OperationApprovalRequest(string! operation, string! reason, AiDevHelpers.Plugins.DangerLevel level, string! caller, string! provider) -> void
-AiDevHelpers.Plugins.OperationApprovalRequest.Caller.get -> string!
-AiDevHelpers.Plugins.OperationApprovalRequest.Level.get -> AiDevHelpers.Plugins.DangerLevel
-AiDevHelpers.Plugins.OperationApprovalRequest.Operation.get -> string!
-AiDevHelpers.Plugins.OperationApprovalRequest.Provider.get -> string!
-AiDevHelpers.Plugins.OperationApprovalRequest.Reason.get -> string!
 AiDevHelpers.Plugins.ApprovalTicket
 AiDevHelpers.Plugins.ApprovalTicket.ApprovalTicket(string! id) -> void
 AiDevHelpers.Plugins.ApprovalTicket.Id.get -> string!
+AiDevHelpers.Plugins.ContractUnavailableException
+AiDevHelpers.Plugins.ContractUnavailableException.ContractUnavailableException(string! message) -> void
+AiDevHelpers.Plugins.DangerLevel
+AiDevHelpers.Plugins.DangerLevel.Critical = 3 -> AiDevHelpers.Plugins.DangerLevel
+AiDevHelpers.Plugins.DangerLevel.High = 2 -> AiDevHelpers.Plugins.DangerLevel
+AiDevHelpers.Plugins.DangerLevel.Low = 1 -> AiDevHelpers.Plugins.DangerLevel
+AiDevHelpers.Plugins.DangerLevel.None = 0 -> AiDevHelpers.Plugins.DangerLevel
 AiDevHelpers.Plugins.DangerousOperationAttribute
 AiDevHelpers.Plugins.DangerousOperationAttribute.DangerousOperationAttribute(AiDevHelpers.Plugins.DangerLevel level) -> void
 AiDevHelpers.Plugins.DangerousOperationAttribute.Level.get -> AiDevHelpers.Plugins.DangerLevel
+AiDevHelpers.Plugins.DangerousToolAttribute
+AiDevHelpers.Plugins.DangerousToolAttribute.DangerousToolAttribute(AiDevHelpers.Plugins.DangerLevel level = AiDevHelpers.Plugins.DangerLevel.High) -> void
+AiDevHelpers.Plugins.DangerousToolAttribute.Level.get -> AiDevHelpers.Plugins.DangerLevel
 AiDevHelpers.Plugins.IApprovalGate
 AiDevHelpers.Plugins.IApprovalGate.RequestAsync(AiDevHelpers.Plugins.OperationApprovalRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<AiDevHelpers.Plugins.ApprovalTicket!>!
+AiDevHelpers.Plugins.IContractApprovals
+AiDevHelpers.Plugins.IContractApprovals.RequestAsync(System.Type! contract, string! method, string! reason, System.Collections.Generic.IReadOnlyList<object?>! arguments, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<AiDevHelpers.Plugins.ApprovalTicket!>!
+AiDevHelpers.Plugins.IMcpPlugin
+AiDevHelpers.Plugins.IMcpPlugin.Info.get -> AiDevHelpers.Plugins.PluginInfo!
+AiDevHelpers.Plugins.IMcpPlugin.Setup(AiDevHelpers.Plugins.IPluginContext! context) -> void
+AiDevHelpers.Plugins.IPluginContext
+AiDevHelpers.Plugins.IPluginContext.AddHostedService<TService>() -> void
+AiDevHelpers.Plugins.IPluginContext.AddSingleton<TService, TImplementation>() -> void
+AiDevHelpers.Plugins.IPluginContext.AddSingleton<TService>(System.Func<System.IServiceProvider!, TService!>! factory) -> void
+AiDevHelpers.Plugins.IPluginContext.AddToolType(System.Type! toolType) -> void
+AiDevHelpers.Plugins.IPluginContext.DataDirectory.get -> string!
+AiDevHelpers.Plugins.IPluginContext.LoggerFactory.get -> Microsoft.Extensions.Logging.ILoggerFactory!
+AiDevHelpers.Plugins.IPluginContext.PluginId.get -> string!
+AiDevHelpers.Plugins.IPluginContext.ProvideContract<TContract, TImplementation>() -> void
+AiDevHelpers.Plugins.IPluginContext.Settings.get -> AiDevHelpers.Plugins.IPluginSettings!
+AiDevHelpers.Plugins.IPluginSettings
+AiDevHelpers.Plugins.IPluginSettings.Changed -> System.EventHandler?
+AiDevHelpers.Plugins.IPluginSettings.Get<T>(string! key) -> T?
+AiDevHelpers.Plugins.IPluginSettings.GetSecretAsync(string! key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string?>
 AiDevHelpers.Plugins.ITicketRedeemer
 AiDevHelpers.Plugins.ITicketRedeemer.Redeem(AiDevHelpers.Plugins.ApprovalTicket! ticket, string! operation, AiDevHelpers.Plugins.DangerLevel level, string! caller) -> AiDevHelpers.Plugins.TicketCheck
-AiDevHelpers.Plugins.TicketCheck
-AiDevHelpers.Plugins.TicketCheck.AlreadyUsed = 3 -> AiDevHelpers.Plugins.TicketCheck
-AiDevHelpers.Plugins.TicketCheck.Expired = 2 -> AiDevHelpers.Plugins.TicketCheck
-AiDevHelpers.Plugins.TicketCheck.Unknown = 1 -> AiDevHelpers.Plugins.TicketCheck
-AiDevHelpers.Plugins.TicketCheck.Valid = 0 -> AiDevHelpers.Plugins.TicketCheck
-AiDevHelpers.Plugins.TicketCheck.WrongCaller = 6 -> AiDevHelpers.Plugins.TicketCheck
-AiDevHelpers.Plugins.TicketCheck.WrongLevel = 5 -> AiDevHelpers.Plugins.TicketCheck
-AiDevHelpers.Plugins.TicketCheck.WrongOperation = 4 -> AiDevHelpers.Plugins.TicketCheck
+AiDevHelpers.Plugins.IToolProvider
+AiDevHelpers.Plugins.IToolProvider.GetTools() -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.ToolDescriptor!>!
 AiDevHelpers.Plugins.Manifest.AssemblyEntry
 AiDevHelpers.Plugins.Manifest.AssemblyEntry.AssemblyEntry(string! file, string! sha256) -> void
 AiDevHelpers.Plugins.Manifest.AssemblyEntry.File.get -> string!
@@ -105,9 +76,22 @@ AiDevHelpers.Plugins.Manifest.ManifestResult
 AiDevHelpers.Plugins.Manifest.ManifestResult.Errors.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Manifest.ManifestError!>!
 AiDevHelpers.Plugins.Manifest.ManifestResult.IsValid.get -> bool
 AiDevHelpers.Plugins.Manifest.ManifestResult.Manifest.get -> AiDevHelpers.Plugins.Manifest.PluginManifest?
+AiDevHelpers.Plugins.Manifest.ManifestTool
+AiDevHelpers.Plugins.Manifest.ManifestTool.Category.get -> string?
+AiDevHelpers.Plugins.Manifest.ManifestTool.Danger.get -> AiDevHelpers.Plugins.DangerLevel?
+AiDevHelpers.Plugins.Manifest.ManifestTool.DefaultMode.get -> AiDevHelpers.Plugins.ToolMode?
+AiDevHelpers.Plugins.Manifest.ManifestTool.ManifestTool(string! name, string? category, AiDevHelpers.Plugins.DangerLevel? danger, AiDevHelpers.Plugins.ToolMode? defaultMode) -> void
+AiDevHelpers.Plugins.Manifest.ManifestTool.Name.get -> string!
+AiDevHelpers.Plugins.Manifest.PluginCapability
+AiDevHelpers.Plugins.Manifest.PluginCapability.FilesOutsideData = 3 -> AiDevHelpers.Plugins.Manifest.PluginCapability
+AiDevHelpers.Plugins.Manifest.PluginCapability.Network = 2 -> AiDevHelpers.Plugins.Manifest.PluginCapability
+AiDevHelpers.Plugins.Manifest.PluginCapability.Process = 1 -> AiDevHelpers.Plugins.Manifest.PluginCapability
+AiDevHelpers.Plugins.Manifest.PluginCapability.Unknown = 0 -> AiDevHelpers.Plugins.Manifest.PluginCapability
 AiDevHelpers.Plugins.Manifest.PluginManifest
 AiDevHelpers.Plugins.Manifest.PluginManifest.ApiVersion.get -> int
+AiDevHelpers.Plugins.Manifest.PluginManifest.Capabilities.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Manifest.PluginCapability>!
 AiDevHelpers.Plugins.Manifest.PluginManifest.Common.get -> AiDevHelpers.Plugins.Manifest.AssemblyEntry!
+AiDevHelpers.Plugins.Manifest.PluginManifest.ContractAssemblies.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Manifest.AssemblyEntry!>!
 AiDevHelpers.Plugins.Manifest.PluginManifest.Core.get -> AiDevHelpers.Plugins.Manifest.AssemblyEntry!
 AiDevHelpers.Plugins.Manifest.PluginManifest.DataEntries.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Manifest.DataEntry!>!
 AiDevHelpers.Plugins.Manifest.PluginManifest.DisplayNameKey.get -> string!
@@ -117,7 +101,11 @@ AiDevHelpers.Plugins.Manifest.PluginManifest.IdeAssemblies.get -> System.Collect
 AiDevHelpers.Plugins.Manifest.PluginManifest.IsIdeBased.get -> bool
 AiDevHelpers.Plugins.Manifest.PluginManifest.Libraries.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Manifest.AssemblyEntry!>!
 AiDevHelpers.Plugins.Manifest.PluginManifest.Name.get -> string!
+AiDevHelpers.Plugins.Manifest.PluginManifest.Provides.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Manifest.ProvidedContract!>!
+AiDevHelpers.Plugins.Manifest.PluginManifest.Requires.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Manifest.RequiredContract!>!
+AiDevHelpers.Plugins.Manifest.PluginManifest.Settings.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Settings.SettingDescriptor!>!
 AiDevHelpers.Plugins.Manifest.PluginManifest.SupportedIdes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+AiDevHelpers.Plugins.Manifest.PluginManifest.ToolDetails.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Manifest.ManifestTool!>!
 AiDevHelpers.Plugins.Manifest.PluginManifest.Tools.get -> System.Collections.Generic.IReadOnlyList<string!>!
 AiDevHelpers.Plugins.Manifest.PluginManifest.Type.get -> AiDevHelpers.Plugins.Manifest.PluginType
 AiDevHelpers.Plugins.Manifest.PluginManifest.Version.get -> System.Version!
@@ -153,11 +141,6 @@ AiDevHelpers.Plugins.Manifest.PluginType.Terminal = 8 -> AiDevHelpers.Plugins.Ma
 AiDevHelpers.Plugins.Manifest.PluginType.TestRunner = 4 -> AiDevHelpers.Plugins.Manifest.PluginType
 AiDevHelpers.Plugins.Manifest.PluginType.Unknown = 0 -> AiDevHelpers.Plugins.Manifest.PluginType
 AiDevHelpers.Plugins.Manifest.PluginType.Wsl = 10 -> AiDevHelpers.Plugins.Manifest.PluginType
-const AiDevHelpers.Plugins.Manifest.PluginManifestReader.SupportedSchemaVersion = 2 -> int
-static AiDevHelpers.Plugins.Manifest.PluginManifestReader.Read(System.IO.Stream! stream) -> AiDevHelpers.Plugins.Manifest.ManifestResult!
-AiDevHelpers.Plugins.Manifest.PluginManifest.ContractAssemblies.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Manifest.AssemblyEntry!>!
-AiDevHelpers.Plugins.Manifest.PluginManifest.Provides.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Manifest.ProvidedContract!>!
-AiDevHelpers.Plugins.Manifest.PluginManifest.Requires.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Manifest.RequiredContract!>!
 AiDevHelpers.Plugins.Manifest.ProvidedContract
 AiDevHelpers.Plugins.Manifest.ProvidedContract.Assembly.get -> string!
 AiDevHelpers.Plugins.Manifest.ProvidedContract.Id.get -> string!
@@ -170,10 +153,127 @@ AiDevHelpers.Plugins.Manifest.RequiredContract.MaxLevel.get -> AiDevHelpers.Plug
 AiDevHelpers.Plugins.Manifest.RequiredContract.Optional.get -> bool
 AiDevHelpers.Plugins.Manifest.RequiredContract.Range.get -> System.Version!
 AiDevHelpers.Plugins.Manifest.RequiredContract.RequiredContract(string! id, System.Version! range, bool optional, AiDevHelpers.Plugins.DangerLevel? maxLevel) -> void
-AiDevHelpers.Plugins.ContractUnavailableException
-AiDevHelpers.Plugins.ContractUnavailableException.ContractUnavailableException(string! message) -> void
-AiDevHelpers.Plugins.IPluginContext.ProvideContract<TContract, TImplementation>() -> void
-AiDevHelpers.Plugins.IContractApprovals
-AiDevHelpers.Plugins.IContractApprovals.RequestAsync(System.Type! contract, string! method, string! reason, System.Collections.Generic.IReadOnlyList<object?>! arguments, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<AiDevHelpers.Plugins.ApprovalTicket!>!
+AiDevHelpers.Plugins.OperationApprovalRequest
 AiDevHelpers.Plugins.OperationApprovalRequest.Arguments.get -> string!
 AiDevHelpers.Plugins.OperationApprovalRequest.Arguments.init -> void
+AiDevHelpers.Plugins.OperationApprovalRequest.Caller.get -> string!
+AiDevHelpers.Plugins.OperationApprovalRequest.Level.get -> AiDevHelpers.Plugins.DangerLevel
+AiDevHelpers.Plugins.OperationApprovalRequest.Operation.get -> string!
+AiDevHelpers.Plugins.OperationApprovalRequest.OperationApprovalRequest(string! operation, string! reason, AiDevHelpers.Plugins.DangerLevel level, string! caller, string! provider) -> void
+AiDevHelpers.Plugins.OperationApprovalRequest.Provider.get -> string!
+AiDevHelpers.Plugins.OperationApprovalRequest.Reason.get -> string!
+AiDevHelpers.Plugins.PluginApiVersion
+AiDevHelpers.Plugins.PluginInfo
+AiDevHelpers.Plugins.PluginInfo.ApiVersion.get -> int
+AiDevHelpers.Plugins.PluginInfo.Description.get -> string!
+AiDevHelpers.Plugins.PluginInfo.Id.get -> string!
+AiDevHelpers.Plugins.PluginInfo.Name.get -> string!
+AiDevHelpers.Plugins.PluginInfo.PluginInfo(string! id, string! name, System.Version! version, string! description, int apiVersion) -> void
+AiDevHelpers.Plugins.PluginInfo.Version.get -> System.Version!
+AiDevHelpers.Plugins.SafeToolAttribute
+AiDevHelpers.Plugins.SafeToolAttribute.SafeToolAttribute() -> void
+AiDevHelpers.Plugins.Settings.SettingAction
+AiDevHelpers.Plugins.Settings.SettingAction.Description.get -> string!
+AiDevHelpers.Plugins.Settings.SettingAction.Id.get -> string!
+AiDevHelpers.Plugins.Settings.SettingAction.Kind.get -> AiDevHelpers.Plugins.Settings.SettingActionKind
+AiDevHelpers.Plugins.Settings.SettingAction.SettingAction(string! id, AiDevHelpers.Plugins.Settings.SettingActionKind kind, string! title, string! description) -> void
+AiDevHelpers.Plugins.Settings.SettingAction.Title.get -> string!
+AiDevHelpers.Plugins.Settings.SettingActionKind
+AiDevHelpers.Plugins.Settings.SettingActionKind.Invoke = 1 -> AiDevHelpers.Plugins.Settings.SettingActionKind
+AiDevHelpers.Plugins.Settings.SettingActionKind.Navigate = 2 -> AiDevHelpers.Plugins.Settings.SettingActionKind
+AiDevHelpers.Plugins.Settings.SettingActionKind.Unknown = 0 -> AiDevHelpers.Plugins.Settings.SettingActionKind
+AiDevHelpers.Plugins.Settings.SettingChoice
+AiDevHelpers.Plugins.Settings.SettingChoice.SettingChoice(string! value, string! title) -> void
+AiDevHelpers.Plugins.Settings.SettingChoice.Title.get -> string!
+AiDevHelpers.Plugins.Settings.SettingChoice.Value.get -> string!
+AiDevHelpers.Plugins.Settings.SettingCondition
+AiDevHelpers.Plugins.Settings.SettingCondition.Key.get -> string!
+AiDevHelpers.Plugins.Settings.SettingCondition.SettingCondition(string! key, string! value) -> void
+AiDevHelpers.Plugins.Settings.SettingCondition.Value.get -> string!
+AiDevHelpers.Plugins.Settings.SettingDescriptor
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Actions.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Settings.SettingAction!>!
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Actions.init -> void
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Advanced.get -> bool
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Advanced.init -> void
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Choices.get -> System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Settings.SettingChoice!>!
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Choices.init -> void
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Default.get -> string?
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Default.init -> void
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Description.get -> string!
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Group.get -> string?
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Group.init -> void
+AiDevHelpers.Plugins.Settings.SettingDescriptor.IsSecret.get -> bool
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Key.get -> string!
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Kind.get -> AiDevHelpers.Plugins.Settings.SettingKind
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Max.get -> double?
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Max.init -> void
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Min.get -> double?
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Min.init -> void
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Order.get -> int
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Order.init -> void
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Reloadable.get -> bool
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Reloadable.init -> void
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Scope.get -> AiDevHelpers.Plugins.Settings.SettingScopeMode
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Scope.init -> void
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Security.get -> AiDevHelpers.Plugins.Settings.SettingSecurity
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Security.init -> void
+AiDevHelpers.Plugins.Settings.SettingDescriptor.SettingDescriptor(string! key, AiDevHelpers.Plugins.Settings.SettingKind kind, string! title, string! description) -> void
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Surfaces.get -> AiDevHelpers.Plugins.Settings.SettingSurfaces
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Surfaces.init -> void
+AiDevHelpers.Plugins.Settings.SettingDescriptor.Title.get -> string!
+AiDevHelpers.Plugins.Settings.SettingDescriptor.VisibleWhen.get -> AiDevHelpers.Plugins.Settings.SettingCondition?
+AiDevHelpers.Plugins.Settings.SettingDescriptor.VisibleWhen.init -> void
+AiDevHelpers.Plugins.Settings.SettingKind
+AiDevHelpers.Plugins.Settings.SettingKind.Button = 9 -> AiDevHelpers.Plugins.Settings.SettingKind
+AiDevHelpers.Plugins.Settings.SettingKind.Dropdown = 4 -> AiDevHelpers.Plugins.Settings.SettingKind
+AiDevHelpers.Plugins.Settings.SettingKind.Label = 10 -> AiDevHelpers.Plugins.Settings.SettingKind
+AiDevHelpers.Plugins.Settings.SettingKind.Link = 11 -> AiDevHelpers.Plugins.Settings.SettingKind
+AiDevHelpers.Plugins.Settings.SettingKind.List = 6 -> AiDevHelpers.Plugins.Settings.SettingKind
+AiDevHelpers.Plugins.Settings.SettingKind.MultiSelect = 5 -> AiDevHelpers.Plugins.Settings.SettingKind
+AiDevHelpers.Plugins.Settings.SettingKind.Number = 3 -> AiDevHelpers.Plugins.Settings.SettingKind
+AiDevHelpers.Plugins.Settings.SettingKind.Object = 12 -> AiDevHelpers.Plugins.Settings.SettingKind
+AiDevHelpers.Plugins.Settings.SettingKind.Path = 7 -> AiDevHelpers.Plugins.Settings.SettingKind
+AiDevHelpers.Plugins.Settings.SettingKind.Secret = 8 -> AiDevHelpers.Plugins.Settings.SettingKind
+AiDevHelpers.Plugins.Settings.SettingKind.Text = 2 -> AiDevHelpers.Plugins.Settings.SettingKind
+AiDevHelpers.Plugins.Settings.SettingKind.Toggle = 1 -> AiDevHelpers.Plugins.Settings.SettingKind
+AiDevHelpers.Plugins.Settings.SettingKind.Unknown = 0 -> AiDevHelpers.Plugins.Settings.SettingKind
+AiDevHelpers.Plugins.Settings.SettingScopeMode
+AiDevHelpers.Plugins.Settings.SettingScopeMode.GlobalAndRepo = 3 -> AiDevHelpers.Plugins.Settings.SettingScopeMode
+AiDevHelpers.Plugins.Settings.SettingScopeMode.GlobalOnly = 1 -> AiDevHelpers.Plugins.Settings.SettingScopeMode
+AiDevHelpers.Plugins.Settings.SettingScopeMode.RepoOnly = 2 -> AiDevHelpers.Plugins.Settings.SettingScopeMode
+AiDevHelpers.Plugins.Settings.SettingScopeMode.Unknown = 0 -> AiDevHelpers.Plugins.Settings.SettingScopeMode
+AiDevHelpers.Plugins.Settings.SettingSecurity
+AiDevHelpers.Plugins.Settings.SettingSecurity.GlobalOnly = 2 -> AiDevHelpers.Plugins.Settings.SettingSecurity
+AiDevHelpers.Plugins.Settings.SettingSecurity.None = 1 -> AiDevHelpers.Plugins.Settings.SettingSecurity
+AiDevHelpers.Plugins.Settings.SettingSecurity.TightenOnly = 3 -> AiDevHelpers.Plugins.Settings.SettingSecurity
+AiDevHelpers.Plugins.Settings.SettingSecurity.Unknown = 0 -> AiDevHelpers.Plugins.Settings.SettingSecurity
+AiDevHelpers.Plugins.Settings.SettingSurfaces
+AiDevHelpers.Plugins.Settings.SettingSurfaces.Cli = 8 -> AiDevHelpers.Plugins.Settings.SettingSurfaces
+AiDevHelpers.Plugins.Settings.SettingSurfaces.None = 0 -> AiDevHelpers.Plugins.Settings.SettingSurfaces
+AiDevHelpers.Plugins.Settings.SettingSurfaces.Tray = 1 -> AiDevHelpers.Plugins.Settings.SettingSurfaces
+AiDevHelpers.Plugins.Settings.SettingSurfaces.VisualStudio = 2 -> AiDevHelpers.Plugins.Settings.SettingSurfaces
+AiDevHelpers.Plugins.Settings.SettingSurfaces.VsCode = 4 -> AiDevHelpers.Plugins.Settings.SettingSurfaces
+AiDevHelpers.Plugins.TicketCheck
+AiDevHelpers.Plugins.TicketCheck.AlreadyUsed = 3 -> AiDevHelpers.Plugins.TicketCheck
+AiDevHelpers.Plugins.TicketCheck.Expired = 2 -> AiDevHelpers.Plugins.TicketCheck
+AiDevHelpers.Plugins.TicketCheck.Unknown = 1 -> AiDevHelpers.Plugins.TicketCheck
+AiDevHelpers.Plugins.TicketCheck.Valid = 0 -> AiDevHelpers.Plugins.TicketCheck
+AiDevHelpers.Plugins.TicketCheck.WrongCaller = 6 -> AiDevHelpers.Plugins.TicketCheck
+AiDevHelpers.Plugins.TicketCheck.WrongLevel = 5 -> AiDevHelpers.Plugins.TicketCheck
+AiDevHelpers.Plugins.TicketCheck.WrongOperation = 4 -> AiDevHelpers.Plugins.TicketCheck
+AiDevHelpers.Plugins.ToolCategoryAttribute
+AiDevHelpers.Plugins.ToolCategoryAttribute.Name.get -> string!
+AiDevHelpers.Plugins.ToolCategoryAttribute.ToolCategoryAttribute(string! name) -> void
+AiDevHelpers.Plugins.ToolDescriptor
+AiDevHelpers.Plugins.ToolDescriptor.Category.get -> string!
+AiDevHelpers.Plugins.ToolDescriptor.DefaultMode.get -> AiDevHelpers.Plugins.ToolMode
+AiDevHelpers.Plugins.ToolDescriptor.Level.get -> AiDevHelpers.Plugins.DangerLevel
+AiDevHelpers.Plugins.ToolDescriptor.Name.get -> string!
+AiDevHelpers.Plugins.ToolDescriptor.ToolDescriptor(string! name, string! category, AiDevHelpers.Plugins.DangerLevel level, AiDevHelpers.Plugins.ToolMode defaultMode) -> void
+AiDevHelpers.Plugins.ToolMode
+AiDevHelpers.Plugins.ToolMode.Allow = 0 -> AiDevHelpers.Plugins.ToolMode
+AiDevHelpers.Plugins.ToolMode.Deny = 2 -> AiDevHelpers.Plugins.ToolMode
+AiDevHelpers.Plugins.ToolMode.Request = 1 -> AiDevHelpers.Plugins.ToolMode
+const AiDevHelpers.Plugins.Manifest.PluginManifestReader.SupportedSchemaVersion = 3 -> int
+const AiDevHelpers.Plugins.PluginApiVersion.Current = 1 -> int
+static AiDevHelpers.Plugins.Manifest.PluginManifestReader.Read(System.IO.Stream! stream) -> AiDevHelpers.Plugins.Manifest.ManifestResult!

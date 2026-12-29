@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -109,7 +108,11 @@ public class PluginContractTests
 
         public string DataDirectory => Path.GetTempPath();
 
-        public IConfiguration Configuration { get; } = new ConfigurationBuilder().Build();
+        public IPluginSettings Settings => null!;
+
+        public void AddHostedService<TService>()
+            where TService : class, Microsoft.Extensions.Hosting.IHostedService
+            => Services.Add(typeof(TService));
 
         public ILoggerFactory LoggerFactory => NullLoggerFactory.Instance;
 

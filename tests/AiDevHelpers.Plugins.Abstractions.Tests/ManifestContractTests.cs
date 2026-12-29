@@ -74,5 +74,5 @@ public class ManifestContractTests
 
     [Fact]
     public void ANewerSchemaVersionIsNamedBeforeTheSchemaIsChecked() =>
-        Assert.Contains(Read(tail: "<SomethingNew />", schema: 3).Errors, error => error.Code == "PLG102");
+        Assert.Contains(Read(tail: "<SomethingNew />", schema: 4).Errors, error => error.Code == "PLG102");
 }

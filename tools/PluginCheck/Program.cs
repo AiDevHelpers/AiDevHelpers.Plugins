@@ -1,7 +1,6 @@
 using System.IO.Compression;
 using System.Text.RegularExpressions;
 using AiDevHelpers.Plugins.Loader;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 
 if (args.Length != 1 || !File.Exists(args[0]))
@@ -35,7 +34,7 @@ try
             continue;
         }
 
-        var options = new PluginLoadOptions(Path.Combine(scratch, "data"), _ => new ConfigurationBuilder().Build(), NullLoggerFactory.Instance);
+        var options = new PluginLoadOptions(Path.Combine(scratch, "data"), NullLoggerFactory.Instance);
         var result = PluginActivator.Load(verified.Plugin, options);
         if (result.Plugin is null)
         {

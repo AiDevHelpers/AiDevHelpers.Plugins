@@ -15,7 +15,7 @@ public sealed class FixturePlugin : IMcpPlugin, IToolProvider
 
     public void Setup(IPluginContext context)
     {
-        behavior = context.Configuration["behavior"] ?? string.Empty;
+        behavior = context.Settings.Get<string>("behavior") ?? string.Empty;
         if (behavior == "throw")
         {
             throw new InvalidOperationException("boom");
@@ -37,8 +37,27 @@ public sealed class FixturePlugin : IMcpPlugin, IToolProvider
         }
 
         context.AddSingleton<IEcho, Echoer>();
+        var folder = context.DataDirectory;
+        context.AddSingleton(_ => new Marker(folder));
+        switch (behavior)
+        {
+            case "hosted" or "hosted-extra":
+                context.AddHostedService<Worker>();
+                break;
+            case "hosted-throw":
+                context.AddHostedService<ThrowingWorker>();
+                break;
+            case "hosted-block":
+                context.AddHostedService<BlockingWorker>();
+                break;
+            case "async-only":
+                context.AddSingleton(services => new AsyncOnly((Marker)services.GetService(typeof(Marker))!));
+                context.AddHostedService<NeedsAsyncOnly>();
+                break;
+        }
+
         context.AddToolType(behavior == "instance" ? typeof(InstanceTools) : typeof(FixtureTools));
-        if (behavior == "extra")
+        if (behavior is "extra" or "hosted-extra")
         {
             context.AddToolType(typeof(ExtraTools));
         }

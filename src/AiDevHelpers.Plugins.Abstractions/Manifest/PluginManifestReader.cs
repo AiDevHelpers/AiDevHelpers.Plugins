@@ -9,7 +9,7 @@ namespace AiDevHelpers.Plugins.Manifest;
 public static class PluginManifestReader
 {
     /// <summary>The newest plugin.xml schema version this build understands.</summary>
-    public const int SupportedSchemaVersion = 2;
+    public const int SupportedSchemaVersion = 3;
 
     private const string SchemaNamespace = "urn:aidevhelpers:plugin:1";
     private const string SchemaResource = "AiDevHelpers.Plugins.Manifest.plugin.xsd";
@@ -133,6 +133,28 @@ public static class PluginManifestReader
             errors.Add(new ManifestError("PLG117", $"{lost.Assembly} is not listed as a contract assembly."));
         }
 
+        var toolDetails = root.Element(N("Tools"))!.Elements(N("Tool"))
+            .Select(e => new ManifestTool(
+                (string)e.Attribute("Name")!,
+                (string?)e.Attribute("Category"),
+                e.Attribute("Danger") is { Value: not "None" } danger ? Enum.Parse<DangerLevel>(danger.Value) : null,
+                e.Attribute("DefaultMode") is { } mode ? Enum.Parse<ToolMode>(mode.Value) : null))
+            .ToList();
+        var settingsElement = root.Element(N("Settings"));
+        var capabilitiesElement = root.Element(N("Capabilities"));
+        var describesTools = root.Element(N("Tools"))!.Elements(N("Tool"))
+            .Any(e => e.Attribute("Category") is not null || e.Attribute("Danger") is not null || e.Attribute("DefaultMode") is not null);
+        if (schemaVersion < 3 && (settingsElement is not null || capabilitiesElement is not null || describesTools))
+        {
+            errors.Add(new ManifestError("PLG118", "Settings, capabilities and tool category, danger or default mode need SchemaVersion 3."));
+        }
+
+        var settings = ManifestSettings.Read(settingsElement, SchemaNamespace, errors);
+        var capabilities = capabilitiesElement?.Elements(N("Capability"))
+            .Select(e => Enum.Parse<PluginCapability>((string)e.Attribute("Name")!))
+            .Distinct()
+            .ToList() ?? [];
+
         if (errors.Count > 0)
         {
             return new ManifestResult(null, errors);
@@ -155,9 +177,12 @@ public static class PluginManifestReader
             ToEntry(assemblies.Element(N("Core"))!),
             ideAssemblies,
             assemblies.Elements(N("Library")).Select(ToEntry).ToList(),
-            root.Element(N("Tools"))!.Elements(N("Tool")).Select(e => (string)e.Attribute("Name")!).ToList(),
+            toolDetails.Select(t => t.Name).ToList(),
             dataEntries)
         {
+            ToolDetails = toolDetails,
+            Settings = settings,
+            Capabilities = capabilities,
             ContractAssemblies = contractAssemblies,
             Provides = provides,
             Requires = requires,

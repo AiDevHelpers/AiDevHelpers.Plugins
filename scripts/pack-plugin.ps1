@@ -18,7 +18,8 @@ try {
     # Assemblies the host already has; a plugin never ships these.
     $hostProvided = 'AiDevHelpers.Plugins.Abstractions.dll', 'ModelContextProtocol*.dll',
         'Microsoft.Extensions.DependencyInjection*.dll', 'Microsoft.Extensions.Configuration*.dll', 'Microsoft.Extensions.Logging*.dll',
-        'Microsoft.Extensions.Options*.dll', 'Microsoft.Extensions.Primitives.dll'
+        'Microsoft.Extensions.Options*.dll', 'Microsoft.Extensions.Primitives.dll',
+        'Microsoft.Extensions.Hosting.Abstractions.dll', 'Microsoft.Extensions.Diagnostics.Abstractions.dll', 'Microsoft.Extensions.FileProviders.Abstractions.dll'
 
     foreach ($file in 'plugin.xml', 'README.md', 'CHANGELOG.md') {
         if (-not (Test-Path (Join-Path $PluginFolder $file))) { throw "$file is missing from $PluginFolder." }

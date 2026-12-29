@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace AiDevHelpers.Plugins;
@@ -15,11 +15,21 @@ public interface IPluginContext
     /// <summary>The plugin's own data folder.</summary>
     string DataDirectory { get; }
 
-    /// <summary>The plugin's own configuration section.</summary>
-    IConfiguration Configuration { get; }
+    /// <summary>The settings plugin.xml declares. Also resolvable from the plugin's services.</summary>
+    IPluginSettings Settings { get; }
 
-    /// <summary>A logger factory whose output carries the plugin id.</summary>
+    /// <summary>
+    /// A logger factory whose every entry has the plugin id as its category and carries the id and version as scope. The plugin's services
+    /// also resolve ILogger&lt;T&gt;.
+    /// </summary>
     ILoggerFactory LoggerFactory { get; }
+
+    /// <summary>
+    /// Registers a service the host starts after Setup and stops when it unloads the plugin. A start or stop that throws or takes too long
+    /// is logged; the plugin's tools stay available.
+    /// </summary>
+    void AddHostedService<TService>()
+        where TService : class, IHostedService;
 
     /// <summary>Registers a class whose methods are MCP tools.</summary>
     void AddToolType(Type toolType);

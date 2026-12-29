@@ -7,7 +7,6 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
     <PackageReference Include="ModelContextProtocol.Core" />
-    <PackageReference Include="Microsoft.Extensions.Configuration" />
     <ProjectReference Include="..\AiDevHelpers.Plugins.Loader\AiDevHelpers.Plugins.Loader.csproj" />
     <AdditionalFiles Include="PublicAPI.Shipped.txt" />
     <AdditionalFiles Include="PublicAPI.Unshipped.txt" />

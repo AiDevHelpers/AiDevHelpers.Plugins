@@ -10,7 +10,7 @@ public sealed class ProviderPlugin : IMcpPlugin, IToolProvider
 
     public void Setup(IPluginContext context)
     {
-        if (context.Configuration["behavior"] != "forget")
+        if (context.Settings.Get<string>("behavior") != "forget")
         {
             context.ProvideContract<INotes, Notes>();
         }

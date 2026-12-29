@@ -45,6 +45,12 @@ Describe 'pack-plugin.ps1' {
         $r.Code | Should -Be 1
         $r.Output | Should -Match 'Stray\.dll'
     }
+    It 'leaves out the hosting assemblies the host provides' {
+        $case = New-Case
+        Copy-Item "$case\build\Fixture.Core.dll" "$case\build\Microsoft.Extensions.Hosting.Abstractions.dll"
+        $r = Invoke-Pack $case
+        $r.Code | Should -Be 0
+    }
     It 'fails without a README' {
         $case = New-Case
         Remove-Item "$case\source\README.md"

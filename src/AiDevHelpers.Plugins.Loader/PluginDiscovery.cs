@@ -154,6 +154,9 @@ public sealed class SkippedPlugin
     /// <summary>Why it is skipped.</summary>
     public SkipReason Reason { get; }
 
+    /// <summary>The fixed PLG2xx code of the reason.</summary>
+    public string Code => $"PLG{200 + (int)Reason}";
+
     /// <summary>Detail for the status page and the log.</summary>
     public string Message { get; }
 }

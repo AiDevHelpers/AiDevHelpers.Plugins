@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Plugin xmlns="urn:aidevhelpers:plugin:1" SchemaVersion="1" Id="acme.fixture" Name="Fixture" DisplayNameKey="Plugin_Name"
+<Plugin xmlns="urn:aidevhelpers:plugin:1" SchemaVersion="3" Id="acme.fixture" Name="Fixture" DisplayNameKey="Plugin_Name"
         Version="0.0.0" ApiVersion="1" Type="Other" IsIdeBased="false">
   <SupportedIdes />
   <Assemblies>
@@ -11,4 +11,5 @@
     <Tool Name="fixture_echo" />
   </Tools>
   <DataEntries />
+  <Settings><Setting Key="behavior" Kind="Text" Title="Behavior" Description="What the fixture does." /></Settings>
 </Plugin>

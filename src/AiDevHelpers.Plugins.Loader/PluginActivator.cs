@@ -3,8 +3,8 @@ using System.Reflection;
 using System.Runtime.Loader;
 using System.Text.Json;
 using AiDevHelpers.Plugins.Manifest;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol;
 using ModelContextProtocol.Server;
@@ -16,23 +16,32 @@ public sealed class PluginLoadOptions
 {
     /// <summary>Creates the options.</summary>
     /// <param name="dataRoot">The folder that holds each plugin's data folder.</param>
-    /// <param name="configurationFor">A plugin's own configuration section, by plugin id.</param>
     /// <param name="loggerFactory">The logger factory.</param>
-    public PluginLoadOptions(string dataRoot, Func<string, IConfiguration> configurationFor, ILoggerFactory loggerFactory)
+    public PluginLoadOptions(string dataRoot, ILoggerFactory loggerFactory)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(dataRoot);
-        ArgumentNullException.ThrowIfNull(configurationFor);
         ArgumentNullException.ThrowIfNull(loggerFactory);
         DataRoot = dataRoot;
-        ConfigurationFor = configurationFor;
         LoggerFactory = loggerFactory;
     }
 
     /// <summary>The folder that holds each plugin's data folder.</summary>
     public string DataRoot { get; }
 
-    /// <summary>A plugin's configuration section.</summary>
-    public Func<string, IConfiguration> ConfigurationFor { get; }
+    /// <summary>The stored setting values; without one every setting has its default.</summary>
+    public IPluginValueSource? Values { get; init; }
+
+    /// <summary>The repo of the call now running, or null outside a call.</summary>
+    public Func<string?> CurrentRepository { get; init; } = () => null;
+
+    /// <summary>Resolves secret keys; without one they read as unset.</summary>
+    public ISecretResolver? Secrets { get; init; }
+
+    /// <summary>A secret that takes longer reads as unset.</summary>
+    public TimeSpan SecretTimeout { get; init; } = TimeSpan.FromSeconds(10);
+
+    /// <summary>The time one hosted service start or stop, or disposing a plugin's services, may take.</summary>
+    public TimeSpan ServiceTimeout { get; init; } = TimeSpan.FromSeconds(10);
 
     /// <summary>The logger factory.</summary>
     public ILoggerFactory LoggerFactory { get; }
@@ -44,7 +53,9 @@ public sealed class PluginLoadOptions
     public IReadOnlyDictionary<string, string> ContractBindings { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
 
     /// <summary>True for a tool name a built-in or an earlier plugin already holds.</summary>
-    public Func<string, bool> IsToolNameTaken { get; init; } = _ => false;
+    public Func<string, bool> IsToolNameTaken { get => isToolNameTaken; init => isToolNameTaken = value; }
+
+    private Func<string, bool> isToolNameTaken = _ => false;
 
     /// <summary>
     /// Asked before every contract call; false refuses it. It may block while the host asks the person. For a dangerous method the
@@ -62,7 +73,11 @@ public sealed class PluginLoadOptions
     public TimeSpan SetupBudget { get; init; } = TimeSpan.FromSeconds(1);
 
     internal PluginLoadOptions WithTakenNames(Func<string, bool> taken)
-        => new(DataRoot, ConfigurationFor, LoggerFactory) { ActiveIde = ActiveIde, IsToolNameTaken = taken, SetupBudget = SetupBudget, ContractBindings = ContractBindings, AllowContractCall = AllowContractCall, ApproveOperation = ApproveOperation, Clock = Clock };
+    {
+        var copy = (PluginLoadOptions)MemberwiseClone();
+        copy.isToolNameTaken = taken;
+        return copy;
+    }
 }
 
 /// <summary>A plugin that loaded. Disposing it releases its services and unloads its assemblies.</summary>
@@ -71,11 +86,16 @@ public sealed class LoadedPlugin : IDisposable
     private readonly ServiceProvider services;
     private readonly AssemblyLoadContext? context;
 
-    internal LoadedPlugin(PluginInfo info, ServiceProvider services, AssemblyLoadContext? context, IReadOnlyList<Type> toolTypes, IReadOnlyList<ToolDescriptor> tools, bool isSlow, string dataDirectory)
+    private readonly PluginServices lifetime;
+    private readonly PluginSettings settings;
+
+    internal LoadedPlugin(PluginInfo info, ServiceProvider services, PluginServices lifetime, PluginSettings settings, AssemblyLoadContext? context, IReadOnlyList<Type> toolTypes, IReadOnlyList<ToolDescriptor> tools, bool isSlow, string dataDirectory)
     {
         DataDirectory = dataDirectory;
         Info = info;
         this.services = services;
+        this.lifetime = lifetime;
+        this.settings = settings;
         this.context = context;
         ToolTypes = toolTypes;
         Tools = tools;
@@ -100,6 +120,12 @@ public sealed class LoadedPlugin : IDisposable
 
     /// <summary>True when Setup ran over the budget.</summary>
     public bool IsSlow { get; }
+
+    internal void StartServices()
+    {
+        settings.Watch();
+        lifetime.Start();
+    }
 
     /// <summary>One MCP tool per registered method; instances are built from the plugin's own provider.</summary>
     public IReadOnlyList<McpServerTool> CreateTools()
@@ -128,7 +154,8 @@ public sealed class LoadedPlugin : IDisposable
             contract.Unload();
         }
 
-        services.Dispose();
+        lifetime.Dispose();
+        settings.Dispose();
         context?.Unload();
     }
 }
@@ -234,13 +261,20 @@ public static class PluginActivator
 
         var started = Start((IMcpPlugin)Activator.CreateInstance(entryPoints[0])!, manifest, options, context, contracts, provided);
         provider = null;
-        return started.Plugin is null ? Skip(plugin, started.Reason, started.Message) : new LoadResult(started.Plugin, null);
+        if (started.Plugin is null)
+        {
+            return Skip(plugin, started.Reason, started.Message);
+        }
+
+        started.Plugin.StartServices();
+        return new LoadResult(started.Plugin, null);
     }
 
     /// <summary>
     /// The rules every plugin passes once it has an instance: identity, Setup, the tool match and taken names. The test host runs the same
     /// method. Setup's exceptions reach the caller.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The loaded plugin owns them; before it exists they hold nothing to release.")]
     internal static (LoadedPlugin? Plugin, SkipReason Reason, string Message) Start(IMcpPlugin instance, PluginManifest manifest, PluginLoadOptions options, AssemblyLoadContext? context, ContractHost? contracts = null, List<SharedContract>? provided = null, Action<Action<Type, Func<object>>>? extra = null)
     {
         if (!string.Equals(instance.Info.Id, manifest.Id, StringComparison.Ordinal))
@@ -254,7 +288,10 @@ public static class PluginActivator
         }
 
         var dataDirectory = CreateDataFolder(options.DataRoot, manifest);
-        var registrar = new PluginContext(manifest.Id, dataDirectory, options.ConfigurationFor(manifest.Id), options.LoggerFactory);
+        var logging = new PluginLoggerFactory(options.LoggerFactory, manifest.Id, manifest.Version);
+        var logger = logging.CreateLogger(manifest.Id);
+        var settings = new PluginSettings(manifest.Id, manifest.Settings, options.Values, options.CurrentRepository, options.Secrets, options.SecretTimeout, logger);
+        var registrar = new PluginContext(manifest.Id, dataDirectory, settings, logging);
         var watch = Stopwatch.StartNew();
         instance.Setup(registrar);
         var isSlow = watch.Elapsed > options.SetupBudget;
@@ -304,7 +341,8 @@ public static class PluginActivator
 
 
         contracts?.Publish(provided ?? []);
-        var loaded = new LoadedPlugin(instance.Info, services, context, registrar.ToolTypes, tools, isSlow, dataDirectory) { Contracts = provided ?? [] };
+        var lifetime = new PluginServices(services, registrar.HostedTypes, options.ServiceTimeout, logger);
+        var loaded = new LoadedPlugin(instance.Info, services, lifetime, settings, context, registrar.ToolTypes, tools, isSlow, dataDirectory) { Contracts = provided ?? [] };
         return (loaded, default, string.Empty);
     }
 
@@ -365,7 +403,7 @@ public static class PluginActivator
     private static LoadResult Skip(VerifiedPlugin plugin, SkipReason reason, string message)
         => new(null, new SkippedPlugin(plugin.Discovered.Folder, plugin.Discovered.Source, reason, message));
 
-    private sealed class PluginContext(string pluginId, string dataDirectory, IConfiguration configuration, ILoggerFactory loggerFactory) : IPluginContext
+    private sealed class PluginContext(string pluginId, string dataDirectory, IPluginSettings settings, ILoggerFactory loggerFactory) : IPluginContext
     {
         private readonly ServiceCollection collection = new();
         private readonly List<Type> toolTypes = [];
@@ -374,7 +412,16 @@ public static class PluginActivator
 
         public string DataDirectory => dataDirectory;
 
-        public IConfiguration Configuration => configuration;
+        public IPluginSettings Settings => settings;
+
+        public List<Type> HostedTypes { get; } = [];
+
+        public void AddHostedService<TService>()
+            where TService : class, IHostedService
+        {
+            collection.AddSingleton<TService>();
+            HostedTypes.Add(typeof(TService));
+        }
 
         public ILoggerFactory LoggerFactory => loggerFactory;
 
@@ -407,11 +454,12 @@ public static class PluginActivator
             where TService : class
             => collection.AddSingleton(factory);
 
-        /// <summary>The plugin's own provider. The only host services in it are the logger factory and its configuration.</summary>
+        /// <summary>The plugin's own provider. The only host services in it are the logger factory and its settings.</summary>
         public ServiceProvider Build()
         {
             collection.AddSingleton(loggerFactory);
-            collection.AddSingleton(configuration);
+            collection.AddSingleton(typeof(ILogger<>), typeof(Logger<>));
+            collection.AddSingleton(settings);
             return collection.BuildServiceProvider();
         }
     }

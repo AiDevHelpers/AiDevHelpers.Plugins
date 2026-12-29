@@ -11,6 +11,7 @@
     <ProjectReference Include="..\AiDevHelpers.Plugins.Abstractions\AiDevHelpers.Plugins.Abstractions.csproj" />
     <ProjectReference Include="..\AiDevHelpers.Plugins.Approvals\AiDevHelpers.Plugins.Approvals.csproj" />
     <InternalsVisibleTo Include="AiDevHelpers.Plugins.Testing" />
+    <InternalsVisibleTo Include="AiDevHelpers.Plugins.Loader.Tests" />
     <AdditionalFiles Include="PublicAPI.Shipped.txt" />
     <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
   </ItemGroup>

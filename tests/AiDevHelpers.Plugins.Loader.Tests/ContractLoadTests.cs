@@ -1,7 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.Loader;
 using System.Security.Cryptography;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
@@ -38,13 +37,14 @@ public sealed class ContractLoadTests : IDisposable
         File.WriteAllText(Path.Combine(folder, "README.md"), "# " + name);
         var contract = name == "Provider" || ownContract ? $"<Contract {Copy("Fixture.Contracts.dll")}/>" : string.Empty;
         File.WriteAllText(Path.Combine(folder, "plugin.xml"), $"""
-            <Plugin xmlns="urn:aidevhelpers:plugin:1" SchemaVersion="2" Id="acme.{name.ToLowerInvariant()}" Name="{name}" DisplayNameKey="Plugin_Name"
+            <Plugin xmlns="urn:aidevhelpers:plugin:1" SchemaVersion="3" Id="acme.{name.ToLowerInvariant()}" Name="{name}" DisplayNameKey="Plugin_Name"
                     Version="1.0.0" ApiVersion="1" Type="Other" IsIdeBased="false">
               <SupportedIdes />
               <Assemblies><Common {Copy("Fixture.Common.dll")}/><Core {Copy($"Fixture.{name}.dll")}/>{contract}</Assemblies>
               <Tools><Tool Name="{tool}" /></Tools>
               <DataEntries />
               {declarations}
+              {BehaviorValues.Settings}
             </Plugin>
             """);
     }
@@ -65,9 +65,9 @@ public sealed class ContractLoadTests : IDisposable
         new Allowed(),
         new PluginLoadOptions(
             Path.Combine(temp, "data"),
-            _ => new ConfigurationBuilder().AddInMemoryCollection([new("behavior", behavior)]).Build(),
             NullLoggerFactory.Instance)
         {
+            Values = new BehaviorValues(behavior),
             AllowContractCall = _ => available,
             Clock = clock,
             ApproveOperation = (request, _) =>
