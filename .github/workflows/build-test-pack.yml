@@ -11,6 +11,10 @@ on:
       configuration:
         type: string
         default: "Release"
+      plugins-version:
+        type: string
+        default: ""
+        description: Plugin packages to download from that release into feed/ (the caller has scripts/get-plugin-packages.ps1)
 
 jobs:
   build:
@@ -28,6 +32,12 @@ jobs:
         shell: bash
         run: |
           if [ -n "$(find . -name '*.csproj' -not -path './external/*' | head -1)" ]; then echo "found=true" >> "$GITHUB_OUTPUT"; else echo "found=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Get plugin packages
+        if: inputs.plugins-version != ''
+        shell: pwsh
+        env:
+          PLUGINS_VERSION: ${{ inputs.plugins-version }}
+        run: ./scripts/get-plugin-packages.ps1 -Version $env:PLUGINS_VERSION -Destination feed -NoPause
       - name: Restore
         if: steps.has.outputs.found == 'true'
         run: dotnet restore
@@ -37,6 +47,31 @@ jobs:
       - name: Test
         if: steps.has.outputs.found == 'true'
         run: dotnet test --no-build -c ${{ inputs.configuration }}
+      - name: Validate the plugin zips
+        if: inputs.plugins-version != ''
+        shell: pwsh
+        env:
+          PLUGINS_VERSION: ${{ inputs.plugins-version }}
+        run: |
+          dotnet tool install AiDevHelpers.Plugins.Cli --tool-path "$env:RUNNER_TEMP/plugins" --version $env:PLUGINS_VERSION
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $zips = @(Get-ChildItem artifacts -Filter *.zip)
+          # A plugin that requires a contract is verified against the other plugins of the repo.
+          function Get-Providers([string]$name) {
+            foreach ($other in $zips) {
+              if (($other.BaseName -replace '-\d.*$', '') -ne $name) { '--provider'; $other.FullName }
+            }
+          }
+          foreach ($zip in $zips) {
+            $providers = @(Get-Providers ($zip.BaseName -replace '-\d.*$', ''))
+            & "$env:RUNNER_TEMP/plugins/plugins" validate $zip.FullName @providers
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+          foreach ($core in Get-ChildItem src -Recurse -Filter *.Core.csproj) {
+            $providers = @(Get-Providers ($core.BaseName -replace '\.Core$', ''))
+            & "$env:RUNNER_TEMP/plugins/plugins" dev $core.FullName @providers
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
       - name: Pack
         if: steps.has.outputs.found == 'true'
         run: dotnet pack --no-build -c ${{ inputs.configuration }} -o artifacts
@@ -44,5 +79,7 @@ jobs:
         if: steps.has.outputs.found == 'true'
         with:
           name: packages
-          path: artifacts/*.nupkg
+          path: |
+            artifacts/*.nupkg
+            artifacts/*.zip
           if-no-files-found: ignore

@@ -1,0 +1,17 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- The one place the plugin packages' version is set; CI passes the same one to the download. -->
+    <AiDevHelpersPluginsVersion Condition="'$(AiDevHelpersPluginsVersion)' == ''">PLUGINS_VERSION</AiDevHelpersPluginsVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="AiDevHelpers.Plugins.Abstractions" Version="$(AiDevHelpersPluginsVersion)" />
+    <PackageVersion Include="AiDevHelpers.Plugins.Loader" Version="$(AiDevHelpersPluginsVersion)" />
+    <PackageVersion Include="AiDevHelpers.Plugins.Sdk" Version="$(AiDevHelpersPluginsVersion)" />
+    <PackageVersion Include="AiDevHelpers.Plugins.Testing" Version="$(AiDevHelpersPluginsVersion)" />
+    <PackageVersion Include="ModelContextProtocol.Core" Version="2.4.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+  </ItemGroup>
+</Project>

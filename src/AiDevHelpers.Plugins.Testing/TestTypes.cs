@@ -18,8 +18,9 @@ public sealed class PluginSetupException : Exception
 /// <summary>One thing a plugin logged.</summary>
 public sealed class PluginLogEntry
 {
-    internal PluginLogEntry(LogLevel level, string category, string message, Exception? exception)
+    internal PluginLogEntry(LogLevel level, string category, string message, Exception? exception, IReadOnlyDictionary<string, object?> scopes)
     {
+        Scopes = scopes;
         Level = level;
         Category = category;
         Message = message;
@@ -37,15 +38,19 @@ public sealed class PluginLogEntry
 
     /// <summary>The exception, if any.</summary>
     public Exception? Exception { get; }
+
+    /// <summary>The named values of the scopes around it, for example PluginId and PluginVersion.</summary>
+    public IReadOnlyDictionary<string, object?> Scopes { get; }
 }
 
 internal sealed class CapturingLoggerFactory : ILoggerFactory
 {
     private readonly ConcurrentQueue<PluginLogEntry> entries = new();
+    private readonly LoggerExternalScopeProvider scopes = new();
 
     public IReadOnlyList<PluginLogEntry> Entries => [.. entries];
 
-    public ILogger CreateLogger(string categoryName) => new Logger(categoryName, entries);
+    public ILogger CreateLogger(string categoryName) => new Logger(categoryName, entries, scopes);
 
     public void AddProvider(ILoggerProvider provider)
     {
@@ -57,14 +62,26 @@ internal sealed class CapturingLoggerFactory : ILoggerFactory
         // Nothing to release.
     }
 
-    private sealed class Logger(string category, ConcurrentQueue<PluginLogEntry> entries) : ILogger
+    private sealed class Logger(string category, ConcurrentQueue<PluginLogEntry> entries, LoggerExternalScopeProvider scopes) : ILogger
     {
         public IDisposable? BeginScope<TState>(TState state)
-            where TState : notnull => null;
+            where TState : notnull => scopes.Push(state);
 
         public bool IsEnabled(LogLevel logLevel) => logLevel != LogLevel.None;
 
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
-            => entries.Enqueue(new PluginLogEntry(logLevel, category, formatter(state, exception), exception));
+        {
+            var values = new Dictionary<string, object?>(StringComparer.Ordinal);
+            scopes.ForEachScope(
+                (scope, all) =>
+                {
+                    foreach (var (name, value) in scope as IEnumerable<KeyValuePair<string, object>> ?? [])
+                    {
+                        all[name] = value;
+                    }
+                },
+                values);
+            entries.Enqueue(new PluginLogEntry(logLevel, category, formatter(state, exception), exception, values));
+        }
     }
 }

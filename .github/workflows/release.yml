@@ -27,8 +27,22 @@ jobs:
     needs: guard
     uses: ./.github/workflows/build-test-pack.yml
 
-  publish:
+  # The dry run checks the same asset list the release would carry.
+  assets:
     needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: packages
+      - name: Check the asset list
+        shell: pwsh
+        run: ./scripts/check-release-assets.ps1 -Folder packages -NoPause
+
+  publish:
+    needs: assets
     if: ${{ inputs.publish && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:

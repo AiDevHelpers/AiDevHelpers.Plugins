@@ -38,6 +38,88 @@
     <xs:restriction base="xs:string"><xs:enumeration value="CreateEmpty" /><xs:enumeration value="RunRebuildStep" /><xs:enumeration value="RegenerateKey" /><xs:enumeration value="AskUser" /></xs:restriction>
   </xs:simpleType>
 
+  <xs:simpleType name="DangerName">
+    <xs:restriction base="xs:string"><xs:enumeration value="Low" /><xs:enumeration value="High" /><xs:enumeration value="Critical" /></xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ToolDanger">
+    <xs:restriction base="xs:string"><xs:enumeration value="None" /><xs:enumeration value="Low" /><xs:enumeration value="High" /><xs:enumeration value="Critical" /></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="ModeName">
+    <xs:restriction base="xs:string"><xs:enumeration value="Allow" /><xs:enumeration value="Request" /><xs:enumeration value="Deny" /></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="SettingKey">
+    <xs:restriction base="xs:string"><xs:pattern value="[A-Za-z][A-Za-z0-9_.-]{0,63}" /></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="SettingKindName">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Toggle" /><xs:enumeration value="Text" /><xs:enumeration value="Number" /><xs:enumeration value="Dropdown" />
+      <xs:enumeration value="MultiSelect" /><xs:enumeration value="List" /><xs:enumeration value="Path" /><xs:enumeration value="Secret" />
+      <xs:enumeration value="Button" /><xs:enumeration value="Label" /><xs:enumeration value="Link" /><xs:enumeration value="Object" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="ScopeName">
+    <xs:restriction base="xs:string"><xs:enumeration value="GlobalOnly" /><xs:enumeration value="RepoOnly" /><xs:enumeration value="GlobalAndRepo" /></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="SurfaceName">
+    <xs:restriction base="xs:string"><xs:enumeration value="Tray" /><xs:enumeration value="VisualStudio" /><xs:enumeration value="VsCode" /><xs:enumeration value="Cli" /></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="SurfaceList">
+    <xs:list itemType="SurfaceName" />
+  </xs:simpleType>
+  <xs:simpleType name="SecurityName">
+    <xs:restriction base="xs:string"><xs:enumeration value="None" /><xs:enumeration value="GlobalOnly" /><xs:enumeration value="TightenOnly" /></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="RepoRuleName">
+    <xs:restriction base="xs:string"><xs:enumeration value="GlobalOnly" /><xs:enumeration value="TightenOnly" /></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="ActionKindName">
+    <xs:restriction base="xs:string"><xs:enumeration value="Invoke" /><xs:enumeration value="Navigate" /></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="CapabilityName">
+    <xs:restriction base="xs:string"><xs:enumeration value="Process" /><xs:enumeration value="Network" /><xs:enumeration value="FilesOutsideData" /></xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="SettingDefinition">
+    <xs:sequence>
+      <xs:element name="Choice" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="Value" type="xs:string" use="required" />
+          <xs:attribute name="Title" type="xs:string" use="required" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="VisibleWhen" minOccurs="0">
+        <xs:complexType>
+          <xs:attribute name="Key" type="SettingKey" use="required" />
+          <xs:attribute name="Value" type="xs:string" use="required" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="Action" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="Id" type="SettingKey" use="required" />
+          <xs:attribute name="Kind" type="ActionKindName" use="required" />
+          <xs:attribute name="Title" type="xs:string" use="required" />
+          <xs:attribute name="Description" type="xs:string" use="required" />
+          <xs:attribute name="Danger" type="ToolDanger" default="None" />
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="Key" type="SettingKey" use="required" />
+    <xs:attribute name="Kind" type="SettingKindName" use="required" />
+    <xs:attribute name="Title" type="xs:string" use="required" />
+    <xs:attribute name="Description" type="xs:string" use="required" />
+    <xs:attribute name="Default" type="xs:string" />
+    <xs:attribute name="Scope" type="ScopeName" default="GlobalOnly" />
+    <xs:attribute name="Min" type="xs:double" />
+    <xs:attribute name="Max" type="xs:double" />
+    <xs:attribute name="Group" type="xs:string" />
+    <xs:attribute name="Order" type="xs:int" default="0" />
+    <xs:attribute name="Advanced" type="xs:boolean" default="false" />
+    <xs:attribute name="Reloadable" type="xs:boolean" default="true" />
+    <xs:attribute name="Surfaces" type="SurfaceList" />
+    <xs:attribute name="Security" type="SecurityName" default="None" />
+  </xs:complexType>
+
   <xs:complexType name="AssemblyRef">
     <xs:attribute name="File" type="FileName" use="required" />
     <xs:attribute name="Sha256" type="Sha256Hex" use="required" />
@@ -61,6 +143,7 @@
               <xs:element name="Core" type="AssemblyRef" />
               <xs:element name="IdeAssembly" type="IdeAssemblyRef" minOccurs="0" maxOccurs="unbounded" />
               <xs:element name="Library" type="AssemblyRef" minOccurs="0" maxOccurs="unbounded" />
+              <xs:element name="Contract" type="AssemblyRef" minOccurs="0" maxOccurs="unbounded" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
@@ -68,7 +151,12 @@
           <xs:complexType>
             <xs:sequence>
               <xs:element name="Tool" minOccurs="0" maxOccurs="unbounded">
-                <xs:complexType><xs:attribute name="Name" type="ToolName" use="required" /></xs:complexType>
+                <xs:complexType>
+                  <xs:attribute name="Name" type="ToolName" use="required" />
+                  <xs:attribute name="Category" type="PluginId" />
+                  <xs:attribute name="Danger" type="ToolDanger" />
+                  <xs:attribute name="DefaultMode" type="ModeName" />
+                </xs:complexType>
               </xs:element>
             </xs:sequence>
           </xs:complexType>
@@ -82,6 +170,92 @@
                   <xs:attribute name="Kind" type="EntryKind" use="required" />
                   <xs:attribute name="Rebuild" type="RebuildAction" use="required" />
                 </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Provides" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Contract" minOccurs="1" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="Id" type="PluginId" use="required" />
+                  <xs:attribute name="Version" type="VersionText" use="required" />
+                  <xs:attribute name="Assembly" type="FileName" use="required" />
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Requires" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Contract" minOccurs="1" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="Id" type="PluginId" use="required" />
+                  <xs:attribute name="Range" type="VersionText" use="required" />
+                  <xs:attribute name="Optional" type="xs:boolean" default="false" />
+                  <xs:attribute name="MaxLevel" type="DangerName" />
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Settings" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence><xs:element name="Setting" type="SettingDefinition" minOccurs="0" maxOccurs="unbounded" /></xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Pages" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Page" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="Section" minOccurs="0" maxOccurs="unbounded">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="SettingRef" minOccurs="0" maxOccurs="unbounded">
+                            <xs:complexType><xs:attribute name="Key" type="SettingKey" use="required" /></xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                        <xs:attribute name="Id" type="SettingKey" use="required" />
+                        <xs:attribute name="Title" type="xs:string" use="required" />
+                        <xs:attribute name="Order" type="xs:int" default="0" />
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                  <xs:attribute name="Id" type="SettingKey" use="required" />
+                  <xs:attribute name="Title" type="xs:string" use="required" />
+                  <xs:attribute name="Order" type="xs:int" default="0" />
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="PolicyItems" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="PolicyItem" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="Id" type="SettingKey" use="required" />
+                  <xs:attribute name="Title" type="xs:string" use="required" />
+                  <xs:attribute name="Description" type="xs:string" use="required" />
+                  <xs:attribute name="DefaultMode" type="ModeName" use="required" />
+                  <xs:attribute name="Danger" type="ToolDanger" use="required" />
+                  <xs:attribute name="Security" type="RepoRuleName" default="GlobalOnly" />
+                  <xs:attribute name="Tools" type="xs:string" />
+                  <xs:attribute name="Contracts" type="xs:string" />
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Capabilities" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Capability" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType><xs:attribute name="Name" type="CapabilityName" use="required" /></xs:complexType>
               </xs:element>
             </xs:sequence>
           </xs:complexType>

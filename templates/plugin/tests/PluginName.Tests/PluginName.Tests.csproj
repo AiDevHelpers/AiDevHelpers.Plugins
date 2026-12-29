@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!--#if (submodule) -->
+    <ProjectReference Include="..\..\external\Plugins\src\AiDevHelpers.Plugins.Testing\AiDevHelpers.Plugins.Testing.csproj" />
+    <!--#else
+    <PackageReference Include="AiDevHelpers.Plugins.Loader" />
+    <PackageReference Include="AiDevHelpers.Plugins.Testing" />
+    #endif -->
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <ProjectReference Include="..\..\src\PluginName.Core\PluginName.Core.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="Manifest" Value="$(MSBuildThisFileDirectory)..\..\src\PluginName.Core\obj\$(Configuration)\net10.0\plugin\PluginName\plugin.xml" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="src/PluginName.Common/PluginName.Common.csproj" />
+  <Project Path="src/PluginName.Core/PluginName.Core.csproj" />
+  <!--#if (hasIde) -->
+  <Project Path="src/PluginName.Ide/PluginName.Ide.csproj" />
+  <!--#endif -->
+  <Project Path="tests/PluginName.Smoke/PluginName.Smoke.csproj" />
+  <Project Path="tests/PluginName.Tests/PluginName.Tests.csproj" />
+</Solution>

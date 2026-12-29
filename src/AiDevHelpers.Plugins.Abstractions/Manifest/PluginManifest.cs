@@ -86,6 +86,30 @@ public sealed class PluginManifest
     /// <summary>The publisher-prefixed id (also the policy category).</summary>
     public string Id { get; }
 
+    /// <summary>The contract assemblies the package ships.</summary>
+    public IReadOnlyList<AssemblyEntry> ContractAssemblies { get; internal init; } = [];
+
+    /// <summary>The contracts this plugin implements for others.</summary>
+    public IReadOnlyList<ProvidedContract> Provides { get; internal init; } = [];
+
+    /// <summary>Each tool with what plugin.xml says about it, in the order of <see cref="Tools"/>.</summary>
+    public IReadOnlyList<ManifestTool> ToolDetails { get; internal init; } = [];
+
+    /// <summary>The settings in the plugin's own section.</summary>
+    public IReadOnlyList<Settings.SettingDescriptor> Settings { get; internal init; } = [];
+
+    /// <summary>The settings pages the plugin declares.</summary>
+    public IReadOnlyList<Settings.PageDescriptor> Pages { get; internal init; } = [];
+
+    /// <summary>The policy rows the plugin declares.</summary>
+    public IReadOnlyList<Settings.PolicyItemDescriptor> PolicyItems { get; internal init; } = [];
+
+    /// <summary>What the plugin says it does outside its own process memory and data folder.</summary>
+    public IReadOnlyList<PluginCapability> Capabilities { get; internal init; } = [];
+
+    /// <summary>The contracts this plugin calls.</summary>
+    public IReadOnlyList<RequiredContract> Requires { get; internal init; } = [];
+
     /// <summary>The folder name.</summary>
     public string Name { get; }
 

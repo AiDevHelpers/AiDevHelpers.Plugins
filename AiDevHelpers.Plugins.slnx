@@ -2,15 +2,28 @@
   <Folder Name="/src/">
     <Project Path="src/AiDevHelpers.Plugins.Abstractions/AiDevHelpers.Plugins.Abstractions.csproj" />
     <Project Path="src/AiDevHelpers.Plugins.Approvals/AiDevHelpers.Plugins.Approvals.csproj" />
+    <Project Path="src/AiDevHelpers.Plugins.Cli/AiDevHelpers.Plugins.Cli.csproj" />
+    <Project Path="src/AiDevHelpers.Plugins.ContractProxy/AiDevHelpers.Plugins.ContractProxy.csproj" />
     <Project Path="src/AiDevHelpers.Plugins.Loader/AiDevHelpers.Plugins.Loader.csproj" />
+    <Project Path="src/AiDevHelpers.Plugins.ManifestTool/AiDevHelpers.Plugins.ManifestTool.csproj" />
+    <Project Path="src/AiDevHelpers.Plugins.Sdk/AiDevHelpers.Plugins.Sdk.csproj" />
     <Project Path="src/AiDevHelpers.Plugins.Testing/AiDevHelpers.Plugins.Testing.csproj" />
+  </Folder>
+  <Folder Name="/templates/">
+    <Project Path="templates/AiDevHelpers.Plugins.Templates.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AiDevHelpers.Plugins.Abstractions.Tests/AiDevHelpers.Plugins.Abstractions.Tests.csproj" />
     <Project Path="tests/AiDevHelpers.Plugins.Approvals.Tests/AiDevHelpers.Plugins.Approvals.Tests.csproj" />
     <Project Path="tests/AiDevHelpers.Plugins.Loader.Tests/AiDevHelpers.Plugins.Loader.Tests.csproj" />
+    <Project Path="tests/AiDevHelpers.Plugins.Sdk.Tests/AiDevHelpers.Plugins.Sdk.Tests.csproj" />
+    <Project Path="tests/Fixtures/Fixture.Authored/Fixture.Authored.csproj" />
     <Project Path="tests/AiDevHelpers.Plugins.Testing.Tests/AiDevHelpers.Plugins.Testing.Tests.csproj" />
     <Project Path="tests/Fixtures/Fixture.Common/Fixture.Common.csproj" />
+    <Project Path="tests/Fixtures/Fixture.Consumer/Fixture.Consumer.csproj" />
+    <Project Path="tests/Fixtures/Fixture.Contracts/Fixture.Contracts.csproj" />
+    <Project Path="tests/Fixtures/Fixture.Contracts11/Fixture.Contracts11.csproj" />
+    <Project Path="tests/Fixtures/Fixture.Provider/Fixture.Provider.csproj" />
     <Project Path="tests/Fixtures/Fixture.Core/Fixture.Core.csproj" />
     <Project Path="tests/Fixtures/Fixture.ExtLib/Fixture.ExtLib.csproj" />
   </Folder>

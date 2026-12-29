@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PluginCommonAssembly>PluginName.Common.dll</PluginCommonAssembly>
+    <PluginVersion>1.0.0</PluginVersion>
+    <PluginPackageDir>$(MSBuildThisFileDirectory)..\..\artifacts</PluginPackageDir>
+    <!--#if (submodule) -->
+    <PluginManifestTool>$(MSBuildThisFileDirectory)..\..\external\Plugins\src\AiDevHelpers.Plugins.ManifestTool\bin\$(Configuration)\net10.0\AiDevHelpers.Plugins.ManifestTool.dll</PluginManifestTool>
+    <!--#endif -->
+  </PropertyGroup>
+  <ItemGroup>
+    <!--#if (submodule) -->
+    <ProjectReference Include="..\..\external\Plugins\src\AiDevHelpers.Plugins.Abstractions\AiDevHelpers.Plugins.Abstractions.csproj" />
+    <ProjectReference Include="..\..\external\Plugins\src\AiDevHelpers.Plugins.Sdk\AiDevHelpers.Plugins.Sdk.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" UndefineProperties="TargetFramework" />
+    <ProjectReference Include="..\..\external\Plugins\src\AiDevHelpers.Plugins.ManifestTool\AiDevHelpers.Plugins.ManifestTool.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <!--#else
+    <PackageReference Include="AiDevHelpers.Plugins.Abstractions" />
+    <PackageReference Include="AiDevHelpers.Plugins.Sdk" PrivateAssets="all" />
+    #endif -->
+    <PackageReference Include="ModelContextProtocol.Core" />
+    <ProjectReference Include="..\PluginName.Common\PluginName.Common.csproj" />
+    <!--#if (hasIde) -->
+    <ProjectReference Include="..\PluginName.Ide\PluginName.Ide.csproj" />
+    <PluginIdeAssembly Include="PluginName.Ide.dll" Ide="PLUGIN_IDE" />
+    <!--#endif -->
+  </ItemGroup>
+  <!--#if (submodule) -->
+  <Import Project="..\..\external\Plugins\src\AiDevHelpers.Plugins.Sdk\buildTransitive\AiDevHelpers.Plugins.Sdk.targets" />
+  <!--#endif -->
+</Project>

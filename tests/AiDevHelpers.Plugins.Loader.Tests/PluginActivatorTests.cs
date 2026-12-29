@@ -1,6 +1,5 @@
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
@@ -38,7 +37,7 @@ public sealed class PluginActivatorTests : IDisposable
         var ides = ideBased ? "<Ide>VsCode</Ide>" : string.Empty;
         var ideAssembly = ideBased ? $"<IdeAssembly Ide=\"VsCode\" File=\"Fixture.Common.dll\" Sha256=\"{common}\" />" : string.Empty;
         File.WriteAllText(Path.Combine(folder, "plugin.xml"), $"""
-            <Plugin xmlns="urn:aidevhelpers:plugin:1" SchemaVersion="1" Id="{id}" Name="Fixture" DisplayNameKey="Plugin_Name"
+            <Plugin xmlns="urn:aidevhelpers:plugin:1" SchemaVersion="3" Id="{id}" Name="Fixture" DisplayNameKey="Plugin_Name"
                     Version="1.0.0" ApiVersion="1" Type="Other" IsIdeBased="{(ideBased ? "true" : "false")}" FallbackBehavior="{fallback}">
               <SupportedIdes>{ides}</SupportedIdes>
               <Assemblies>
@@ -49,6 +48,7 @@ public sealed class PluginActivatorTests : IDisposable
               </Assemblies>
               <Tools>{tools}</Tools>
               <DataEntries><Entry Name="cache" Kind="Cache" Rebuild="CreateEmpty" /></DataEntries>
+              {BehaviorValues.Settings}
             </Plugin>
             """);
         var discovered = Assert.Single(PluginDiscovery.Discover([new PluginRoot(Path.Combine(temp, "plugins"), PluginSource.BuiltIn)], safeMode: false).Plugins);
@@ -58,9 +58,9 @@ public sealed class PluginActivatorTests : IDisposable
     private PluginLoadOptions Options(string behavior = "", Func<string, bool>? taken = null, TimeSpan? budget = null)
         => new(
             Path.Combine(temp, "data"),
-            _ => new ConfigurationBuilder().AddInMemoryCollection([new("behavior", behavior)]).Build(),
             NullLoggerFactory.Instance)
         {
+            Values = new BehaviorValues(behavior),
             IsToolNameTaken = taken ?? (_ => false),
             SetupBudget = budget ?? TimeSpan.FromSeconds(1),
         };

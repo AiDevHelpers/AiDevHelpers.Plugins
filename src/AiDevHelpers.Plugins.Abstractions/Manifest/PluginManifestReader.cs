@@ -9,7 +9,7 @@ namespace AiDevHelpers.Plugins.Manifest;
 public static class PluginManifestReader
 {
     /// <summary>The newest plugin.xml schema version this build understands.</summary>
-    public const int SupportedSchemaVersion = 1;
+    public const int SupportedSchemaVersion = 3;
 
     private const string SchemaNamespace = "urn:aidevhelpers:plugin:1";
     private const string SchemaResource = "AiDevHelpers.Plugins.Manifest.plugin.xsd";
@@ -33,13 +33,34 @@ public static class PluginManifestReader
             return Failed("PLG100", $"plugin.xml is not well-formed XML: {exception.Message}");
         }
 
+        // The validator only warns about an element the schema does not declare, so the root is checked here.
+        if (document.Root!.Name != XName.Get("Plugin", SchemaNamespace))
+        {
+            return Failed("PLG101", "plugin.xml does not match the schema: the root element must be Plugin.");
+        }
+
+        // A newer schema is named before the old schema rejects what it does not know.
+        if (int.TryParse((string?)document.Root.Attribute("SchemaVersion"), NumberStyles.None, CultureInfo.InvariantCulture, out var declared)
+            && declared > SupportedSchemaVersion)
+        {
+            return Failed("PLG102", $"plugin.xml uses schema version {declared}; this host reads up to {SupportedSchemaVersion}.");
+        }
+
         document.Validate(Schemas.Value, (_, e) => errors.Add(new ManifestError("PLG101", $"plugin.xml does not match the schema: {e.Message}")));
         if (errors.Count > 0)
         {
             return new ManifestResult(null, errors);
         }
 
-        return Build(document.Root!, errors);
+        try
+        {
+            return Build(document.Root!, errors);
+        }
+        catch (Exception exception) when (exception is FormatException or OverflowException or ArgumentException)
+        {
+            // The schema limits the shape of a number, not its size.
+            return Failed("PLG103", $"plugin.xml has a value that cannot be read: {exception.Message}");
+        }
     }
 
     private static ManifestResult Build(XElement root, List<ManifestError> errors)
@@ -47,10 +68,6 @@ public static class PluginManifestReader
         XName N(string local) => XName.Get(local, SchemaNamespace);
 
         var schemaVersion = int.Parse((string)root.Attribute("SchemaVersion")!, CultureInfo.InvariantCulture);
-        if (schemaVersion > SupportedSchemaVersion)
-        {
-            return Failed("PLG102", $"plugin.xml uses schema version {schemaVersion}; this host reads up to {SupportedSchemaVersion}.");
-        }
 
         var isIdeBased = XmlConvert.ToBoolean((string)root.Attribute("IsIdeBased")!);
         var ides = root.Element(N("SupportedIdes"))!.Elements(N("Ide")).Select(e => e.Value).ToList();
@@ -84,6 +101,64 @@ public static class PluginManifestReader
             errors.Add(new ManifestError("PLG113", $"The data entry {duplicate.Key} is declared twice."));
         }
 
+        var contractAssemblies = assemblies.Elements(N("Contract")).Select(ToEntry).ToList();
+        var provides = root.Element(N("Provides"))?.Elements(N("Contract"))
+            .Select(e => new ProvidedContract((string)e.Attribute("Id")!, Version.Parse((string)e.Attribute("Version")!), (string)e.Attribute("Assembly")!))
+            .ToList() ?? [];
+        var requires = root.Element(N("Requires"))?.Elements(N("Contract"))
+            .Select(e => new RequiredContract(
+                (string)e.Attribute("Id")!,
+                Version.Parse((string)e.Attribute("Range")!),
+                XmlConvert.ToBoolean((string?)e.Attribute("Optional") ?? "false"),
+                e.Attribute("MaxLevel") is { } level ? Enum.Parse<DangerLevel>(level.Value) : null))
+            .ToList() ?? [];
+        if (schemaVersion < 2 && (contractAssemblies.Count > 0 || provides.Count > 0 || requires.Count > 0))
+        {
+            errors.Add(new ManifestError("PLG114", "Contracts need SchemaVersion 2."));
+        }
+
+        foreach (var duplicate in provides.Select(c => c.Id).GroupBy(id => id, StringComparer.Ordinal)
+            .Concat(requires.Select(c => c.Id).GroupBy(id => id, StringComparer.Ordinal)).Where(g => g.Count() > 1))
+        {
+            errors.Add(new ManifestError("PLG115", $"The contract {duplicate.Key} is declared twice."));
+        }
+
+        foreach (var self in provides.Where(c => requires.Any(q => string.Equals(q.Id, c.Id, StringComparison.Ordinal))))
+        {
+            errors.Add(new ManifestError("PLG116", $"A plugin cannot require the contract {self.Id} it provides."));
+        }
+
+        foreach (var lost in provides.Where(c => !contractAssemblies.Any(e => string.Equals(e.File, c.Assembly, StringComparison.OrdinalIgnoreCase))))
+        {
+            errors.Add(new ManifestError("PLG117", $"{lost.Assembly} is not listed as a contract assembly."));
+        }
+
+        var toolDetails = root.Element(N("Tools"))!.Elements(N("Tool"))
+            .Select(e => new ManifestTool(
+                (string)e.Attribute("Name")!,
+                (string?)e.Attribute("Category"),
+                e.Attribute("Danger") is { Value: not "None" } danger ? Enum.Parse<DangerLevel>(danger.Value) : null,
+                e.Attribute("DefaultMode") is { } mode ? Enum.Parse<ToolMode>(mode.Value) : null))
+            .ToList();
+        var settingsElement = root.Element(N("Settings"));
+        var capabilitiesElement = root.Element(N("Capabilities"));
+        var describesTools = root.Element(N("Tools"))!.Elements(N("Tool"))
+            .Any(e => e.Attribute("Category") is not null || e.Attribute("Danger") is not null || e.Attribute("DefaultMode") is not null);
+        var pagesElement = root.Element(N("Pages"));
+        var policyElement = root.Element(N("PolicyItems"));
+        if (schemaVersion < 3 && (settingsElement is not null || capabilitiesElement is not null || describesTools || pagesElement is not null || policyElement is not null))
+        {
+            errors.Add(new ManifestError("PLG118", "Settings, pages, policy items, capabilities and tool category, danger or default mode need SchemaVersion 3."));
+        }
+
+        var settings = ManifestSettings.Read(settingsElement, SchemaNamespace, errors);
+        var pages = ManifestContributions.ReadPages(pagesElement, SchemaNamespace, settings, errors);
+        var policyItems = ManifestContributions.ReadPolicyItems(policyElement, SchemaNamespace, [.. toolDetails.Select(t => t.Name)], [.. provides.Select(p => p.Id)], errors);
+        var capabilities = capabilitiesElement?.Elements(N("Capability"))
+            .Select(e => Enum.Parse<PluginCapability>((string)e.Attribute("Name")!))
+            .Distinct()
+            .ToList() ?? [];
+
         if (errors.Count > 0)
         {
             return new ManifestResult(null, errors);
@@ -106,8 +181,18 @@ public static class PluginManifestReader
             ToEntry(assemblies.Element(N("Core"))!),
             ideAssemblies,
             assemblies.Elements(N("Library")).Select(ToEntry).ToList(),
-            root.Element(N("Tools"))!.Elements(N("Tool")).Select(e => (string)e.Attribute("Name")!).ToList(),
-            dataEntries);
+            toolDetails.Select(t => t.Name).ToList(),
+            dataEntries)
+        {
+            ToolDetails = toolDetails,
+            Settings = settings,
+            Pages = pages,
+            PolicyItems = policyItems,
+            Capabilities = capabilities,
+            ContractAssemblies = contractAssemblies,
+            Provides = provides,
+            Requires = requires,
+        };
         return new ManifestResult(manifest, []);
     }
 
