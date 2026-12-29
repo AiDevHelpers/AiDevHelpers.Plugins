@@ -28,3 +28,12 @@ See [errors.md](errors.md).
 - `plugin.xml` declares the same pages and items, so a host shows them without loading the plugin. The loader refuses code that says otherwise (PLG224).
 - A section names settings by key. A policy item governs only the plugin's own tools and provided contracts, and an unknown mode or danger level reads as the strictest.
 - Titles and descriptions are resource keys of the plugin; a host shows the text as written when there is no such key.
+
+## Authoring with AiDevHelpers.Plugins.Sdk
+
+A plugin references `AiDevHelpers.Plugins.Sdk` (private assets) in its Core project and marks one partial class with `[McpPlugin]`. The attributes are the source of truth: a source generator writes `Info`, the tool list, the pages and the policy items, and a build step stages `obj/.../plugin/<Name>/` with a generated `plugin.xml`, hashes, README, CHANGELOG and satellites. A hand-written `plugin.xml` in such a project is error PLG300.
+
+- Set `PluginCommonAssembly`; list `PluginContractAssembly`, `PluginRequiredContract` and `PluginIdeAssembly` (with `Ide`) as needed. `PluginVersion` defaults to the numeric part of `Version`; `PluginPackageDir` also writes the zip.
+- Every tool is marked `[SafeTool]` or `[DangerousTool]`; its category is the plugin id. `[ToolDefaultMode]` overrides Allow or Request.
+- `Setup` stays hand-written: the loader checks that the registered tools match the generated list.
+- Generator errors: PLG310 class not partial, PLG311 hand-written member, PLG312 tool marks, PLG313 category, PLG314 two plugins, PLG315 dangerous at None, PLG317 unknown setting or page. Everything else is judged by the manifest reader when the folder is staged.

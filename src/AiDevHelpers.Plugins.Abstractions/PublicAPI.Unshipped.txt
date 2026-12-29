@@ -345,3 +345,75 @@ AiDevHelpers.Plugins.Settings.SettingRules
 static AiDevHelpers.Plugins.Settings.SettingRules.AllowsRepo(AiDevHelpers.Plugins.Settings.SettingDescriptor! setting) -> bool
 static AiDevHelpers.Plugins.Settings.SettingRules.MayOverride(AiDevHelpers.Plugins.Settings.SettingDescriptor! setting, string! repo, string? global) -> bool
 static AiDevHelpers.Plugins.Settings.SettingRules.Resolve(AiDevHelpers.Plugins.Settings.SettingDescriptor! setting, string? global, string? repo) -> AiDevHelpers.Plugins.Settings.EffectiveSetting!
+AiDevHelpers.Plugins.McpPluginAttribute
+AiDevHelpers.Plugins.McpPluginAttribute.McpPluginAttribute(string! id, string! name, string! description) -> void
+AiDevHelpers.Plugins.McpPluginAttribute.DisplayNameKey.get -> string!
+AiDevHelpers.Plugins.McpPluginAttribute.DisplayNameKey.set -> void
+AiDevHelpers.Plugins.McpPluginAttribute.Type.get -> AiDevHelpers.Plugins.Manifest.PluginType
+AiDevHelpers.Plugins.McpPluginAttribute.Type.set -> void
+AiDevHelpers.Plugins.McpPluginAttribute.IsIdeBased.get -> bool
+AiDevHelpers.Plugins.McpPluginAttribute.IsIdeBased.set -> void
+AiDevHelpers.Plugins.McpPluginAttribute.FallbackBehavior.get -> AiDevHelpers.Plugins.Manifest.IdeFallback
+AiDevHelpers.Plugins.McpPluginAttribute.FallbackBehavior.set -> void
+AiDevHelpers.Plugins.McpPluginAttribute.SupportedIdes.get -> string![]!
+AiDevHelpers.Plugins.McpPluginAttribute.SupportedIdes.set -> void
+AiDevHelpers.Plugins.ToolDefaultModeAttribute
+AiDevHelpers.Plugins.ToolDefaultModeAttribute.ToolDefaultModeAttribute(AiDevHelpers.Plugins.ToolMode mode) -> void
+AiDevHelpers.Plugins.PluginCapabilityAttribute
+AiDevHelpers.Plugins.PluginCapabilityAttribute.PluginCapabilityAttribute(AiDevHelpers.Plugins.Manifest.PluginCapability capability) -> void
+AiDevHelpers.Plugins.PluginDataAttribute
+AiDevHelpers.Plugins.PluginDataAttribute.PluginDataAttribute(string! name, AiDevHelpers.Plugins.Manifest.DataEntryKind kind, AiDevHelpers.Plugins.Manifest.DataRebuild rebuild) -> void
+AiDevHelpers.Plugins.ProvidesContractAttribute
+AiDevHelpers.Plugins.ProvidesContractAttribute.ProvidesContractAttribute(string! id, string! version, string! assembly) -> void
+AiDevHelpers.Plugins.RequiresContractAttribute
+AiDevHelpers.Plugins.RequiresContractAttribute.RequiresContractAttribute(string! id, string! range) -> void
+AiDevHelpers.Plugins.RequiresContractAttribute.Optional.get -> bool
+AiDevHelpers.Plugins.RequiresContractAttribute.Optional.set -> void
+AiDevHelpers.Plugins.RequiresContractAttribute.MaxLevel.get -> AiDevHelpers.Plugins.DangerLevel
+AiDevHelpers.Plugins.RequiresContractAttribute.MaxLevel.set -> void
+AiDevHelpers.Plugins.PluginSettingAttribute
+AiDevHelpers.Plugins.PluginSettingAttribute.PluginSettingAttribute(string! key, AiDevHelpers.Plugins.Settings.SettingKind kind, string! title, string! description) -> void
+AiDevHelpers.Plugins.PluginSettingAttribute.Default.get -> string?
+AiDevHelpers.Plugins.PluginSettingAttribute.Default.set -> void
+AiDevHelpers.Plugins.PluginSettingAttribute.Scope.get -> AiDevHelpers.Plugins.Settings.SettingScopeMode
+AiDevHelpers.Plugins.PluginSettingAttribute.Scope.set -> void
+AiDevHelpers.Plugins.PluginSettingAttribute.Min.get -> double
+AiDevHelpers.Plugins.PluginSettingAttribute.Min.set -> void
+AiDevHelpers.Plugins.PluginSettingAttribute.Max.get -> double
+AiDevHelpers.Plugins.PluginSettingAttribute.Max.set -> void
+AiDevHelpers.Plugins.PluginSettingAttribute.Group.get -> string?
+AiDevHelpers.Plugins.PluginSettingAttribute.Group.set -> void
+AiDevHelpers.Plugins.PluginSettingAttribute.Order.get -> int
+AiDevHelpers.Plugins.PluginSettingAttribute.Order.set -> void
+AiDevHelpers.Plugins.PluginSettingAttribute.Advanced.get -> bool
+AiDevHelpers.Plugins.PluginSettingAttribute.Advanced.set -> void
+AiDevHelpers.Plugins.PluginSettingAttribute.Reloadable.get -> bool
+AiDevHelpers.Plugins.PluginSettingAttribute.Reloadable.set -> void
+AiDevHelpers.Plugins.PluginSettingAttribute.Surfaces.get -> AiDevHelpers.Plugins.Settings.SettingSurfaces
+AiDevHelpers.Plugins.PluginSettingAttribute.Surfaces.set -> void
+AiDevHelpers.Plugins.PluginSettingAttribute.Security.get -> AiDevHelpers.Plugins.Settings.SettingSecurity
+AiDevHelpers.Plugins.PluginSettingAttribute.Security.set -> void
+AiDevHelpers.Plugins.SettingChoiceAttribute
+AiDevHelpers.Plugins.SettingChoiceAttribute.SettingChoiceAttribute(string! setting, string! value, string! title) -> void
+AiDevHelpers.Plugins.SettingVisibleWhenAttribute
+AiDevHelpers.Plugins.SettingVisibleWhenAttribute.SettingVisibleWhenAttribute(string! setting, string! otherSetting, string! value) -> void
+AiDevHelpers.Plugins.SettingButtonAttribute
+AiDevHelpers.Plugins.SettingButtonAttribute.SettingButtonAttribute(string! setting, string! id, AiDevHelpers.Plugins.Settings.SettingActionKind kind, string! title, string! description) -> void
+AiDevHelpers.Plugins.SettingButtonAttribute.Danger.get -> AiDevHelpers.Plugins.DangerLevel
+AiDevHelpers.Plugins.SettingButtonAttribute.Danger.set -> void
+AiDevHelpers.Plugins.SettingsPageAttribute
+AiDevHelpers.Plugins.SettingsPageAttribute.SettingsPageAttribute(string! id, string! title) -> void
+AiDevHelpers.Plugins.SettingsPageAttribute.Order.get -> int
+AiDevHelpers.Plugins.SettingsPageAttribute.Order.set -> void
+AiDevHelpers.Plugins.SettingsSectionAttribute
+AiDevHelpers.Plugins.SettingsSectionAttribute.SettingsSectionAttribute(string! page, string! id, string! title, params string![]! settings) -> void
+AiDevHelpers.Plugins.SettingsSectionAttribute.Order.get -> int
+AiDevHelpers.Plugins.SettingsSectionAttribute.Order.set -> void
+AiDevHelpers.Plugins.PolicyItemAttribute
+AiDevHelpers.Plugins.PolicyItemAttribute.PolicyItemAttribute(string! id, string! title, string! description, AiDevHelpers.Plugins.ToolMode defaultMode, AiDevHelpers.Plugins.DangerLevel danger) -> void
+AiDevHelpers.Plugins.PolicyItemAttribute.Security.get -> AiDevHelpers.Plugins.Settings.SettingSecurity
+AiDevHelpers.Plugins.PolicyItemAttribute.Security.set -> void
+AiDevHelpers.Plugins.PolicyItemAttribute.Tools.get -> string![]!
+AiDevHelpers.Plugins.PolicyItemAttribute.Tools.set -> void
+AiDevHelpers.Plugins.PolicyItemAttribute.Contracts.get -> string![]!
+AiDevHelpers.Plugins.PolicyItemAttribute.Contracts.set -> void

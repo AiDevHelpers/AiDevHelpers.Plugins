@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CA1707;CA1515;CA2007</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="ModelContextProtocol.Core" />
+    <ProjectReference Include="..\..\src\AiDevHelpers.Plugins.Loader\AiDevHelpers.Plugins.Loader.csproj" />
+    <ProjectReference Include="..\..\src\AiDevHelpers.Plugins.Sdk\AiDevHelpers.Plugins.Sdk.csproj" />
+    <ProjectReference Include="..\Fixtures\Fixture.Authored\Fixture.Authored.csproj" ReferenceOutputAssembly="false" />
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>AuthoredStage</_Parameter1>
+      <_Parameter2>$(MSBuildThisFileDirectory)..\Fixtures\Fixture.Authored\obj\$(Configuration)\net10.0\plugin\Authored</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

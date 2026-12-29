@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Description>Build-time kit for AiDevHelpers plugins: generates the plugin's members and plugin.xml from attributes.</Description>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AiDevHelpers.Plugins.ManifestTool\AiDevHelpers.Plugins.ManifestTool.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" UndefineProperties="TargetFramework" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="$(OutputPath)$(AssemblyName).dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+    <None Include="buildTransitive\AiDevHelpers.Plugins.Sdk.targets" Pack="true" PackagePath="buildTransitive" />
+  </ItemGroup>
+  <Target Name="PackManifestTool" BeforeTargets="_GetPackageFiles">
+    <ItemGroup>
+      <None Include="..\AiDevHelpers.Plugins.ManifestTool\bin\$(Configuration)\net10.0\*.dll;..\AiDevHelpers.Plugins.ManifestTool\bin\$(Configuration)\net10.0\*.runtimeconfig.json;..\AiDevHelpers.Plugins.ManifestTool\bin\$(Configuration)\net10.0\*.deps.json" Pack="true" PackagePath="tools/net10.0" Visible="false" />
+    </ItemGroup>
+  </Target>
+</Project>
