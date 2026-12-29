@@ -2,7 +2,7 @@
 # verified when the other zips of the repo are passed as providers.
 BeforeAll {
     $workflow = (Get-Content (Join-Path $PSScriptRoot '..\..\.github\workflows\build-test-pack.yml') -Raw).Replace("`r`n", "`n")
-    if ($workflow -notmatch '(?ms)- name: Validate the plugin zips\n.*?run: \|\n(?<body>(?: {10}.*\n|\n)+)') { throw 'step not found' }
+    if ($workflow -notmatch '- name: Validate the plugin zips\n(?s:.*?)run: \|\n(?<body>(?: {10}.*\n|\n)+)') { throw 'step not found' }
     $script:Step = ($Matches.body -split "`n" | ForEach-Object { $_ -replace '^ {10}', '' }) -join "`n"
 }
 
