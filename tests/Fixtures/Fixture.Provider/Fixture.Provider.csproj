@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol.Core" />
+    <ProjectReference Include="..\Fixture.Contracts11\Fixture.Contracts11.csproj" />
+    <ProjectReference Include="..\..\..\src\AiDevHelpers.Plugins.Abstractions\AiDevHelpers.Plugins.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

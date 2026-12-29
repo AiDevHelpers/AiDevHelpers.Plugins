@@ -1,0 +1,43 @@
+<Project>
+  <!--
+    A plugin's Core project sets PluginCommonAssembly; only then is a plugin folder staged, with plugin.xml, under
+    $(PluginStageRoot)\<plugin name>. Items: PluginContractAssembly (contracts it provides), PluginRequiredContract
+    (contracts another plugin provides; never shipped), PluginIdeAssembly with Ide metadata. With PluginPackageDir set, <name>-<version>.zip is written there.
+  -->
+  <PropertyGroup>
+    <PluginVersion Condition="'$(PluginVersion)' == ''">$([System.Text.RegularExpressions.Regex]::Match('$(Version)', '^\d+(\.\d+){1,3}').Value)</PluginVersion>
+    <PluginVersion Condition="'$(PluginVersion)' == ''">1.0.0</PluginVersion>
+    <PluginManifestTool Condition="'$(PluginManifestTool)' == ''">$(MSBuildThisFileDirectory)..\tools\net10.0\AiDevHelpers.Plugins.ManifestTool.dll</PluginManifestTool>
+    <!-- The stage copies what the build output holds, so private package dependencies must be there. -->
+    <CopyLocalLockFileAssemblies Condition="'$(PluginCommonAssembly)' != ''">true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+  <ItemGroup>
+    <CompilerVisibleProperty Include="PluginVersion" />
+    <CompilerVisibleProperty Include="PluginCommonAssembly" />
+  </ItemGroup>
+
+  <Target Name="AiDevHelpersPluginWarnHandWritten" BeforeTargets="CoreCompile" Condition="'$(PluginCommonAssembly)' != '' And Exists('$(MSBuildProjectDirectory)\plugin.xml')">
+    <Error Code="PLG400" Text="plugin.xml is generated from the attributes: delete the hand-written one in $(MSBuildProjectDirectory)." />
+  </Target>
+
+  <Target Name="AiDevHelpersPluginStage" AfterTargets="CopyFilesToOutputDirectory"
+          Condition="'$(PluginCommonAssembly)' != '' And '$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <!-- Set here: the intermediate path is not known when this file is read. -->
+      <PluginStageRoot Condition="'$(PluginStageRoot)' == ''">$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)plugin'))</PluginStageRoot>
+    </PropertyGroup>
+    <ItemGroup>
+      <_PluginToolArgs Include="@(IntermediateAssembly->'--assembly=%(FullPath)')" />
+      <_PluginToolArgs Include="--binaries=$(TargetDir.TrimEnd('\'))" />
+      <_PluginToolArgs Include="--project=$(MSBuildProjectDirectory)" />
+      <_PluginToolArgs Include="--stage=$(PluginStageRoot.TrimEnd('\').TrimEnd('/'))" />
+      <_PluginToolArgs Include="--common=$(PluginCommonAssembly)" />
+      <_PluginToolArgs Include="--zip=$(PluginPackageDir.TrimEnd('\').TrimEnd('/'))" Condition="'$(PluginPackageDir)' != ''" />
+      <_PluginToolArgs Include="@(PluginContractAssembly->'--contract=%(Identity)')" />
+      <_PluginToolArgs Include="@(PluginRequiredContract->'--required=%(Identity)')" />
+      <_PluginToolArgs Include="@(PluginIdeAssembly->'--ide=%(Ide)=%(Identity)')" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(IntermediateOutputPath)plugin.args" Lines="@(_PluginToolArgs)" Overwrite="true" />
+    <Exec Command="dotnet &quot;$(PluginManifestTool)&quot; &quot;@$(IntermediateOutputPath)plugin.args&quot;" />
+  </Target>
+</Project>

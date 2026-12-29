@@ -2,7 +2,6 @@ using System.IO.Pipelines;
 using System.Xml.Linq;
 using AiDevHelpers.Plugins.Loader;
 using AiDevHelpers.Plugins.Manifest;
-using Microsoft.Extensions.Configuration;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
@@ -11,7 +10,7 @@ namespace AiDevHelpers.Plugins.Testing;
 
 /// <summary>
 /// Runs a plugin's Setup in memory under the loader's own rules and lets a test call its tools over a real MCP client and server. It skips
-/// discovery, assembly hashes, trust and policy, so also check the packaged zip with PluginCheck.
+/// discovery, assembly hashes, trust and policy, so also check the packaged zip with plugins validate.
 /// </summary>
 public sealed class PluginTestHost : IAsyncDisposable
 {
@@ -51,16 +50,22 @@ public sealed class PluginTestHost : IAsyncDisposable
 
     /// <summary>Starts the plugin against its plugin.xml. Blank assembly hashes in the file are accepted.</summary>
     /// <param name="plugin">The plugin under test.</param>
-    /// <param name="manifestPath">The plugin's hand-written plugin.xml.</param>
-    /// <param name="configuration">The plugin's configuration section.</param>
+    /// <param name="manifestPath">The plugin.xml the build generates under obj.</param>
+    /// <param name="settings">The setting values, secrets and current repo the plugin sees; null for defaults only.</param>
     /// <param name="cancellationToken">Cancels the start.</param>
     /// <exception cref="PluginSetupException">A host would skip the plugin.</exception>
+    /// <summary>Starts a plugin that needs no contract.</summary>
+    public static Task<PluginTestHost> StartAsync(IMcpPlugin plugin, string manifestPath, FakeSettings? settings = null, CancellationToken cancellationToken = default)
+        => StartWithContractsAsync(plugin, manifestPath, new FakeContracts(), settings, cancellationToken);
+
+    /// <summary>Starts a plugin whose contracts and approvals are the given fakes.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Every failure becomes a PluginSetupException that keeps the cause.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The server and client own their transports; the host disposes both.")]
-    public static async Task<PluginTestHost> StartAsync(IMcpPlugin plugin, string manifestPath, IReadOnlyDictionary<string, string?>? configuration = null, CancellationToken cancellationToken = default)
+    public static async Task<PluginTestHost> StartWithContractsAsync(IMcpPlugin plugin, string manifestPath, FakeContracts contracts, FakeSettings? settings, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(plugin);
         ArgumentException.ThrowIfNullOrWhiteSpace(manifestPath);
+        ArgumentNullException.ThrowIfNull(contracts);
         var manifest = ReadManifest(manifestPath);
         if (manifest.ApiVersion != PluginApiVersion.Current)
         {
@@ -69,12 +74,14 @@ public sealed class PluginTestHost : IAsyncDisposable
 
         var dataRoot = Path.Combine(AppContext.BaseDirectory, "plugin-data", Guid.NewGuid().ToString("N"));
         var logs = new CapturingLoggerFactory();
-        var section = new ConfigurationBuilder().AddInMemoryCollection(configuration ?? new Dictionary<string, string?>()).Build();
+        var fake = settings ?? new FakeSettings();
+        var loadOptions = new PluginLoadOptions(dataRoot, logs) { Values = fake, Secrets = fake, CurrentRepository = () => fake.Repository };
         LoadedPlugin loaded;
         try
         {
-            var started = PluginActivator.Start(plugin, manifest, new PluginLoadOptions(dataRoot, _ => section, logs), context: null);
+            var started = PluginActivator.Start(plugin, manifest, loadOptions, context: null, extra: contracts.Register);
             loaded = started.Plugin ?? throw new PluginSetupException(started.Reason, started.Message);
+            loaded.StartServices();
         }
         catch (Exception exception)
         {

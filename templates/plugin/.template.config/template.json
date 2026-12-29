@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "AiDevHelpers",
+  "classifications": [ "MCP", "Plugin" ],
+  "identity": "AiDevHelpers.Plugins.Plugin",
+  "name": "AiDevHelpers MCP server plugin",
+  "shortName": "aidevplugin",
+  "sourceName": "PluginName",
+  "preferNameDirectory": true,
+  "tags": { "language": "C#", "type": "solution" },
+  "symbols": {
+    "lowerName": { "type": "derived", "valueSource": "name", "valueTransform": "lower", "replaces": "plugin_lower", "fileRename": "plugin_lower" },
+    "idPrefix": { "type": "parameter", "datatype": "string", "isRequired": true, "replaces": "PLUGIN_ID_PREFIX", "description": "Your own id prefix, such as acme" },
+    "pluginAuthor": { "type": "parameter", "datatype": "string", "isRequired": true, "replaces": "PLUGIN_AUTHOR" },
+    "source": {
+      "type": "parameter", "datatype": "choice", "defaultValue": "nupkg",
+      "choices": [ { "choice": "nupkg", "description": "Release packages" }, { "choice": "submodule", "description": "The Plugins repository at external/Plugins" } ]
+    },
+    "ide": { "type": "parameter", "datatype": "string", "defaultValue": "", "replaces": "PLUGIN_IDE", "description": "An IDE id such as vs2026 adds an IDE project" },
+    "pluginsVersion": { "type": "parameter", "datatype": "string", "isRequired": true, "replaces": "PLUGINS_VERSION" },
+    "submodule": { "type": "computed", "value": "(source == \"submodule\")" },
+    "hasIde": { "type": "computed", "value": "(ide != \"\")" }
+  },
+  "forms": { "lower": { "identifier": "lowerCase" } },
+  "sources": [ { "modifiers": [ { "condition": "(!hasIde)", "exclude": [ "src/PluginName.Ide/**" ] } ] } ]
+}

@@ -1,0 +1,10 @@
+bin/
+obj/
+artifacts/
+.plugins/
+TestResults/
+.vs/
+*.user
+plugin-data/
+feed/*
+!feed/.gitkeep

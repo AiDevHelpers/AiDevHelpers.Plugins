@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -80,7 +79,7 @@ public class PluginContractTests
 
     private sealed class FilesTools;
 
-    private sealed class FilesPlugin : IMcpPlugin, IToolProvider
+    private sealed class FilesPlugin : IMcpPlugin, IToolProvider, AiDevHelpers.Plugins.Settings.ISettingsContributor
     {
         public PluginInfo Info { get; } = new("acme.files", "Files", new Version(1, 0), "Edits files.", PluginApiVersion.Current);
 
@@ -90,11 +89,19 @@ public class PluginContractTests
             context.AddToolType(typeof(FilesTools));
         }
 
+        public IReadOnlyList<AiDevHelpers.Plugins.Settings.PageDescriptor> GetPages() => [];
+
         public IReadOnlyList<ToolDescriptor> GetTools() => [new("read_file", "acme.files", DangerLevel.None, ToolMode.Allow)];
     }
 
     private sealed class RecordingContext : IPluginContext
     {
+        public void ProvideContract<TContract, TImplementation>()
+            where TContract : class
+            where TImplementation : class, TContract
+        {
+        }
+
         public List<Type> ToolTypes { get; } = [];
 
         public List<Type> Services { get; } = [];
@@ -103,7 +110,11 @@ public class PluginContractTests
 
         public string DataDirectory => Path.GetTempPath();
 
-        public IConfiguration Configuration { get; } = new ConfigurationBuilder().Build();
+        public IPluginSettings Settings => null!;
+
+        public void AddHostedService<TService>()
+            where TService : class, Microsoft.Extensions.Hosting.IHostedService
+            => Services.Add(typeof(TService));
 
         public ILoggerFactory LoggerFactory => NullLoggerFactory.Instance;
 

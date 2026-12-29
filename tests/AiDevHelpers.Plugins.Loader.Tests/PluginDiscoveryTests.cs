@@ -99,6 +99,31 @@ public sealed class PluginDiscoveryTests : IDisposable
     }
 
     [Fact]
+    public void AVersionThatOverflowsSkipsOnlyThatPlugin()
+    {
+        Add(PluginSource.User, "Huge", "acme.huge", xml: Manifest("acme.huge", "Huge").Replace("Version=\"1.0.0\"", "Version=\"99999999999.1\"", StringComparison.Ordinal));
+        Add(PluginSource.User, "Good", "acme.good");
+
+        var result = PluginDiscovery.Discover([Root(PluginSource.User)], safeMode: false);
+
+        Assert.Equal("acme.good", Assert.Single(result.Plugins).Manifest.Id);
+        Assert.Equal(SkipReason.InvalidManifest, Assert.Single(result.Skipped).Reason);
+    }
+
+    [Fact]
+    public void AUserPluginCannotTakeABuiltInName()
+    {
+        // The data folder is keyed by name, so a second plugin with that name would read the first one's data.
+        Add(PluginSource.BuiltIn, "Files", "acme.files");
+        Add(PluginSource.User, "Files", "other.files");
+
+        var result = PluginDiscovery.Discover([Root(PluginSource.User), Root(PluginSource.BuiltIn)], safeMode: false);
+
+        Assert.Equal("acme.files", Assert.Single(result.Plugins).Manifest.Id);
+        Assert.Equal(SkipReason.ShadowsBuiltIn, Assert.Single(result.Skipped).Reason);
+    }
+
+    [Fact]
     public void AUserPluginCannotShadowABuiltInId()
     {
         Add(PluginSource.User, "Fake", "acme.files");

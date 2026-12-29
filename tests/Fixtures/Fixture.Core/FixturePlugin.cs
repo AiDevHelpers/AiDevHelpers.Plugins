@@ -7,7 +7,7 @@ using ModelContextProtocol.Server;
 namespace Fixture.Core;
 
 /// <summary>One plugin whose behavior the tests pick through its configuration.</summary>
-public sealed class FixturePlugin : IMcpPlugin, IToolProvider
+public sealed class FixturePlugin : IMcpPlugin, IToolProvider, AiDevHelpers.Plugins.Settings.ISettingsContributor
 {
     private string behavior = string.Empty;
 
@@ -15,7 +15,7 @@ public sealed class FixturePlugin : IMcpPlugin, IToolProvider
 
     public void Setup(IPluginContext context)
     {
-        behavior = context.Configuration["behavior"] ?? string.Empty;
+        behavior = context.Settings.Get<string>("behavior") ?? string.Empty;
         if (behavior == "throw")
         {
             throw new InvalidOperationException("boom");
@@ -37,8 +37,30 @@ public sealed class FixturePlugin : IMcpPlugin, IToolProvider
         }
 
         context.AddSingleton<IEcho, Echoer>();
+        var folder = context.DataDirectory;
+        context.AddSingleton(_ => new Marker(folder));
+        switch (behavior)
+        {
+            case "hosted" or "hosted-extra":
+                context.AddHostedService<Worker>();
+                break;
+            case "hosted-throw":
+                context.AddHostedService<ThrowingWorker>();
+                break;
+            case "hosted-fault":
+                context.AddHostedService<FaultingWorker>();
+                break;
+            case "hosted-block":
+                context.AddHostedService<BlockingWorker>();
+                break;
+            case "async-only":
+                context.AddSingleton(services => new AsyncOnly((Marker)services.GetService(typeof(Marker))!));
+                context.AddHostedService<NeedsAsyncOnly>();
+                break;
+        }
+
         context.AddToolType(behavior == "instance" ? typeof(InstanceTools) : typeof(FixtureTools));
-        if (behavior == "extra")
+        if (behavior is "extra" or "hosted-extra")
         {
             context.AddToolType(typeof(ExtraTools));
         }
@@ -47,6 +69,14 @@ public sealed class FixturePlugin : IMcpPlugin, IToolProvider
     // Kept out of Setup so the library is only resolved when this behavior asks for it.
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     private static void UseExtraLibrary() => _ = Fixture.ExtLib.Extra.Value();
+
+    public IReadOnlyList<AiDevHelpers.Plugins.Settings.PageDescriptor> GetPages() => behavior switch
+    {
+        "pages-undeclared" => [new("main", "Main", [])],
+        "pages-null" => null!,
+        "pages-throw" => throw new InvalidOperationException("no pages"),
+        _ => [],
+    };
 
     public IReadOnlyList<ToolDescriptor> GetTools()
         => [new("fixture_echo", behavior == "category" ? "files" : Info.Id, DangerLevel.None, ToolMode.Allow)];

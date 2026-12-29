@@ -63,6 +63,7 @@ try {
     }
 
     Write-Host ''
+    Write-Host 'Add the plugin''s projects with: dotnet run --project external/Plugins/src/AiDevHelpers.Plugins.Cli -- new <Name> --id-prefix <prefix> --author <author> --source submodule'
     Write-Host 'Next, in the host repo on a branch from wip (push this repo first):'
     Write-Host "git submodule add https://github.com/$full.git external/Plugins.$Name"
 }

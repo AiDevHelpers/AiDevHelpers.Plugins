@@ -1,0 +1,14 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ci:
+    uses: AiDevHelpers/AiDevHelpers.Plugins/.github/workflows/build-test-pack.yml@vPLUGINS_VERSION
+#if (!submodule)
+    with:
+      plugins-version: PLUGINS_VERSION
+#endif

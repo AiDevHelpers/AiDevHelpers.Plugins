@@ -11,7 +11,7 @@ public sealed class PluginTestHostTests
     private static readonly string Manifest = Path.Combine(AppContext.BaseDirectory, "plugin.xml");
 
     private static Task<PluginTestHost> Start(string behavior = "", string? manifest = null)
-        => PluginTestHost.StartAsync(new FixturePlugin(), manifest ?? Manifest, new Dictionary<string, string?> { ["behavior"] = behavior });
+        => PluginTestHost.StartAsync(new FixturePlugin(), manifest ?? Manifest, new FakeSettings().Set("behavior", behavior));
 
     private static string Text(CallToolResult result) => Assert.IsType<TextContentBlock>(Assert.Single(result.Content)).Text;
 
@@ -78,8 +78,18 @@ public sealed class PluginTestHostTests
     {
         await using var host = await Start("log");
 
-        var entry = Assert.Single(host.Logs, l => l.Category == "fixture");
-        Assert.Equal((LogLevel.Information, "set up"), (entry.Level, entry.Message));
+        var entry = Assert.Single(host.Logs, l => l.Message == "set up");
+        Assert.Equal((LogLevel.Information, "acme.fixture"), (entry.Level, entry.Category));
+        Assert.Equal("acme.fixture", entry.Scopes["PluginId"]);
+    }
+
+    [Fact]
+    public async Task HostedServicesStartAndStopWithTheHost()
+    {
+        var host = await Start("hosted");
+
+        Assert.True(File.Exists(Path.Combine(host.DataDirectory, "started")));
+        await host.DisposeAsync();
     }
 
     [Fact]

@@ -1,5 +1,4 @@
 using System.Security.Cryptography;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using ModelContextProtocol.Server;
@@ -36,14 +35,36 @@ public sealed class PluginHostTests : IDisposable
         var core = Copy("Fixture.Core.dll");
         File.WriteAllText(Path.Combine(folder, "README.md"), "# Fixture");
         File.WriteAllText(Path.Combine(folder, "plugin.xml"), $"""
-            <Plugin xmlns="urn:aidevhelpers:plugin:1" SchemaVersion="1" Id="acme.fixture" Name="Fixture" DisplayNameKey="Plugin_Name"
+            <Plugin xmlns="urn:aidevhelpers:plugin:1" SchemaVersion="3" Id="acme.fixture" Name="Fixture" DisplayNameKey="Plugin_Name"
                     Version="1.0.0" ApiVersion="1" Type="Other" IsIdeBased="false">
               <SupportedIdes />
               <Assemblies><Common File="Fixture.Common.dll" Sha256="{common}" /><Core File="Fixture.Core.dll" Sha256="{core}" /></Assemblies>
               <Tools><Tool Name="fixture_echo" /></Tools>
               <DataEntries />
+              {BehaviorValues.Settings}
             </Plugin>
             """);
+    }
+
+    private void Require(string attributes)
+    {
+        var manifest = Path.Combine(Plugins, "Fixture", "plugin.xml");
+        File.WriteAllText(manifest, File.ReadAllText(manifest)
+                    .Replace("<DataEntries />", $"<DataEntries /><Requires><Contract Id=\"acme.notes\" Range=\"1.0\" {attributes}/></Requires>", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("", false)]
+    [InlineData("Optional=\"true\"", true)]
+    public void ARequiredContractNobodyProvidesSkipsThePlugin(string attributes, bool loads)
+    {
+        AddFixture();
+        Require(attributes);
+
+        using var report = Load();
+
+        Assert.Equal(loads, report.Loaded.Count == 1);
+        Assert.Equal(loads ? [] : [SkipReason.MissingContract], report.Skipped.Select(s => s.Reason));
     }
 
     private sealed class Trust(Func<DiscoveredPlugin, bool> trusted) : IPluginTrustStore
@@ -62,7 +83,7 @@ public sealed class PluginHostTests : IDisposable
             safeMode,
             trust ?? new Trust(_ => true),
             policy ?? new Policy(ToolMode.Allow),
-            new PluginLoadOptions(Path.Combine(temp, "data"), _ => new ConfigurationBuilder().Build(), NullLoggerFactory.Instance)
+            new PluginLoadOptions(Path.Combine(temp, "data"), NullLoggerFactory.Instance)
             {
                 IsToolNameTaken = taken ?? (_ => false),
             });

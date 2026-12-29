@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PluginCommonAssembly>Fixture.Common.dll</PluginCommonAssembly>
+    <PluginVersion>2.3.4</PluginVersion>
+    <PluginPackageDir>obj\$(Configuration)\package</PluginPackageDir>
+    <PluginManifestTool>$(MSBuildThisFileDirectory)..\..\..\src\AiDevHelpers.Plugins.ManifestTool\bin\$(Configuration)\net10.0\AiDevHelpers.Plugins.ManifestTool.dll</PluginManifestTool>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol.Core" />
+    <ProjectReference Include="..\Fixture.Common\Fixture.Common.csproj" />
+    <ProjectReference Include="..\Fixture.Contracts\Fixture.Contracts.csproj" />
+    <ProjectReference Include="..\Fixture.ExtLib\Fixture.ExtLib.csproj" />
+    <ProjectReference Include="..\..\..\src\AiDevHelpers.Plugins.Abstractions\AiDevHelpers.Plugins.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\src\AiDevHelpers.Plugins.Sdk\AiDevHelpers.Plugins.Sdk.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" UndefineProperties="TargetFramework" />
+    <ProjectReference Include="..\..\..\src\AiDevHelpers.Plugins.ManifestTool\AiDevHelpers.Plugins.ManifestTool.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <ProjectReference Include="..\Fixture.Consumer\Fixture.Consumer.csproj" />
+    <PluginContractAssembly Include="Fixture.Contracts.dll" />
+    <PluginIdeAssembly Include="Fixture.Consumer.dll" Ide="vs2026" />
+  </ItemGroup>
+  <Import Project="..\..\..\src\AiDevHelpers.Plugins.Sdk\buildTransitive\AiDevHelpers.Plugins.Sdk.targets" />
+</Project>

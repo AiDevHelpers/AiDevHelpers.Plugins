@@ -78,6 +78,21 @@ public enum SkipReason
 
     /// <summary>Policy denies the plugin or has no entry for it.</summary>
     DeniedByPolicy = 19,
+
+    /// <summary>A required contract has no provider.</summary>
+    MissingContract = 20,
+
+    /// <summary>The plugin is part of a circle of contracts.</summary>
+    ContractCycle = 21,
+
+    /// <summary>The contract belongs to another plugin.</summary>
+    ContractTaken = 22,
+
+    /// <summary>What plugin.xml says about a contract and what the code or assembly does differ.</summary>
+    ContractMismatch = 23,
+
+    /// <summary>No ISettingsContributor, or its pages, policy items or action handler differ from plugin.xml.</summary>
+    ContributionMismatch = 24,
 }
 
 /// <summary>A folder whose sub-folders are plugins.</summary>
@@ -141,6 +156,9 @@ public sealed class SkippedPlugin
 
     /// <summary>Why it is skipped.</summary>
     public SkipReason Reason { get; }
+
+    /// <summary>The fixed PLG2xx code of the reason.</summary>
+    public string Code => $"PLG{200 + (int)Reason}";
 
     /// <summary>Detail for the status page and the log.</summary>
     public string Message { get; }
@@ -255,6 +273,33 @@ public static class PluginDiscovery
             {
                 var reason = best == PluginSource.BuiltIn ? SkipReason.ShadowsBuiltIn : SkipReason.DuplicateId;
                 skipped.Add(new SkippedPlugin(other.Folder, other.Source, reason, $"{other.Manifest.Id} is already provided."));
+            }
+        }
+
+        return ResolveNames(usable, skipped);
+    }
+
+    // The data folder is keyed by name, so two plugins with one name would share data.
+    private static List<DiscoveredPlugin> ResolveNames(List<DiscoveredPlugin> candidates, List<SkippedPlugin> skipped)
+    {
+        var usable = new List<DiscoveredPlugin>();
+        foreach (var group in candidates.GroupBy(c => c.Manifest.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            var best = group.Min(c => c.Source);
+            var winners = group.Where(c => c.Source == best).ToList();
+            if (winners.Count == 1)
+            {
+                usable.Add(winners[0]);
+            }
+            else
+            {
+                skipped.AddRange(winners.Select(c => new SkippedPlugin(c.Folder, c.Source, SkipReason.DuplicateId, $"Two folders are named {c.Manifest.Name}.")));
+            }
+
+            foreach (var other in group.Where(c => c.Source != best))
+            {
+                var reason = best == PluginSource.BuiltIn ? SkipReason.ShadowsBuiltIn : SkipReason.DuplicateId;
+                skipped.Add(new SkippedPlugin(other.Folder, other.Source, reason, $"The name {other.Manifest.Name} is already used."));
             }
         }
 
