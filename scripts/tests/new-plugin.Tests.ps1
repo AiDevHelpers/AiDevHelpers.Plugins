@@ -98,7 +98,7 @@ Describe 'plugins new' {
 
         $setup = Join-Path $plugin 'src\Delta.Core\DeltaPlugin.cs'
         $goodSetup = Get-Content $setup -Raw
-        Set-Content $setup ($goodSetup.Replace('var folder = context.DataDirectory;', 'throw new InvalidOperationException("no");'))
+        Set-Content $setup ($goodSetup.Replace('var folder = context.DataDirectory;', 'var folder = context.DataDirectory; if (folder.Length > -1) { throw new InvalidOperationException("no"); }'))
         Invoke-Dev 'PLG215' | Out-Null
         Set-Content $setup ($goodSetup.Replace('var folder = context.DataDirectory;', 'var folder = context.DataDirectory; System.Threading.Thread.Sleep(60000);'))
         Invoke-Dev 'PLG523' | Out-Null
