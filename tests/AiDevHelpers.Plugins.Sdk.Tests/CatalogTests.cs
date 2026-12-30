@@ -58,6 +58,8 @@ public sealed class CatalogTests
             .Distinct();
 
         Assert.DoesNotContain(used, code => !ErrorCatalog.Codes.ContainsKey(code));
+        // PLG301 is raised by the host, which is not in this repository.
+        Assert.DoesNotContain(ErrorCatalog.Codes.Keys, code => code != "PLG301" && !used.Contains(code));
         Assert.Equal("warning", ErrorCatalog.Codes["PLG500"].Severity);
     }
 }

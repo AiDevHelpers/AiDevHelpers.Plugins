@@ -1,16 +1,33 @@
 # Scaffolds plugins outside the repo against packages packed from it, then builds, tests and validates them.
+# With PLUGINS_RELEASE_FOLDER set, nothing is packed: the packages of that folder (a release or a dry-run artifact) are used.
 BeforeAll {
     $script:Repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
     $script:Work = Join-Path ([IO.Path]::GetTempPath()) "new plugin $([guid]::NewGuid().ToString('N'))"
     $script:Feed = Join-Path $script:Work 'packed'
-    foreach ($name in 'Abstractions', 'Approvals', 'Loader', 'Sdk', 'Testing', 'Cli') {
-        dotnet pack (Join-Path $script:Repo "src\AiDevHelpers.Plugins.$name") -c Release -o $script:Feed --nologo -v:q | Out-Host
-        if ($LASTEXITCODE -ne 0) { throw "pack failed: $name" }
+    $script:Release = $env:PLUGINS_RELEASE_FOLDER
+    if ($script:Release) {
+        New-Item -ItemType Directory -Force $script:Feed | Out-Null
+        Copy-Item (Join-Path $script:Release '*.nupkg') $script:Feed
+    }
+    else {
+        foreach ($name in 'Abstractions', 'Approvals', 'Loader', 'Sdk', 'Testing', 'Cli') {
+            dotnet pack (Join-Path $script:Repo "src\AiDevHelpers.Plugins.$name") -c Release -o $script:Feed --nologo -v:q | Out-Host
+            if ($LASTEXITCODE -ne 0) { throw "pack failed: $name" }
+        }
     }
     $script:Version = (Get-ChildItem $script:Feed -Filter 'AiDevHelpers.Plugins.Abstractions.*.nupkg')[0].Name -replace '^AiDevHelpers\.Plugins\.Abstractions\.|\.nupkg$', ''
     $script:Cli = Join-Path $script:Repo 'src\AiDevHelpers.Plugins.Cli\bin\Release\net10.0\AiDevHelpers.Plugins.Cli.dll'
     $script:OldPackages = $env:NUGET_PACKAGES
     $env:NUGET_PACKAGES = Join-Path $script:Work 'cache'
+    if ($script:Release) {
+        $tools = Join-Path $script:Work 'tool'
+        # Its own config: a repository's source mapping forbids --add-source.
+        $config = Join-Path $script:Work 'nuget.config'
+        Set-Content $config "<configuration><packageSources><clear /><add key=`"release`" value=`"$script:Feed`" /></packageSources></configuration>"
+        dotnet tool install AiDevHelpers.Plugins.Cli --tool-path $tools --version $script:Version --configfile $config | Out-Host
+        if ($LASTEXITCODE -ne 0) { throw 'the released tool did not install' }
+        $script:Cli = (Get-ChildItem (Join-Path $tools '.store') -Recurse -Filter AiDevHelpers.Plugins.Cli.dll)[0].FullName
+    }
 
     function New-Plugin([string]$Name, [string[]]$More) {
         $target = Join-Path $script:Work $Name
@@ -45,9 +62,17 @@ AfterAll {
 }
 
 Describe 'plugins new' {
+    It 'the released template package installs and creates a plugin' -Skip:(-not $env:PLUGINS_RELEASE_FOLDER) {
+        $hive = Join-Path $script:Work 'hive'
+        $package = (Get-ChildItem $script:Feed -Filter 'AiDevHelpers.Plugins.Templates.*.nupkg')[0].FullName
+        $out = & dotnet new install $package --debug:custom-hive $hive 2>&1 | Out-String
+        $LASTEXITCODE | Should -Be 0 -Because $out
+    }
     It 'makes a package plugin that builds, tests and validates, and fails with no tests' {
         $plugin = New-Plugin 'Alpha' @()
         Test-Plugin $plugin 'Alpha'
+        $install = Invoke-In $plugin @('tool', 'install', 'AiDevHelpers.Plugins.Cli', '--tool-path', '.plugins', '--version', $script:Version)
+        $install.Code | Should -Be 0 -Because $install.Output
         $assets = Get-Content (Join-Path $plugin 'src\Alpha.Core\obj\project.assets.json') -Raw
         $assets | Should -Match ([regex]::Escape("AiDevHelpers.Plugins.Abstractions/$script:Version"))
         Remove-Item (Join-Path $plugin 'tests\Alpha.Tests\AlphaTests.cs')
