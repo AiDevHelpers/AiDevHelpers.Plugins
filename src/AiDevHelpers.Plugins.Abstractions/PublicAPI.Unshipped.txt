@@ -14,3 +14,4 @@ const AiDevHelpers.Plugins.Manifest.HostContracts.Model = "aidevhelpers.model" -
 const AiDevHelpers.Plugins.Manifest.HostLimits.DefaultToolTimeSeconds = 120 -> int
 const AiDevHelpers.Plugins.Manifest.HostLimits.MaxToolTimeSeconds = 1800 -> int
 static AiDevHelpers.Plugins.Manifest.HostContracts.IsReserved(string! contractId) -> bool
+AiDevHelpers.Plugins.Manifest.PluginManifest.SchemaVersion.get -> int

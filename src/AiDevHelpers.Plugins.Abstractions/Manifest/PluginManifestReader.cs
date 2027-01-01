@@ -225,6 +225,7 @@ public static class PluginManifestReader
             ContractAssemblies = contractAssemblies,
             Provides = provides,
             Requires = requires,
+            SchemaVersion = schemaVersion,
             Replaces = replaces,
             ModelCapability = modelCapability,
         };

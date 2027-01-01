@@ -4,3 +4,5 @@ AiDevHelpers.Plugins.Loader.SkipReason.HostContractNotImplemented = 26 -> AiDevH
 static AiDevHelpers.Plugins.Loader.ContractResolver.Resolve(System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Loader.ContractCandidate!>! candidates, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! bindings, System.Collections.Generic.IReadOnlyDictionary<string!, System.Version!>? hostContracts = null) -> AiDevHelpers.Plugins.Loader.ContractResolution!
 AiDevHelpers.Plugins.Loader.PluginLoadOptions.HostContracts.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Version!>!
 AiDevHelpers.Plugins.Loader.PluginLoadOptions.HostContracts.init -> void
+static AiDevHelpers.Plugins.Loader.HostOffers.Current.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Version!>!
+AiDevHelpers.Plugins.Loader.HostOffers

@@ -101,7 +101,8 @@ public static class Validator
         }
 
         CheckDocuments(folder, plugin.Manifest, report);
-        var missing = plugin.Manifest.Requires.Where(q => !q.Optional && !provided.Contains(q.Id)).Select(q => q.Id).ToList();
+        // A host contract is offered by the host, not by a provider plugin, so it is never a missing --provider.
+        var missing = plugin.Manifest.Requires.Where(q => !q.Optional && !HostContracts.IsReserved(q.Id) && !provided.Contains(q.Id)).Select(q => q.Id).ToList();
         if (missing.Count > 0)
         {
             report.Verified = false;

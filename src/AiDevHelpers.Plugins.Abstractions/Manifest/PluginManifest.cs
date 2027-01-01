@@ -128,6 +128,9 @@ public sealed class PluginManifest
     /// <summary>The plugin API major it was built against.</summary>
     public int ApiVersion { get; }
 
+    /// <summary>The manifest schema version the file was written to (schema 4 adds host contracts).</summary>
+    public int SchemaVersion { get; internal init; }
+
     /// <summary>What the plugin is for.</summary>
     public PluginType Type { get; }
 
