@@ -14,6 +14,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AiDevHelpers.Plugins.Abstractions.Tests/AiDevHelpers.Plugins.Abstractions.Tests.csproj" />
+    <Project Path="tests/AiDevHelpers.Plugins.Cli.Tests/AiDevHelpers.Plugins.Cli.Tests.csproj" />
     <Project Path="tests/AiDevHelpers.Plugins.Approvals.Tests/AiDevHelpers.Plugins.Approvals.Tests.csproj" />
     <Project Path="tests/AiDevHelpers.Plugins.Loader.Tests/AiDevHelpers.Plugins.Loader.Tests.csproj" />
     <Project Path="tests/AiDevHelpers.Plugins.Sdk.Tests/AiDevHelpers.Plugins.Sdk.Tests.csproj" />

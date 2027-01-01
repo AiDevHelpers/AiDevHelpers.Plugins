@@ -72,6 +72,10 @@ public static class Validator
         }
     }
 
+    /// <summary>The required contracts no --provider offers. A host contract is offered by the host, so it is never missing.</summary>
+    internal static IReadOnlyList<string> MissingProviders(PluginManifest manifest, IReadOnlySet<string> provided) =>
+        manifest.Requires.Where(q => !q.Optional && !HostContracts.IsReserved(q.Id) && !provided.Contains(q.Id)).Select(q => q.Id).ToList();
+
     private static async Task CheckAsync(string scratch, string root, string folder, HashSet<string> provided, TimeSpan timeout, Report report, CancellationToken cancellationToken)
     {
         var read = ReadManifest(folder);
@@ -101,8 +105,7 @@ public static class Validator
         }
 
         CheckDocuments(folder, plugin.Manifest, report);
-        // A host contract is offered by the host, not by a provider plugin, so it is never a missing --provider.
-        var missing = plugin.Manifest.Requires.Where(q => !q.Optional && !HostContracts.IsReserved(q.Id) && !provided.Contains(q.Id)).Select(q => q.Id).ToList();
+        var missing = MissingProviders(plugin.Manifest, provided);
         if (missing.Count > 0)
         {
             report.Verified = false;

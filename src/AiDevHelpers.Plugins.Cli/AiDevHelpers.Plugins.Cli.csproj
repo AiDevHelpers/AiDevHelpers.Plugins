@@ -10,6 +10,9 @@
   </PropertyGroup>
   <Import Project="..\..\templates\template-files.props" />
   <ItemGroup>
+    <InternalsVisibleTo Include="AiDevHelpers.Plugins.Cli.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <EmbeddedResource Include="@(PluginTemplateFile)" LogicalName="template/%(PackedAs)" WithCulture="false" Type="Non-Resx" />
     <PackageReference Include="Microsoft.Extensions.Configuration" />
     <ProjectReference Include="..\AiDevHelpers.Plugins.Loader\AiDevHelpers.Plugins.Loader.csproj" />
