@@ -408,7 +408,6 @@ AiDevHelpers.Plugins.ToolMode
 AiDevHelpers.Plugins.ToolMode.Allow = 0 -> AiDevHelpers.Plugins.ToolMode
 AiDevHelpers.Plugins.ToolMode.Deny = 2 -> AiDevHelpers.Plugins.ToolMode
 AiDevHelpers.Plugins.ToolMode.Request = 1 -> AiDevHelpers.Plugins.ToolMode
-const AiDevHelpers.Plugins.Manifest.PluginManifestReader.SupportedSchemaVersion = 3 -> int
 const AiDevHelpers.Plugins.PluginApiVersion.Current = 1 -> int
 const AiDevHelpers.Plugins.Settings.SettingValidator.InvalidValueCode = "PLG300" -> string!
 const AiDevHelpers.Plugins.Settings.SettingsModel.Version = 1 -> int

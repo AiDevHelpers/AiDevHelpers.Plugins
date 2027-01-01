@@ -156,6 +156,7 @@
                   <xs:attribute name="Category" type="PluginId" />
                   <xs:attribute name="Danger" type="ToolDanger" />
                   <xs:attribute name="DefaultMode" type="ModeName" />
+                  <xs:attribute name="TimeLimitSeconds" type="xs:string" />
                 </xs:complexType>
               </xs:element>
             </xs:sequence>
@@ -270,6 +271,8 @@
       <xs:attribute name="Type" type="Token" use="required" />
       <xs:attribute name="IsIdeBased" type="xs:boolean" use="required" />
       <xs:attribute name="FallbackBehavior" type="Fallback" default="Standalone" />
+      <xs:attribute name="Replaces" type="PluginId" />
+      <xs:attribute name="ModelCapability" type="xs:string" />
     </xs:complexType>
   </xs:element>
 </xs:schema>

@@ -110,6 +110,12 @@ public sealed class PluginManifest
     /// <summary>The contracts this plugin calls.</summary>
     public IReadOnlyList<RequiredContract> Requires { get; internal init; } = [];
 
+    /// <summary>The core category this built-in plugin replaces (schema 4); null when it replaces none. Validated here, applied by the loader.</summary>
+    public string? Replaces { get; internal init; }
+
+    /// <summary>The model access the plugin needs (schema 4); null when unset.</summary>
+    public ModelCapability? ModelCapability { get; internal init; }
+
     /// <summary>The folder name.</summary>
     public string Name { get; }
 

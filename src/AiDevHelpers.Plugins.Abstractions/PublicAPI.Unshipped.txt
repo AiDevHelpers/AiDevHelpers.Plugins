@@ -1,1 +1,17 @@
 #nullable enable
+const AiDevHelpers.Plugins.Manifest.PluginManifestReader.SupportedSchemaVersion = 4 -> int
+AiDevHelpers.Plugins.Manifest.HostContracts
+AiDevHelpers.Plugins.Manifest.HostLimits
+AiDevHelpers.Plugins.Manifest.ModelCapability
+AiDevHelpers.Plugins.Manifest.ModelCapability.Completion = 1 -> AiDevHelpers.Plugins.Manifest.ModelCapability
+AiDevHelpers.Plugins.Manifest.ModelCapability.None = 0 -> AiDevHelpers.Plugins.Manifest.ModelCapability
+AiDevHelpers.Plugins.Manifest.ManifestTool.ManifestTool(string! name, string? category, AiDevHelpers.Plugins.DangerLevel? danger, AiDevHelpers.Plugins.ToolMode? defaultMode, int timeLimitSeconds) -> void
+AiDevHelpers.Plugins.Manifest.ManifestTool.TimeLimitSeconds.get -> int
+AiDevHelpers.Plugins.Manifest.PluginManifest.ModelCapability.get -> AiDevHelpers.Plugins.Manifest.ModelCapability?
+AiDevHelpers.Plugins.Manifest.PluginManifest.Replaces.get -> string?
+const AiDevHelpers.Plugins.Manifest.HostContracts.Elevation = "aidevhelpers.elevation" -> string!
+const AiDevHelpers.Plugins.Manifest.HostContracts.Model = "aidevhelpers.model" -> string!
+const AiDevHelpers.Plugins.Manifest.HostContracts.Namespace = "aidevhelpers." -> string!
+const AiDevHelpers.Plugins.Manifest.HostLimits.DefaultToolTimeSeconds = 120 -> int
+const AiDevHelpers.Plugins.Manifest.HostLimits.MaxToolTimeSeconds = 1800 -> int
+static AiDevHelpers.Plugins.Manifest.HostContracts.IsReserved(string! contractId) -> bool

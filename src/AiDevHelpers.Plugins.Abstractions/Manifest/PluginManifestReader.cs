@@ -9,7 +9,7 @@ namespace AiDevHelpers.Plugins.Manifest;
 public static class PluginManifestReader
 {
     /// <summary>The newest plugin.xml schema version this build understands.</summary>
-    public const int SupportedSchemaVersion = 3;
+    public const int SupportedSchemaVersion = 4;
 
     private const string SchemaNamespace = "urn:aidevhelpers:plugin:1";
     private const string SchemaResource = "AiDevHelpers.Plugins.Manifest.plugin.xsd";
@@ -128,6 +128,12 @@ public static class PluginManifestReader
             errors.Add(new ManifestError("PLG116", $"A plugin cannot require the contract {self.Id} it provides."));
         }
 
+        // The host's own contract ids are never provided by a plugin, whatever the schema.
+        foreach (var reserved in provides.Where(c => HostContracts.IsReserved(c.Id)))
+        {
+            errors.Add(new ManifestError("PLG122", $"The contract {reserved.Id} is in the host's namespace and cannot be provided by a plugin."));
+        }
+
         foreach (var lost in provides.Where(c => !contractAssemblies.Any(e => string.Equals(e.File, c.Assembly, StringComparison.OrdinalIgnoreCase))))
         {
             errors.Add(new ManifestError("PLG117", $"{lost.Assembly} is not listed as a contract assembly."));
@@ -138,7 +144,8 @@ public static class PluginManifestReader
                 (string)e.Attribute("Name")!,
                 (string?)e.Attribute("Category"),
                 e.Attribute("Danger") is { Value: not "None" } danger ? Enum.Parse<DangerLevel>(danger.Value) : null,
-                e.Attribute("DefaultMode") is { } mode ? Enum.Parse<ToolMode>(mode.Value) : null))
+                e.Attribute("DefaultMode") is { } mode ? Enum.Parse<ToolMode>(mode.Value) : null,
+                ReadTimeLimit(e, errors)))
             .ToList();
         var settingsElement = root.Element(N("Settings"));
         var capabilitiesElement = root.Element(N("Capabilities"));
@@ -150,6 +157,32 @@ public static class PluginManifestReader
         {
             errors.Add(new ManifestError("PLG118", "Settings, pages, policy items, capabilities and tool category, danger or default mode need SchemaVersion 3."));
         }
+
+        // Schema 4 fields: each one is refused under an older schema with its own code, so a plugin cannot get them silently.
+        var timeLimitTools = root.Element(N("Tools"))!.Elements(N("Tool")).Any(e => e.Attribute("TimeLimitSeconds") is not null);
+        var replacesAttribute = root.Attribute("Replaces");
+        var modelCapabilityAttribute = root.Attribute("ModelCapability");
+        var hostRequires = requires.Any(q => HostContracts.IsReserved(q.Id));
+        if (schemaVersion < 4 && (timeLimitTools || replacesAttribute is not null || modelCapabilityAttribute is not null || hostRequires))
+        {
+            errors.Add(new ManifestError("PLG123", "A time limit, a replaced category, a model capability and a host contract need SchemaVersion 4."));
+        }
+
+        ModelCapability? modelCapability = null;
+        if (modelCapabilityAttribute is not null)
+        {
+            var names = Enum.GetNames<ModelCapability>();
+            if (Array.IndexOf(names, modelCapabilityAttribute.Value) >= 0)
+            {
+                modelCapability = Enum.Parse<ModelCapability>(modelCapabilityAttribute.Value, ignoreCase: false);
+            }
+            else
+            {
+                errors.Add(new ManifestError("PLG124", $"The model capability {modelCapabilityAttribute.Value} is not one of: {string.Join(", ", names)}."));
+            }
+        }
+
+        var replaces = (string?)replacesAttribute;
 
         var settings = ManifestSettings.Read(settingsElement, SchemaNamespace, errors);
         var pages = ManifestContributions.ReadPages(pagesElement, SchemaNamespace, settings, errors);
@@ -192,8 +225,28 @@ public static class PluginManifestReader
             ContractAssemblies = contractAssemblies,
             Provides = provides,
             Requires = requires,
+            Replaces = replaces,
+            ModelCapability = modelCapability,
         };
         return new ManifestResult(manifest, []);
+    }
+
+    /// <summary>Reads a tool's time limit. Anything that is not a whole number of seconds in range is refused; the default is used meanwhile.</summary>
+    private static int ReadTimeLimit(XElement tool, List<ManifestError> errors)
+    {
+        var text = (string?)tool.Attribute("TimeLimitSeconds");
+        if (text is null)
+        {
+            return HostLimits.DefaultToolTimeSeconds;
+        }
+
+        if (long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds) && seconds is >= 1 and <= HostLimits.MaxToolTimeSeconds)
+        {
+            return (int)seconds;
+        }
+
+        errors.Add(new ManifestError("PLG121", $"The tool {(string)tool.Attribute("Name")!} declares a time limit that is not a whole number of seconds from 1 to {HostLimits.MaxToolTimeSeconds}."));
+        return HostLimits.DefaultToolTimeSeconds;
     }
 
     private static AssemblyEntry ToEntry(XElement element) => new((string)element.Attribute("File")!, (string)element.Attribute("Sha256")!);

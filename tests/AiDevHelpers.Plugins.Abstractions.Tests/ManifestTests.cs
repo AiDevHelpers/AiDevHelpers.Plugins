@@ -80,7 +80,7 @@ public class ManifestTests
     [Fact]
     public void ANewerSchemaVersionIsRefused()
     {
-        var result = Read(Xml(schema: "4"));
+        var result = Read(Xml(schema: "5"));
         Assert.Contains(result.Errors, e => e.Code == "PLG102");
     }
 
@@ -163,6 +163,6 @@ public class ManifestTests
         Assert.Equal(3, (int)DataEntryKind.Key);
         Assert.Equal(0, (int)DataRebuild.CreateEmpty);
         Assert.Equal(3, (int)DataRebuild.AskUser);
-        Assert.Equal(3, PluginManifestReader.SupportedSchemaVersion);
+        Assert.Equal(4, PluginManifestReader.SupportedSchemaVersion);
     }
 }

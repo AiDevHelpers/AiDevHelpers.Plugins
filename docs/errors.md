@@ -631,3 +631,39 @@ Severity: error
 Cause: It does not build, references the plugin, or a test has the wrong signature.
 Fix: Reference only the testing package and write public static Task methods.
 Example: A ProjectReference to the Core project.
+
+<a id="plg121"></a>
+
+## PLG121: Time limit out of range
+
+Severity: error
+Cause: A tool's TimeLimitSeconds is not a whole number from 1 to 1800.
+Fix: Use a whole number of seconds from 1 to 1800, or leave it out for the 2-minute default.
+Example: `TimeLimitSeconds="7200"` on a tool.
+
+<a id="plg122"></a>
+
+## PLG122: Provides a host contract
+
+Severity: error
+Cause: A plugin provides a contract id in the host's namespace (`aidevhelpers.`).
+Fix: Rename the contract. Only the host provides host contracts.
+Example: `<Contract Id="aidevhelpers.elevation" />` under Provides.
+
+<a id="plg123"></a>
+
+## PLG123: Schema 4 field in an older schema
+
+Severity: error
+Cause: A time limit, a replaced category, a model capability or a host contract is used in a file with SchemaVersion below 4.
+Fix: Raise SchemaVersion to 4.
+Example: `TimeLimitSeconds` on a tool in a SchemaVersion 3 file.
+
+<a id="plg124"></a>
+
+## PLG124: Unknown model capability
+
+Severity: error
+Cause: ModelCapability is not a value the host knows.
+Fix: Use one of the listed values, or leave the attribute out.
+Example: `ModelCapability="Vision"` on the plugin root.

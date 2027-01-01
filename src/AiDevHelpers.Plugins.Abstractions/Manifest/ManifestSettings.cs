@@ -28,14 +28,29 @@ public sealed class ManifestTool
     /// <param name="category">The policy category.</param>
     /// <param name="danger">The danger level; null for none or unsaid.</param>
     /// <param name="defaultMode">The mode before the person chooses one.</param>
-    public ManifestTool(string name, string? category, DangerLevel? danger, ToolMode? defaultMode)
+    /// <param name="timeLimitSeconds">How long a call may run; the default is two minutes.</param>
+    public ManifestTool(string name, string? category, DangerLevel? danger, ToolMode? defaultMode, int timeLimitSeconds)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         Name = name;
         Category = category;
         Danger = danger;
         DefaultMode = defaultMode;
+        TimeLimitSeconds = timeLimitSeconds;
     }
+
+    /// <summary>Creates the entry with the default time limit.</summary>
+    /// <param name="name">The tool name.</param>
+    /// <param name="category">The policy category.</param>
+    /// <param name="danger">The danger level; null for none or unsaid.</param>
+    /// <param name="defaultMode">The mode before the person chooses one.</param>
+    public ManifestTool(string name, string? category, DangerLevel? danger, ToolMode? defaultMode)
+        : this(name, category, danger, defaultMode, HostLimits.DefaultToolTimeSeconds)
+    {
+    }
+
+    /// <summary>How long one call to this tool may run, in seconds (1 to <see cref="HostLimits.MaxToolTimeSeconds"/>).</summary>
+    public int TimeLimitSeconds { get; }
 
     /// <summary>The tool name.</summary>
     public string Name { get; }

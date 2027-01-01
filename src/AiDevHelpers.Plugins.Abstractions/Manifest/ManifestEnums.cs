@@ -1,5 +1,15 @@
 namespace AiDevHelpers.Plugins.Manifest;
 
+/// <summary>The kind of model access a plugin needs from the host (schema 4).</summary>
+public enum ModelCapability
+{
+    /// <summary>No model access.</summary>
+    None,
+
+    /// <summary>Text completion: a system and a user text in, a reply out.</summary>
+    Completion,
+}
+
 /// <summary>What a plugin is for. Numbers are fixed and only ever added; a type this build does not know reads as <see cref="Unknown"/>.</summary>
 public enum PluginType
 {
