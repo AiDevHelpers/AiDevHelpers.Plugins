@@ -1,1 +1,2 @@
 #nullable enable
+static AiDevHelpers.Plugins.Testing.PluginTestHost.StartInHostAsync(AiDevHelpers.Plugins.IMcpPlugin! plugin, string! manifestPath, AiDevHelpers.Plugins.Testing.FakeSettings? settings, AiDevHelpers.Plugins.Loader.PluginSource source, System.Collections.Generic.IReadOnlyDictionary<string!, System.Version!>! hostOffers, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<AiDevHelpers.Plugins.Testing.PluginTestHost!>!

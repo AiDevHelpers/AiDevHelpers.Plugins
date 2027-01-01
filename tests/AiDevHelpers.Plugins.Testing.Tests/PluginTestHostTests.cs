@@ -1,4 +1,5 @@
 using AiDevHelpers.Plugins.Loader;
+using AiDevHelpers.Plugins.Manifest;
 using Fixture.Core;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
@@ -102,5 +103,54 @@ public sealed class PluginTestHostTests
         await host.DisposeAsync();
 
         Assert.False(Directory.Exists(folder));
+    }
+
+    /// <summary>The fixture manifest, as schema 4, with the given Requires.</summary>
+    private static string WithRequires(string requires)
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, Guid.NewGuid().ToString("N") + ".xml");
+        File.WriteAllText(path, File.ReadAllText(Manifest)
+            .Replace("SchemaVersion=\"3\"", "SchemaVersion=\"4\"", StringComparison.Ordinal)
+            .Replace("Sha256=\"\"", "Sha256=\"" + new string('0', 64) + "\"", StringComparison.Ordinal)
+            .Replace("<Settings>", $"<Requires>{requires}</Requires><Settings>", StringComparison.Ordinal));
+        return path;
+    }
+
+    private static async Task<string> TestHostOutcome(PluginSource source, string manifest, IReadOnlyDictionary<string, Version> offers)
+    {
+        try
+        {
+            await using var host = await PluginTestHost.StartInHostAsync(new FixturePlugin(), manifest, new FakeSettings(), source, offers);
+            return "Started";
+        }
+        catch (PluginSetupException exception)
+        {
+            return exception.Reason.ToString();
+        }
+    }
+
+    [Theory]
+    [InlineData(PluginSource.BuiltIn, "<Contract Id=\"aidevhelpers.elevation\" Range=\"1.0\" />", true, "Started")]
+    [InlineData(PluginSource.BuiltIn, "<Contract Id=\"aidevhelpers.elevation\" Range=\"1.0\" />", false, "HostContractNotImplemented")]
+    [InlineData(PluginSource.BuiltIn, "<Contract Id=\"aidevhelpers.elevation\" Range=\"2.0\" />", true, "HostContractNotImplemented")]
+    [InlineData(PluginSource.BuiltIn, "<Contract Id=\"aidevhelpers.model\" Range=\"1.0\" Optional=\"true\" />", false, "Started")]
+    [InlineData(PluginSource.User, "<Contract Id=\"aidevhelpers.elevation\" Range=\"1.0\" />", true, "HostContractNotForUserPlugins")]
+    public async Task TheTestHostRefusesWhatTheLoaderRefuses(PluginSource source, string requires, bool offered, string expected)
+    {
+        var offers = new Dictionary<string, Version>(StringComparer.Ordinal);
+        if (offered)
+        {
+            offers[HostContracts.Elevation] = new Version(1, 0);
+        }
+
+        var manifest = WithRequires(requires);
+        using var stream = File.OpenRead(manifest);
+        var read = PluginManifestReader.Read(stream);
+
+        // The loader's rule, over the same manifest, gives the same answer as the test host.
+        var loader = ContractResolver.Resolve([new ContractCandidate(read.Manifest!, source)], new Dictionary<string, string>(), offers)
+            .Refused.SingleOrDefault()?.Reason.ToString() ?? "Started";
+        Assert.Equal(expected, loader);
+        Assert.Equal(expected, await TestHostOutcome(source, manifest, offers));
     }
 }

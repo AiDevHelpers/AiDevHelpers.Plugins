@@ -6,3 +6,4 @@ AiDevHelpers.Plugins.Loader.PluginLoadOptions.HostContracts.get -> System.Collec
 AiDevHelpers.Plugins.Loader.PluginLoadOptions.HostContracts.init -> void
 static AiDevHelpers.Plugins.Loader.HostOffers.Current.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Version!>!
 AiDevHelpers.Plugins.Loader.HostOffers
+static AiDevHelpers.Plugins.Loader.ContractResolver.HostRefusal(AiDevHelpers.Plugins.Loader.ContractCandidate! candidate, System.Collections.Generic.IReadOnlyDictionary<string!, System.Version!>! offers) -> AiDevHelpers.Plugins.Loader.ContractRefusal?

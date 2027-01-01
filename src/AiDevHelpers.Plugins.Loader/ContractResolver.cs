@@ -78,19 +78,10 @@ public static class ContractResolver
         {
             var id = candidate.Manifest.Id;
 
-            // Origin first: only a built-in plugin may use a host contract, required or optional.
-            var hostNeeds = candidate.Manifest.Requires.Where(q => HostContracts.IsReserved(q.Id)).ToList();
-            if (hostNeeds.Count > 0 && candidate.Source != PluginSource.BuiltIn)
+            var hostRefusal = HostRefusal(candidate, host);
+            if (hostRefusal is not null)
             {
-                refused.Add(new ContractRefusal(candidate, SkipReason.HostContractNotForUserPlugins, $"{hostNeeds[0].Id} is a host contract; only built-in plugins may use it."));
-                continue;
-            }
-
-            // A required host contract must be offered at a version the plugin accepts; an optional one may be missing.
-            var unmet = hostNeeds.FirstOrDefault(q => !q.Optional && !(host.TryGetValue(q.Id, out var offered) && q.Accepts(offered)));
-            if (unmet is not null)
-            {
-                refused.Add(new ContractRefusal(candidate, SkipReason.HostContractNotImplemented, $"The host does not offer {unmet.Id} {unmet.Range}."));
+                refused.Add(hostRefusal);
                 continue;
             }
 
@@ -138,6 +129,29 @@ public static class ContractResolver
         }
 
         return new ContractResolution(ordered, refused, bound);
+    }
+
+    /// <summary>
+    /// The refusal for a host contract the candidate cannot use, or null. The one origin and offer check the loader, the test host and the
+    /// list command share: origin first, then each required offer at an accepted version.
+    /// </summary>
+    /// <param name="candidate">The plugin to check.</param>
+    /// <param name="offers">The host contracts offered, with their versions.</param>
+    public static ContractRefusal? HostRefusal(ContractCandidate candidate, IReadOnlyDictionary<string, Version> offers)
+    {
+        ArgumentNullException.ThrowIfNull(candidate);
+        ArgumentNullException.ThrowIfNull(offers);
+
+        // Origin first: only a built-in plugin may use a host contract, required or optional.
+        var hostNeeds = candidate.Manifest.Requires.Where(q => HostContracts.IsReserved(q.Id)).ToList();
+        if (hostNeeds.Count > 0 && candidate.Source != PluginSource.BuiltIn)
+        {
+            return new ContractRefusal(candidate, SkipReason.HostContractNotForUserPlugins, $"{hostNeeds[0].Id} is a host contract; only built-in plugins may use it.");
+        }
+
+        // A required host contract must be offered at a version the plugin accepts; an optional one may be missing.
+        var unmet = hostNeeds.FirstOrDefault(q => !q.Optional && !(offers.TryGetValue(q.Id, out var offered) && q.Accepts(offered)));
+        return unmet is null ? null : new ContractRefusal(candidate, SkipReason.HostContractNotImplemented, $"The host does not offer {unmet.Id} {unmet.Range}.");
     }
 
     private static ContractCandidate? Provider(RequiredContract required, List<ContractCandidate> alive, Dictionary<string, string> bound) =>

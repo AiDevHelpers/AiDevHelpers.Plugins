@@ -54,14 +54,31 @@ public sealed class PluginTestHost : IAsyncDisposable
     /// <param name="settings">The setting values, secrets and current repo the plugin sees; null for defaults only.</param>
     /// <param name="cancellationToken">Cancels the start.</param>
     /// <exception cref="PluginSetupException">A host would skip the plugin.</exception>
-    /// <summary>Starts a plugin that needs no contract.</summary>
+    /// <summary>Starts a plugin that needs no contract. It is started as a built-in, and the host offers no host contracts.</summary>
     public static Task<PluginTestHost> StartAsync(IMcpPlugin plugin, string manifestPath, FakeSettings? settings = null, CancellationToken cancellationToken = default)
         => StartWithContractsAsync(plugin, manifestPath, new FakeContracts(), settings, cancellationToken);
 
-    /// <summary>Starts a plugin whose contracts and approvals are the given fakes.</summary>
+    /// <summary>
+    /// Starts a plugin as a host would place it: the origin decides whether it may require a host contract, and the offers decide whether the
+    /// host provides it. The same check as the loader's and the list command's, so a refusal has the same reason.
+    /// </summary>
+    /// <param name="plugin">The plugin under test.</param>
+    /// <param name="manifestPath">The plugin.xml the build generates under obj.</param>
+    /// <param name="settings">The setting values, secrets and current repo the plugin sees; null for defaults only.</param>
+    /// <param name="source">Where the plugin would be found: only a built-in may require a host contract.</param>
+    /// <param name="hostOffers">The host contracts offered, with their versions.</param>
+    /// <param name="cancellationToken">Cancels the start.</param>
+    /// <exception cref="PluginSetupException">A host would skip the plugin.</exception>
+    public static Task<PluginTestHost> StartInHostAsync(IMcpPlugin plugin, string manifestPath, FakeSettings? settings, PluginSource source, IReadOnlyDictionary<string, Version> hostOffers, CancellationToken cancellationToken = default)
+        => StartCoreAsync(plugin, manifestPath, new FakeContracts(), settings, source, hostOffers, cancellationToken);
+
+    /// <summary>Starts a plugin whose contracts and approvals are the given fakes, as a built-in with no host contracts offered.</summary>
+    public static Task<PluginTestHost> StartWithContractsAsync(IMcpPlugin plugin, string manifestPath, FakeContracts contracts, FakeSettings? settings, CancellationToken cancellationToken)
+        => StartCoreAsync(plugin, manifestPath, contracts, settings, PluginSource.BuiltIn, new Dictionary<string, Version>(StringComparer.Ordinal), cancellationToken);
+
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Every failure becomes a PluginSetupException that keeps the cause.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The server and client own their transports; the host disposes both.")]
-    public static async Task<PluginTestHost> StartWithContractsAsync(IMcpPlugin plugin, string manifestPath, FakeContracts contracts, FakeSettings? settings, CancellationToken cancellationToken)
+    private static async Task<PluginTestHost> StartCoreAsync(IMcpPlugin plugin, string manifestPath, FakeContracts contracts, FakeSettings? settings, PluginSource source, IReadOnlyDictionary<string, Version> hostOffers, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(plugin);
         ArgumentException.ThrowIfNullOrWhiteSpace(manifestPath);
@@ -70,6 +87,12 @@ public sealed class PluginTestHost : IAsyncDisposable
         if (manifest.ApiVersion != PluginApiVersion.Current)
         {
             throw new PluginSetupException(SkipReason.ApiVersionMismatch, $"plugin.xml has ApiVersion {manifest.ApiVersion}; this package is {PluginApiVersion.Current}.");
+        }
+
+        // The loader's own origin and offer check, so a host contract refused there is refused here for the same reason.
+        if (ContractResolver.HostRefusal(new ContractCandidate(manifest, source), hostOffers) is { } hostRefusal)
+        {
+            throw new PluginSetupException(hostRefusal.Reason, hostRefusal.Message);
         }
 
         var dataRoot = Path.Combine(AppContext.BaseDirectory, "plugin-data", Guid.NewGuid().ToString("N"));
