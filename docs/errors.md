@@ -632,6 +632,24 @@ Cause: It does not build, references the plugin, or a test has the wrong signatu
 Fix: Reference only the testing package and write public static Task methods.
 Example: A ProjectReference to the Core project.
 
+<a id="plg225"></a>
+
+## PLG225: HostContractNotForUserPlugins
+
+Severity: error
+Cause: A user or dev plugin requires a host contract (`aidevhelpers.` namespace). Only built-in plugins may use one.
+Fix: Remove the host contract from the plugin, or ship the plugin as a built-in.
+Example: `<Contract Id="aidevhelpers.elevation" Range="1.0" />` in a user plugin's Requires.
+
+<a id="plg226"></a>
+
+## PLG226: HostContractNotImplemented
+
+Severity: error
+Cause: A built-in plugin requires a host contract the host does not offer at a version the plugin accepts.
+Fix: Wait for the host version that offers it, or widen the required range.
+Example: `<Contract Id="aidevhelpers.model" Range="1.0" />` before the host offers model access.
+
 <a id="plg121"></a>
 
 ## PLG121: Time limit out of range

@@ -93,6 +93,12 @@ public enum SkipReason
 
     /// <summary>No ISettingsContributor, or its pages, policy items or action handler differ from plugin.xml.</summary>
     ContributionMismatch = 24,
+
+    /// <summary>A user or dev plugin requires a host contract, which only built-in plugins may use.</summary>
+    HostContractNotForUserPlugins = 25,
+
+    /// <summary>A built-in plugin requires a host contract the host does not offer at a version it accepts.</summary>
+    HostContractNotImplemented = 26,
 }
 
 /// <summary>A folder whose sub-folders are plugins.</summary>

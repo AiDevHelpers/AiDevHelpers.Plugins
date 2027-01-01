@@ -1,3 +1,4 @@
+using AiDevHelpers.Plugins.Manifest;
 using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Server;
 
@@ -75,7 +76,7 @@ public static class PluginHost
             }
         }
 
-        var contracts = ContractResolver.Resolve([.. allowed.Values.Select(p => new ContractCandidate(p.Manifest, p.Source))], options.ContractBindings);
+        var contracts = ContractResolver.Resolve([.. allowed.Values.Select(p => new ContractCandidate(p.Manifest, p.Source))], options.ContractBindings, options.HostContracts);
         skipped.AddRange(contracts.Refused.Select(r => Skip(allowed[r.Candidate.Manifest.Id], r.Reason, r.Message)));
         var shared = new ContractHost(options);
         foreach (var candidate in contracts.Ordered)
@@ -83,7 +84,8 @@ public static class PluginHost
             var plugin = allowed[candidate.Manifest.Id];
 
             // A provider can still fail to load, which takes away what its consumers need.
-            var failed = candidate.Manifest.Requires.FirstOrDefault(q => !q.Optional && !loaded.Any(p => string.Equals(p.Info.Id, contracts.Bindings[q.Id], StringComparison.Ordinal)));
+            // A host contract has no plugin provider; the resolver already checked it against the host's offer.
+            var failed = candidate.Manifest.Requires.FirstOrDefault(q => !q.Optional && !HostContracts.IsReserved(q.Id) && !loaded.Any(p => string.Equals(p.Info.Id, contracts.Bindings[q.Id], StringComparison.Ordinal)));
             if (failed is not null)
             {
                 skipped.Add(Skip(plugin, SkipReason.MissingContract, $"The provider of {failed.Id} did not load."));

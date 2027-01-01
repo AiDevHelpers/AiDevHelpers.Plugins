@@ -64,10 +64,11 @@ public sealed class ContractResolution
 public static class ContractResolver
 {
     /// <summary>Resolves the candidates against the stored bindings: a bound contract is never taken over by another plugin.</summary>
-    public static ContractResolution Resolve(IReadOnlyList<ContractCandidate> candidates, IReadOnlyDictionary<string, string> bindings)
+    public static ContractResolution Resolve(IReadOnlyList<ContractCandidate> candidates, IReadOnlyDictionary<string, string> bindings, IReadOnlyDictionary<string, Version>? hostContracts = null)
     {
         ArgumentNullException.ThrowIfNull(candidates);
         ArgumentNullException.ThrowIfNull(bindings);
+        var host = hostContracts ?? new Dictionary<string, Version>(StringComparer.Ordinal);
         var refused = new List<ContractRefusal>();
         var bound = new Dictionary<string, string>(bindings, StringComparer.Ordinal);
         var alive = new List<ContractCandidate>();
@@ -76,6 +77,23 @@ public static class ContractResolver
         foreach (var candidate in candidates.OrderBy(c => c.Source).ThenBy(c => c.Manifest.Id, StringComparer.Ordinal))
         {
             var id = candidate.Manifest.Id;
+
+            // Origin first: only a built-in plugin may use a host contract, required or optional.
+            var hostNeeds = candidate.Manifest.Requires.Where(q => HostContracts.IsReserved(q.Id)).ToList();
+            if (hostNeeds.Count > 0 && candidate.Source != PluginSource.BuiltIn)
+            {
+                refused.Add(new ContractRefusal(candidate, SkipReason.HostContractNotForUserPlugins, $"{hostNeeds[0].Id} is a host contract; only built-in plugins may use it."));
+                continue;
+            }
+
+            // A required host contract must be offered at a version the plugin accepts; an optional one may be missing.
+            var unmet = hostNeeds.FirstOrDefault(q => !q.Optional && !(host.TryGetValue(q.Id, out var offered) && q.Accepts(offered)));
+            if (unmet is not null)
+            {
+                refused.Add(new ContractRefusal(candidate, SkipReason.HostContractNotImplemented, $"The host does not offer {unmet.Id} {unmet.Range}."));
+                continue;
+            }
+
             var taken = candidate.Manifest.Provides.FirstOrDefault(p => bound.TryGetValue(p.Id, out var owner) && !string.Equals(owner, id, StringComparison.Ordinal));
             if (taken is not null)
             {
@@ -102,7 +120,7 @@ public static class ContractResolver
         while (true)
         {
             var lacking = alive
-                .Select(c => (Candidate: c, Contract: c.Manifest.Requires.FirstOrDefault(q => !q.Optional && Provider(q, alive, bound) is null)))
+                .Select(c => (Candidate: c, Contract: c.Manifest.Requires.FirstOrDefault(q => !q.Optional && !HostContracts.IsReserved(q.Id) && Provider(q, alive, bound) is null)))
                 .FirstOrDefault(x => x.Contract is not null);
             if (lacking.Contract is null)
             {

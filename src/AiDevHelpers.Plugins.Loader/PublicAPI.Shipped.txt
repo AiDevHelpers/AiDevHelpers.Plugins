@@ -137,7 +137,6 @@ AiDevHelpers.Plugins.Loader.VerificationResult.Skipped.get -> AiDevHelpers.Plugi
 AiDevHelpers.Plugins.Loader.VerifiedPlugin
 AiDevHelpers.Plugins.Loader.VerifiedPlugin.Assemblies.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.ReadOnlyMemory<byte>>!
 AiDevHelpers.Plugins.Loader.VerifiedPlugin.Discovered.get -> AiDevHelpers.Plugins.Loader.DiscoveredPlugin!
-static AiDevHelpers.Plugins.Loader.ContractResolver.Resolve(System.Collections.Generic.IReadOnlyList<AiDevHelpers.Plugins.Loader.ContractCandidate!>! candidates, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! bindings) -> AiDevHelpers.Plugins.Loader.ContractResolution!
 static AiDevHelpers.Plugins.Loader.PluginActivator.Load(AiDevHelpers.Plugins.Loader.VerifiedPlugin! plugin, AiDevHelpers.Plugins.Loader.PluginLoadOptions! options) -> AiDevHelpers.Plugins.Loader.LoadResult!
 static AiDevHelpers.Plugins.Loader.PluginDiscovery.Discover(System.Collections.Generic.IEnumerable<AiDevHelpers.Plugins.Loader.PluginRoot!>! roots, bool safeMode) -> AiDevHelpers.Plugins.Loader.DiscoveryResult!
 static AiDevHelpers.Plugins.Loader.PluginHost.LoadAll(System.Collections.Generic.IEnumerable<AiDevHelpers.Plugins.Loader.PluginRoot!>! roots, bool safeMode, AiDevHelpers.Plugins.Loader.IPluginTrustStore! trust, AiDevHelpers.Plugins.Loader.IPluginPolicy! policy, AiDevHelpers.Plugins.Loader.PluginLoadOptions! options) -> AiDevHelpers.Plugins.Loader.PluginLoadReport!

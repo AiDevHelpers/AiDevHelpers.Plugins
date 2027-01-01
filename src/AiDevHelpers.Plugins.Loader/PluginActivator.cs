@@ -56,6 +56,9 @@ public sealed class PluginLoadOptions
     /// <summary>Contract id to the plugin that provides it, as remembered by the host.</summary>
     public IReadOnlyDictionary<string, string> ContractBindings { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
 
+    /// <summary>Host contract id to the version the host offers. Built-in plugins only; empty offers none.</summary>
+    public IReadOnlyDictionary<string, Version> HostContracts { get; init; } = new Dictionary<string, Version>(StringComparer.Ordinal);
+
     /// <summary>True for a tool name a built-in or an earlier plugin already holds.</summary>
     public Func<string, bool> IsToolNameTaken { get => isToolNameTaken; init => isToolNameTaken = value; }
 
