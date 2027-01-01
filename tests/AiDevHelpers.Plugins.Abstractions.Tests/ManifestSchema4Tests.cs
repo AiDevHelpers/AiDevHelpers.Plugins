@@ -138,7 +138,6 @@ public sealed class ManifestSchema4Tests
     [Theory]
     [InlineData("aidevhelpers.elevation")]
     [InlineData("aidevhelpers.model")]
-    [InlineData("aidevhelpers.future-contract")]
     public void PlugInProvidingAReservedHostContractIsRefused(string id)
     {
         var provided = ProvidesXml($"""<Contract Id="{id}" Version="1.0" Assembly="A.Common.dll" />""");
@@ -156,6 +155,15 @@ public sealed class ManifestSchema4Tests
     public void PlugInProvidingANonReservedContractIsAccepted()
     {
         Assert.True(ProvidesXml("""<Contract Id="acme.files" Version="1.0" Assembly="A.Common.dll" />""").IsValid);
+    }
+
+    [Theory]
+    [InlineData("aidevhelpers.notes")]
+    [InlineData("aidevhelpers.future-contract")]
+    public void AnOrdinaryContractInTheAidevhelpersNamespaceIsAccepted(string id)
+    {
+        // Only registered host ids are reserved; the namespace alone is not.
+        Assert.True(ProvidesXml($"""<Contract Id="{id}" Version="1.0" Assembly="A.Common.dll" />""").IsValid);
     }
 
     [Fact]
@@ -192,4 +200,18 @@ public sealed class ManifestSchema4Tests
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(xml));
         return PluginManifestReader.Read(stream);
     }
+}
+
+public sealed class HostContractRegistryTests
+{
+    [Theory]
+    [InlineData("aidevhelpers.elevation", true)]
+    [InlineData("AIDEVHELPERS.Elevation", true)]
+    [InlineData(" aidevhelpers.model ", true)]
+    [InlineData("aidevhelpers.elevation/1", false)]
+    [InlineData("aidevhelpers.notes", false)]
+    [InlineData("aidevhelpers", false)]
+    [InlineData("acme.files", false)]
+    public void OnlyRegisteredHostIdsAreReserved(string id, bool reserved) =>
+        Assert.Equal(reserved, HostContracts.IsReserved(id));
 }

@@ -13,20 +13,20 @@ public static class HostLimits
 /// <summary>Contract ids in the host's own namespace. A plugin can call these only when it is built in and the host offers them.</summary>
 public static class HostContracts
 {
-    /// <summary>The namespace every host-provided contract id starts with (compared ignoring case).</summary>
-    public const string Namespace = "aidevhelpers.";
-
     /// <summary>The elevation contract the host offers to built-in plugins.</summary>
     public const string Elevation = "aidevhelpers.elevation";
 
     /// <summary>The model access contract the host offers to built-in plugins.</summary>
     public const string Model = "aidevhelpers.model";
 
-    /// <summary>True when the id is in the host's namespace, so no plugin may provide it.</summary>
+    // One registry: every host contract id is listed here. Ordinary plugin contracts, such as aidevhelpers.notes, are not reserved.
+    private static readonly HashSet<string> Registry = new([Elevation, Model], StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>True when the id names a host contract, so no plugin may provide it. Case-insensitive; surrounding spaces are ignored.</summary>
     /// <param name="contractId">The contract id as written in plugin.xml.</param>
     public static bool IsReserved(string contractId)
     {
         ArgumentNullException.ThrowIfNull(contractId);
-        return contractId.StartsWith(Namespace, StringComparison.OrdinalIgnoreCase);
+        return Registry.Contains(contractId.Trim());
     }
 }

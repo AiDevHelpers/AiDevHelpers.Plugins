@@ -11,7 +11,6 @@ AiDevHelpers.Plugins.Manifest.PluginManifest.ModelCapability.get -> AiDevHelpers
 AiDevHelpers.Plugins.Manifest.PluginManifest.Replaces.get -> string?
 const AiDevHelpers.Plugins.Manifest.HostContracts.Elevation = "aidevhelpers.elevation" -> string!
 const AiDevHelpers.Plugins.Manifest.HostContracts.Model = "aidevhelpers.model" -> string!
-const AiDevHelpers.Plugins.Manifest.HostContracts.Namespace = "aidevhelpers." -> string!
 const AiDevHelpers.Plugins.Manifest.HostLimits.DefaultToolTimeSeconds = 120 -> int
 const AiDevHelpers.Plugins.Manifest.HostLimits.MaxToolTimeSeconds = 1800 -> int
 static AiDevHelpers.Plugins.Manifest.HostContracts.IsReserved(string! contractId) -> bool
